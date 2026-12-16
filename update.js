@@ -12,7 +12,7 @@
   function decode64(b64) {
     return decodeURIComponent(escape(atob(String(b64).replace(/\s/g, ""))));
   }
-  var view = location.hash === "#calendar" ? "calendar" : location.hash === "#tabs" ? "tabs" : "home";
+  var view = location.hash === "#calendar" ? "calendar" : location.hash === "#tabs" ? "tabs" : location.hash === "#store" ? "store" : "home";
   var pickedDay = "";
   var shownMonth = -1;
 
@@ -67,6 +67,7 @@
     if (kind === "photo") return "photos";
     if (kind === "letter") return "newsletters";
     if (kind === "tab") return "tabs";
+    if (kind === "store") return "storeItems";
     return "news";
   }
   function readCopy() {
@@ -154,7 +155,7 @@
           if (!link) return;
         } else if (!title && !text) return;
         var made = {
-          id: (kind === "homenote" ? "home-" : kind === "fund" ? "fund-" : kind === "job" ? "job-" : kind === "person" ? "person-" : kind === "panel" ? "panel-" : kind === "email" ? "email-" : "item-") + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          id: (kind === "homenote" ? "home-" : kind === "fund" ? "fund-" : kind === "store" ? "store-" : kind === "job" ? "job-" : kind === "person" ? "person-" : kind === "panel" ? "panel-" : kind === "email" ? "email-" : "item-") + Date.now() + "-" + Math.floor(Math.random() * 1000),
           when: when,
           title: title || "New item",
           text: text,
@@ -174,7 +175,8 @@
           var logoNew = card.querySelector(".f-logo");
           if (logoNew && logoNew.checked) made.imageKind = "logo";
         }
-        data[name].push(made);
+        if (kind === "store") data[name].unshift(made);
+        else data[name].push(made);
         if (kind !== "person" && kind !== "panel" && kind !== "job" && onHome) {
           data.homeOrder = data.homeOrder || [];
           data.homeOrder.push(made.id);
@@ -745,7 +747,7 @@
     return '<div class="cal">' + cells + "</div>";
   }
   function tabs() {
-    var names = [["calendar", "Calendar"], ["home", "Home"], ["news", "Announcements"], ["parents", "Parents"], ["fund", "Fundraising"], ["contact", "Contacts"], ["tabs", "Add a tab"]];
+    var names = [["calendar", "Calendar"], ["home", "Home"], ["news", "Announcements"], ["parents", "Parents"], ["fund", "Fundraising"], ["store", "Store"], ["contact", "Contacts"], ["tabs", "Add a tab"]];
     return '<div class="page-picks">' + names.map(function (pair) {
       return '<button type="button" class="pick' + (view === pair[0] ? " on" : "") + '" data-view="' + pair[0] + '">' + pair[1] + "</button>";
     }).join("") + "</div>";
@@ -775,6 +777,7 @@
         (data.homeNotes || []).map(function (item) { return liveCard(item, "homenote"); }).join("") + blankCard("homenote") + "</div>";
     } else if (view === "news") {
       body = '<p class="preview-note">Pick the date. After that date, it moves under Already happened. Current ones also show on the home page. Newest date first.</p><div class="grid cards">' +
+        blankCard("news") +
         (data.news || []).slice().sort(function (a, b) {
           var da = isoOf(a);
           var db = isoOf(b);
@@ -782,10 +785,14 @@
           if (da && !db) return -1;
           if (!da && db) return 1;
           return 0;
-        }).map(function (item) { return liveCard(item, "news"); }).join("") + blankCard("news") + "</div>";
+        }).map(function (item) { return liveCard(item, "news"); }).join("") + "</div>";
     } else if (view === "fund") {
       body = '<p class="preview-note">Pick the date. After that date, it moves under Already happened. Add a picture on the fundraiser if you have a logo or a flyer.</p><div class="grid cards">' +
         (data.fundraisers || []).map(function (item) { return liveCard(item, "fund"); }).join("") + blankCard("fund") + "</div>";
+    } else if (view === "store") {
+      body = '<p class="preview-note">These boxes are the Store page. Add something new is at the top. Open or close the store, then tap Save and publish.</p><div class="grid cards">' +
+        blankCard("store") +
+        (data.storeItems || []).map(function (item) { return liveCard(item, "store"); }).join("") + "</div>";
     } else if (view === "parents") {
       body = copyBox([
         ["marching", "Marching band season. What to bring, shoes, and physicals. Clear it only if that box should come off the page.", 5],
@@ -821,7 +828,20 @@
     } else {
       body = '<p class="preview-note">Tap a date in the list, or fill in Add an event. Blue days on the month are band. Gold days are school. Then tap Save and publish.</p>' + comingUpBox() + dayBox() + quickAddBox() + calendarBoard() + laterBox();
     }
+    var storeBox = document.getElementById("store-switch");
+    var lastChange = document.getElementById("last-change");
+    if (storeBox && lastChange && storeBox.parentNode === box) lastChange.parentNode.insertBefore(storeBox, lastChange);
     box.innerHTML = tabs() + body;
+    if (storeBox) {
+      if (view === "store") {
+        storeBox.hidden = false;
+        var picks = box.querySelector(".page-picks");
+        if (picks) picks.insertAdjacentElement("afterend", storeBox);
+      } else {
+        storeBox.hidden = true;
+        if (lastChange && lastChange.parentNode) lastChange.parentNode.insertBefore(storeBox, lastChange);
+      }
+    }
     bindDrag();
   }
   function bindDrag() {
@@ -1278,7 +1298,7 @@
     if (pick) {
       harvest();
       view = pick.getAttribute("data-view");
-      var nextHash = view === "calendar" ? "#calendar" : view === "tabs" ? "#tabs" : "";
+      var nextHash = view === "calendar" ? "#calendar" : view === "tabs" ? "#tabs" : view === "store" ? "#store" : "";
       history.replaceState(null, "", location.pathname + location.search + nextHash);
       draw();
       return;
@@ -1473,6 +1493,7 @@
     if (!data.emails || !data.emails.length) {
       data.emails = [{ id: "info", label: "Boosters", address: "info@centralbandboosters.org" }];
     }
+    if (!data.storeItems) data.storeItems = [];
     if (!data.copy) data.copy = {};
     if (!data.storeUrl) data.storeUrl = "https://www.zeffy.com/en-US/ticketing/chs-band-store";
     showStoreSwitch();

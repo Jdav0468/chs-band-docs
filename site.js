@@ -487,7 +487,7 @@
     var storeUrl = safeLink(data.storeUrl);
     var storeOpen = !!data.storeOpen && !!storeUrl;
     document.querySelectorAll("a.store").forEach(function (link) {
-      link.setAttribute("href", storeOpen ? storeUrl : "parents.html#store");
+      link.setAttribute("href", "store.html");
       link.innerHTML = storeOpen ? 'Store <span class="store-word">open</span>' : 'Store <span class="store-word">closed</span>';
       if (storeOpen) link.classList.remove("closed");
       else link.classList.add("closed");
@@ -569,6 +569,19 @@
       if (newsSplit.past.length) html += '<h2 class="section">Already happened</h2>' + newsSplit.past.map(function (item) { return card(item, "", false, musicFoot(item)); }).join("");
       newsList.innerHTML = html;
       showHashed();
+    }
+
+    var storeList = document.getElementById("store-list");
+    if (storeList) {
+      function storeCard(item) {
+        var when = item.when ? '<p class="kicker">' + esc(item.when) + "</p>" : "";
+        return '<article class="card" id="' + esc(item.id) + '">' + when +
+          "<h3>" + esc(item.title) + "</h3>" + paragraphs(item.text) + linkHtml(item) + "</article>";
+      }
+      var items = data.storeItems || [];
+      var pay = storeOpen && storeUrl ? '<p><a href="' + esc(storeUrl) + '">Open the band store</a></p>' : "";
+      var cards = items.filter(function (item) { return item.title || item.text; }).map(storeCard).join("");
+      storeList.innerHTML = "<p>" + esc(feeCopy(storeOpen)) + "</p>" + pay + (cards || "<p>Nothing is listed yet.</p>");
     }
 
     var fundList = document.getElementById("fund-list");
@@ -940,7 +953,7 @@
     if (storeSec) {
       var storeHead = storeSec.querySelector("h2");
       var storeTitle = storeHead ? storeHead.textContent : "Band store";
-      storeSec.innerHTML = "<h2>" + esc(storeTitle) + "</h2><p>" + esc(feeCopy(storeOpen)) + "</p>";
+      storeSec.innerHTML = "<h2>" + esc(storeTitle) + "</h2><p>" + esc(feeCopy(storeOpen)) + "</p><p><a href=\"store.html\">Open the store page</a></p>";
     }
 
     var monthBox = document.getElementById("this-month");
