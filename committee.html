@@ -305,6 +305,15 @@
       });
       return html;
     }
+    function showJulyBylaws(box) {
+      var article = box.querySelector("#sheet-bylaws");
+      if (!article || article.querySelector(".july-bylaws")) return;
+      var pages = "";
+      for (var n = 1; n <= 5; n++) {
+        pages += '<img class="paper-doc" alt="By-laws updated July 2026, page ' + n + '" src="images/bylaws-july-2026-' + n + '.jpg">';
+      }
+      article.innerHTML = '<h1 class="no-print">By-laws</h1><p class="no-print">These are the by-laws updated in July 2026. They are the ones in effect. The newer draft is not in use yet.</p><div class="july-bylaws">' + pages + "</div>";
+    }
     function show(html) {
       html = meetingSignInWords(labelTripHtml(tripSavedWords(html)));
       document.getElementById("gate").hidden = true;
@@ -313,6 +322,7 @@
       document.getElementById("print-row").hidden = false;
       document.getElementById("file-help").hidden = false;
       box.innerHTML = html;
+      showJulyBylaws(box);
       var signBtn = box.querySelector('button[data-part="part-signin"]');
       if (signBtn) signBtn.textContent = "Meeting sign-in";
       var signPart = box.querySelector("#part-signin");
