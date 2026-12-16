@@ -325,7 +325,7 @@
     }
     var day = kind === "note" || kind === "panel" || kind === "homenote" ? "" : '<label><span class="where">Date</span><input class="f-date" type="date"></label><p class="date-shown">Pick a day. If it is not one day, type the words.</p><label><span class="where">Words, if this is not one day</span><input class="f-words" value=""></label><p class="kicker" hidden></p>';
     var picture = kind === "fund" ? fundPicture({}) : "";
-    var hint = kind === "fund" ? "Add a fundraiser" : (kind === "homenote" ? "Add a note. This is not a date." : "Add something new");
+    var hint = kind === "fund" ? "Add a fundraiser" : (kind === "homenote" ? "Add a box at the bottom of the home page. It is not a date." : "Add something new");
     return '<article class="card live add-card" data-kind="' + kind + '" data-id="new">' +
       '<p class="preview-note">' + hint + "</p>" + day +
       '<label><span class="where">Title</span><h3 contenteditable="true">Type what shows here</h3></label>' +
@@ -773,7 +773,7 @@
       body = copyBox([
         ["tagline", "The small line under CHS Band Boosters", 1],
         ["about", "The words under the menu on the home page. The first paragraph is the opening line. After that, each box needs a title on the first line, then the words. Start a line with a dash to make a list. Leave a blank line between boxes.", 8]
-      ]) + '<p class="preview-note">Announcements come from the calendar. Tap Calendar to change a date. These boxes are the words under the announcements.</p><div class="grid cards">' +
+      ]) + '<p class="preview-note">Announcements come from the calendar. Tap Calendar to change a date. These boxes are extra words at the bottom of the home page.</p><div class="grid cards">' +
         (data.homeNotes || []).map(function (item) { return liveCard(item, "homenote"); }).join("") + blankCard("homenote") + "</div>";
     } else if (view === "news") {
       body = '<p class="preview-note">Pick the date. After that date, it moves under Already happened. Current ones also show on the home page. Newest date first.</p><div class="grid cards">' +
