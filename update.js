@@ -612,7 +612,7 @@
     (data.news || []).forEach(function (item) { consider(item.cal); });
     (data.fundraisers || []).forEach(function (item) { consider(item.cal); });
     var dates = Object.keys(keys).sort().slice(0, 8);
-    if (!dates.length) return '<section class="key-box"><h2>Change a date</h2><p>No band dates are left. Add one below.</p></section>';
+    if (!dates.length) return '<section class="key-box"><h2>Change a date</h2><p>No band dates are left. Add one above.</p></section>';
     var buttons = dates.map(function (key) {
       var line = keys[key].map(function (item) {
         var bits = [item.show];
@@ -829,7 +829,7 @@
         (data.directors || []).map(function (item) { return liveCard(item, "director"); }).join("") +
         '<article class="card live add-card" data-kind="director" data-id="new"><p class="preview-note">Add a director</p><label>Name<h3 contenteditable="true">Type the name</h3></label><label>Job<p class="body" contenteditable="true">Type the job</p></label><label>School email<input class="f-link" value=""></label></article></div>';
     } else {
-      body = '<p class="preview-note">Tap a date in the list, or fill in Add an event. Blue days on the month are band. Gold days are school. Then tap Save and publish.</p>' + comingUpBox() + dayBox() + quickAddBox() + calendarBoard() + laterBox();
+      body = quickAddBox() + '<p class="preview-note">Tap a date in the list to change one. Blue days on the month are band. Gold days are school. Then tap Save and publish.</p>' + comingUpBox() + dayBox() + calendarBoard() + laterBox();
     }
     var storeBox = document.getElementById("store-switch");
     var lastChange = document.getElementById("last-change");
