@@ -566,7 +566,10 @@
         if (!looksLikeMusic(item.title, item.id)) return "";
         return '<p class="music-ask">' + linkEmails(musicSentence(data)) + "</p>";
       }
-      var newsSplit = splitByDate(news);
+      var announcements = news.filter(function (item) {
+        return String(item.id || "").indexOf("school-") !== 0;
+      });
+      var newsSplit = splitByDate(announcements);
       newsSplit.soon.sort(byLatest);
       var html = newsSplit.soon.map(function (item) { return card(item, "", false, musicFoot(item)); }).join("");
       if (newsSplit.past.length) html += '<h2 class="section">Already happened</h2>' + newsSplit.past.map(function (item) { return card(item, "", false, musicFoot(item)); }).join("");
