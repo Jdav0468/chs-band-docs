@@ -745,7 +745,7 @@
     return '<div class="cal">' + cells + "</div>";
   }
   function tabs() {
-    var names = [["calendar", "Calendar"], ["home", "Home"], ["news", "Announcements"], ["parents", "Parents"], ["fund", "Fundraising"], ["facebook", "Facebook"], ["contact", "Contacts"], ["tabs", "Add a tab"]];
+    var names = [["home", "Home"], ["calendar", "Calendar"], ["news", "Announcements"], ["parents", "Parents"], ["fund", "Fundraising"], ["contact", "Contacts"], ["facebook", "Facebook"], ["tabs", "Add a tab"]];
     return '<div class="page-picks">' + names.map(function (pair) {
       return '<button type="button" class="pick' + (view === pair[0] ? " on" : "") + '" data-view="' + pair[0] + '">' + pair[1] + "</button>";
     }).join("") + "</div>";
