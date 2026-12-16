@@ -775,6 +775,7 @@
         (data.homeNotes || []).map(function (item) { return liveCard(item, "homenote"); }).join("") + blankCard("homenote") + "</div>";
     } else if (view === "news") {
       body = '<p class="preview-note">Pick the date. After that date, it moves under Already happened. Current ones also show on the home page. Newest date first.</p><div class="grid cards">' +
+        blankCard("news") +
         (data.news || []).slice().sort(function (a, b) {
           var da = isoOf(a);
           var db = isoOf(b);
@@ -782,7 +783,7 @@
           if (da && !db) return -1;
           if (!da && db) return 1;
           return 0;
-        }).map(function (item) { return liveCard(item, "news"); }).join("") + blankCard("news") + "</div>";
+        }).map(function (item) { return liveCard(item, "news"); }).join("") + "</div>";
     } else if (view === "fund") {
       body = '<p class="preview-note">Pick the date. After that date, it moves under Already happened. Add a picture on the fundraiser if you have a logo or a flyer.</p><div class="grid cards">' +
         (data.fundraisers || []).map(function (item) { return liveCard(item, "fund"); }).join("") + blankCard("fund") + "</div>";
