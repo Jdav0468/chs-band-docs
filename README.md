@@ -7,7 +7,7 @@ Do not edit the page files in this list by hand. The next Save from the website 
 ## Change the public site
 
 1. Open https://centralbandboosters.org/update
-2. Type your name and the website password. The password is on the Logins sheet in the locked box. Do not write it here, and do not email it.
+2. Type your name and the committee password. The password is on the Logins sheet in the locked box. Do not write it here, and do not email it.
 3. A band director can use the director password on that same page, or open https://centralbandboosters.org/director.html for the calendar.
 4. Change what you need, then tap **Save and publish**. The site updates in about a minute.
 
@@ -29,7 +29,7 @@ The band fee and the membership amount are in the Band store box on the Update p
 
 ## Change a password
 
-Open the Committee page and log in. Use **Change a password**. Choose the website password or the director password. Type the current password, then type the new one twice. Use 8 to 80 characters.
+Open the Committee page and log in. Use **Change a password**. Choose the committee password or the director password. Type the current password, then type the new one twice. Use 8 to 80 characters.
 
 The other password keeps working. The Logins sheet updates in the same save. The old password stops working as soon as the save finishes. Tell the other officers in person. Do not email the new password.
 

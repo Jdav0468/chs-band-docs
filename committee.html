@@ -372,7 +372,7 @@
       <p>This page is for committee members and directors.</p>
       <ol class="steps">
         <li>Type your name.</li>
-        <li>Type the website password. A director may use the director password.</li>
+        <li>Type the committee password. A director may use the director password.</li>
         <li>Click Log in.</li>
       </ol>
       <p>GitHub keeps the website files. You do not sign in there to change a page or a date. The password on this page is enough. One officer uses GitHub only if Save stops working for everyone.</p>
@@ -413,7 +413,7 @@
       <p>This changes it for everyone. The other password keeps working. Tell the other officers in person. Do not email the new password.</p>
       <label>Which password
         <select id="pw-which">
-          <option value="website">Website password</option>
+          <option value="website">Committee password</option>
           <option value="director">Director password</option>
         </select>
       </label>
@@ -566,6 +566,8 @@
       html = html.split(">Find it</h1>").join(">Document list</h1>");
       html = html.split("Start at Find it").join("Start at Document list");
       html = html.split("start at Find it").join("start at Document list");
+      html = html.split("Website password").join("Committee password");
+      html = html.split("website password").join("committee password");
       return html;
     }
     function showMissouriArticles(box) {
@@ -712,7 +714,7 @@
       var block = document.createElement("section");
       block.id = "how-to-save";
       block.innerHTML = "<h2>How to change the website</h2>"
-        + "<p>A committee member uses the website password. A director uses the director password.</p>"
+        + "<p>A committee member uses the committee password. A director uses the director password.</p>"
         + "<ol class=\"steps\">"
         + "<li>Open centralbandboosters.org/update</li>"
         + "<li>Type your name and the password. The passwords are on the Logins sheet.</li>"
@@ -735,7 +737,7 @@
         var line = (li.textContent || "").replace(/\s+/g, " ").trim();
         if (line.indexOf("You do not have to open GitHub again") >= 0) li.remove();
       });
-      var note = "<p>Type your name and the website password, then click Save. A director may use the director password. The passwords are on the Logins sheet. The site updates in about a minute.</p>";
+      var note = "<p>Type your name and the committee password, then click Save. A director may use the director password. The passwords are on the Logins sheet. The site updates in about a minute.</p>";
       box.querySelectorAll("p").forEach(function (p) {
         if ((p.textContent || "").indexOf("You do not use GitHub to save a date") >= 0) p.outerHTML = note;
       });
@@ -1885,7 +1887,7 @@
       var newPw = document.getElementById("pw-new").value;
       var again = document.getElementById("pw-again").value;
       var website = which === "website";
-      var label = website ? "Committee website" : "Director website";
+      var label = website ? "Committee password" : "Director password";
       var who = window.EditorLog ? EditorLog.readBox() : "";
       if (!who) {
         sayPw("Type your name so we know who saved this.", true);
@@ -1945,8 +1947,8 @@
         if (oldHash !== expected) {
           sayPw(oldHash === other
             ? (website
-              ? "That is the director password. Choose Director password, or type the website password."
-              : "That is the website password. Choose Website password, or type the director password.")
+              ? "That is the director password. Choose Director password, or type the committee password."
+              : "That is the committee password. Choose Committee password, or type the director password.")
             : "That current password is not right.", true);
           return;
         }
@@ -2676,7 +2678,7 @@
         if (window.EditorLog) EditorLog.setPassword(pw);
         show(new TextDecoder().decode(plain));
       } catch (err) {
-        status.textContent = "That password is not right. Use the website password or the director password from the Logins sheet.";
+        status.textContent = "That password is not right. Use the committee password or the director password from the Logins sheet.";
         status.className = "status bad";
       }
     }
