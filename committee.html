@@ -86,7 +86,9 @@
     #papers .total-line { margin: 0 0 4px; font-size: 18px; }
     #papers .total-line strong { font-size: 22px; }
     #papers textarea.names { min-height: 14rem; }
-    #papers .hand-lines { display: none; }
+    #papers .agenda-order { list-style: none; margin: 8px 0 0; padding: 0; }
+    #papers .agenda-order li { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
+    #papers .agenda-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
     #papers .sign-print { display: none; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
@@ -159,7 +161,11 @@
       #papers .sign-kind b { margin-right: 4px; }
       #papers .sign-kind .box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; margin-right: 4px; vertical-align: -1px; }
       #papers .sign-lines { margin: 0; padding-left: 1.6rem; }
-      #papers .sign-lines li { border-bottom: 1px solid #111; height: 26px; margin: 0 0 1px; }
+      #papers .sign-lines li { border-bottom: 1px solid #111; height: 31px; margin: 0; }
+      #papers #part-signin .doc-logo { width: 70px; margin-bottom: 0; }
+      #papers #part-signin h1 { margin: 2px 0 4px; font-size: 22px; }
+      #papers #part-signin .doc-org,
+      #papers #part-signin .doc-addr { margin: 0; font-size: 13px; line-height: 1.15; }
     }
   </style>
 </head>
@@ -599,6 +605,108 @@
       var votes = form.querySelectorAll("[data-vote]");
       for (var j = 2; j < votes.length; j++) votes[j].remove();
     }
+    function blankVoteBlock() {
+      var block = document.createElement("div");
+      block.className = "money-block";
+      block.setAttribute("data-vote", "");
+      block.innerHTML = '<label class="form-field"><span class="form-label">What was voted</span><input class="fill-in" data-field="what" autocomplete="off"></label><div class="fill-row"><label class="form-field"><span class="form-label">For</span><input class="fill-in" data-field="yes" inputmode="numeric" autocomplete="off"></label><label class="form-field"><span class="form-label">Against</span><input class="fill-in" data-field="no" inputmode="numeric" autocomplete="off"></label><label class="form-field"><span class="form-label">Passed</span><input class="fill-in" data-field="passed" autocomplete="off"></label></div>';
+      return block;
+    }
+    function splitVotesSheet(box) {
+      if (box.querySelector("#part-votes")) return;
+      var minutes = box.querySelector("#part-minutes");
+      var meetings = box.querySelector("#sheet-meetings");
+      if (!minutes || !meetings) return;
+      minutes.querySelectorAll("li").forEach(function (li) {
+        if ((li.textContent || "").indexOf("If there was a vote") >= 0) {
+          li.textContent = "If there was a vote, use the Votes page. That sheet is separate.";
+        }
+      });
+      var heading = null;
+      minutes.querySelectorAll("h2").forEach(function (el) {
+        if (!heading && (el.textContent || "").toLowerCase().indexOf("vote") >= 0) heading = el;
+      });
+      var moved = [];
+      if (heading) {
+        var node = heading.nextElementSibling;
+        heading.remove();
+        while (node) {
+          var next = node.nextElementSibling;
+          if (node.querySelector && node.querySelector('[name="next"]')) break;
+          if (node.tagName === "H2") break;
+          if (node.hasAttribute("data-vote") || (node.querySelector && node.querySelector("[data-vote]"))) moved.push(node);
+          else node.remove();
+          node = next;
+        }
+      }
+      minutes.querySelectorAll("[data-vote]").forEach(function (el) {
+        if (moved.indexOf(el) < 0) moved.push(el);
+      });
+      var part = document.createElement("div");
+      part.id = "part-votes";
+      part.className = "folder-part sheet-form";
+      part.hidden = true;
+      ["doc-logo", "doc-org", "doc-addr"].forEach(function (cls) {
+        var el = minutes.querySelector("." + cls);
+        if (el) part.appendChild(el.cloneNode(true));
+      });
+      var title = document.createElement("h1");
+      title.textContent = "Votes";
+      part.appendChild(title);
+      var dateRow = document.createElement("div");
+      dateRow.className = "fill-row";
+      dateRow.innerHTML = '<label class="form-field"><span class="form-label">Date</span><input class="fill-in" name="date" autocomplete="off"></label>';
+      part.appendChild(dateRow);
+      var kind = document.createElement("p");
+      kind.className = "check-row";
+      kind.innerHTML = '<span class="form-label">Kind of meeting</span><label><input type="radio" name="kind" value="Regular meeting"> Regular meeting</label><label><input type="radio" name="kind" value="March meeting"> March meeting</label><label><input type="radio" name="kind" value="Special meeting"> Special meeting</label>';
+      part.appendChild(kind);
+      moved.forEach(function (el) { part.appendChild(el); });
+      var have = part.querySelectorAll("[data-vote]");
+      for (var i = have.length; i < 2; i++) part.appendChild(blankVoteBlock());
+      minutes.insertAdjacentElement("afterend", part);
+      var nav = meetings.querySelector(".folder-nav");
+      if (nav && !nav.querySelector('[data-part="part-votes"]')) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-part", "part-votes");
+        btn.textContent = "Votes";
+        var after = nav.querySelector('[data-part="part-minutes"]');
+        if (after) after.insertAdjacentElement("afterend", btn);
+        else nav.appendChild(btn);
+      }
+      var files = box.querySelector("#sheet-files");
+      if (files && !box.querySelector("#part-file-votes")) {
+        var fileNav = files.querySelector(".folder-nav");
+        if (fileNav && !fileNav.querySelector('[data-part="part-file-votes"]')) {
+          var fileBtn = document.createElement("button");
+          fileBtn.type = "button";
+          fileBtn.setAttribute("data-part", "part-file-votes");
+          fileBtn.textContent = "Votes";
+          var minBtn = fileNav.querySelector('[data-part="part-file-minutes"]');
+          if (minBtn) minBtn.insertAdjacentElement("afterend", fileBtn);
+          else fileNav.appendChild(fileBtn);
+        }
+        var filePart = document.createElement("div");
+        filePart.id = "part-file-votes";
+        filePart.className = "folder-part";
+        filePart.setAttribute("data-kind", "votes");
+        filePart.hidden = true;
+        filePart.innerHTML = '<h1>Votes</h1><p class="no-print">Print the vote sheet from Meetings, on Votes. Upload the scan here.</p><div class="file-list"></div>';
+        var minutesFile = box.querySelector("#part-file-minutes");
+        if (minutesFile) minutesFile.insertAdjacentElement("afterend", filePart);
+        else files.appendChild(filePart);
+      }
+      openWriteSheet(part, "How to use the votes page", "Votes", directionList([
+        "Use this page only when something was voted.",
+        "Write what was voted, how many were for, how many were against, and whether it passed."
+      ]));
+      var choice = document.createElement("div");
+      choice.className = "sheet-choice no-print";
+      choice.innerHTML = '<p><b>Votes.</b> This page is only for a vote. It does not print with the meeting notes.</p><p><button type="button" class="gold-btn upload-sheet" data-file="part-file-votes" data-where="Votes" data-kind="votes">Upload a handwritten sheet</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
+      var shown = part.querySelector(".minutes-sheet h1") || part.querySelector("h1");
+      if (shown) shown.insertAdjacentElement("afterend", choice);
+    }
     function openWriteSheet(form, guideTitle, sheetTitle, directionNode) {
       if (!form || form.querySelector(".minutes-directions")) return;
       var logo = form.querySelector(".doc-logo");
@@ -637,19 +745,26 @@
         node = next;
       }
       form.querySelectorAll("textarea.fill-in").forEach(function (box) {
-        if (box.nextElementSibling && box.nextElementSibling.classList.contains("hand-lines")) return;
-        var count = parseInt(box.getAttribute("rows"), 10);
-        if (!count || count < 6) count = box.getAttribute("name") === "items" ? 12 : 8;
-        var lines = document.createElement("div");
-        lines.className = "hand-lines";
-        lines.setAttribute("aria-hidden", "true");
-        for (var i = 0; i < count; i++) {
-          var line = document.createElement("div");
-          line.className = "write-line";
-          lines.appendChild(line);
-        }
-        box.insertAdjacentElement("afterend", lines);
+        addHandLines(box);
       });
+    }
+    function addHandLines(box) {
+      if (!box || box.getAttribute("name") === "items") return;
+      if (box.nextElementSibling && box.nextElementSibling.classList.contains("hand-lines")) return;
+      var count = parseInt(box.getAttribute("rows"), 10);
+      var name = box.getAttribute("name") || "";
+      if (name === "items") count = 12;
+      else if (name === "talked" || name === "note") count = Math.max(count || 0, 8);
+      else if (!count || count < 6) count = 8;
+      var lines = document.createElement("div");
+      lines.className = "hand-lines";
+      lines.setAttribute("aria-hidden", "true");
+      for (var i = 0; i < count; i++) {
+        var line = document.createElement("div");
+        line.className = "write-line";
+        lines.appendChild(line);
+      }
+      box.insertAdjacentElement("afterend", lines);
     }
     function directionList(lines) {
       var ul = document.createElement("ul");
@@ -672,11 +787,75 @@
       while (list && list.tagName !== "UL" && list.tagName !== "OL") list = list.nextElementSibling;
       if (how) how.remove();
       openWriteSheet(form, "How to write the meeting minutes", "Meeting minutes", list);
+      dropMinutesSaveLine(form);
+    }
+    function dropMinutesSaveLine(form) {
+      if (!form) return;
+      var note = form.querySelector("#meeting-save-note");
+      if (note) note.remove();
       form.querySelectorAll("p").forEach(function (p) {
-        if ((p.textContent || "").indexOf("Type this meeting, then click Save this meeting") === 0) {
-          p.textContent = "Print the minutes page, write on it, then scan it and upload the scan. Or type it here and click Save this meeting. Either way it is stored under Files, on Minutes.";
-        }
+        if (p.closest(".sheet-choice") || p.closest(".minutes-directions")) return;
+        if (p.querySelector("button, input, textarea")) return;
+        var text = (p.textContent || "").replace(/\s+/g, " ").trim();
+        if (text.indexOf("Type this meeting") >= 0 || text.indexOf("Print the minutes page") >= 0 || text.indexOf("Save this meeting stores") >= 0 || text.indexOf("click Save this meeting") >= 0) p.remove();
       });
+    }
+    function addAgendaKind(form) {
+      if (!form || form.querySelector('input[name="kind"]')) return;
+      var row = document.createElement("p");
+      row.className = "check-row";
+      row.innerHTML = '<span class="form-label">Kind of meeting</span><label><input type="radio" name="kind" value="Regular meeting"> Regular meeting</label><label><input type="radio" name="kind" value="March meeting"> March meeting</label><label><input type="radio" name="kind" value="Special meeting"> Special meeting</label>';
+      var dateRow = form.querySelector(".fill-row");
+      if (dateRow) dateRow.insertAdjacentElement("afterend", row);
+      else form.appendChild(row);
+    }
+    function formatAgendaOrder(form) {
+      if (!form) return;
+      var names = [
+        "Call to order",
+        "Minutes from the last meeting",
+        "Officers' reports",
+        "Committee reports",
+        "Band director's report",
+        "Old business",
+        "New business",
+        "Announcements",
+        "Adjourn"
+      ];
+      if (!form.querySelector(".agenda-order")) {
+        var list = document.createElement("ol");
+        list.className = "agenda-order";
+        names.forEach(function (name, index) {
+          var li = document.createElement("li");
+          li.innerHTML = '<span class="agenda-name">' + name + '</span><input class="fill-in" name="agenda-' + (index + 1) + '" autocomplete="off">';
+          list.appendChild(li);
+        });
+        var items = form.querySelector('[name="items"]');
+        var anchor = items;
+        if (items) {
+          var label = items.closest("label");
+          if (label && label.contains(items)) {
+            label.classList.add("no-print");
+            anchor = label;
+          } else {
+            items.classList.add("no-print");
+          }
+          var lines = items.nextElementSibling;
+          if (lines && lines.classList.contains("hand-lines")) lines.classList.add("no-print");
+        }
+        if (anchor && anchor.parentNode) anchor.insertAdjacentElement("afterend", list);
+        else form.appendChild(list);
+      }
+      var guide = form.querySelector(".minutes-directions ul");
+      if (guide && guide.getAttribute("data-agenda-order") !== "1") {
+        guide.innerHTML = "";
+        ["The order is already on the page.", "Write the topic on that line.", "Leave a line blank if it does not come up."].forEach(function (text) {
+          var li = document.createElement("li");
+          li.textContent = text;
+          guide.appendChild(li);
+        });
+        guide.setAttribute("data-agenda-order", "1");
+      }
     }
     function formatWriteSheets(box) {
       [
@@ -686,8 +865,9 @@
           "Use this page at the door."
         ]],
         ["part-agenda", "How to write the agenda", "Agenda", [
-          "Write this before the meeting.",
-          "Put one item on each line, in the order it will be talked about."
+          "The order is already on the page.",
+          "Write the topic on that line.",
+          "Leave a line blank if it does not come up."
         ]],
         ["part-treasurer", "How to write the treasurer report", "Treasurer report", [
           "This is the account, not the money lines on the meeting notes.",
@@ -747,11 +927,15 @@
         });
         form.querySelectorAll("p, ul, ol").forEach(function (el) {
           if (el.closest(".sign-print")) return;
-          if (el.classList.contains("doc-org") || el.classList.contains("doc-addr")) return;
+          if (el.classList.contains("doc-org") || el.classList.contains("doc-addr") || el.classList.contains("check-row")) return;
           if (el.querySelector("input, textarea, select")) return;
           el.classList.add("no-print");
         });
+        form.querySelectorAll("textarea.fill-in").forEach(addHandLines);
       });
+      dropMinutesSaveLine(box.querySelector("#part-minutes"));
+      addAgendaKind(box.querySelector("#part-agenda"));
+      formatAgendaOrder(box.querySelector("#part-agenda"));
     }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
@@ -862,6 +1046,8 @@
         if (!openTab && !button.hidden && button.getAttribute("data-parked") !== "later") openTab = button;
       });
       if (openTab) openTab.click();
+      trimMinutesRows(box);
+      splitVotesSheet(box);
       box.querySelectorAll(".folder-nav button").forEach(function (button) {
         button.addEventListener("click", function () {
           var folder = button.closest("article");
@@ -1273,9 +1459,9 @@
         });
         moneyTable += "</tbody></table>";
       }
-      var voteTable = "<p>Nothing was voted on.</p>";
+      var voteTable = "";
       if (votes.length) {
-        voteTable = "<table><thead><tr><th>What was voted</th><th>For</th><th>Against</th><th>Passed</th></tr></thead><tbody>";
+        voteTable = "<h2>Votes</h2><table><thead><tr><th>What was voted</th><th>For</th><th>Against</th><th>Passed</th></tr></thead><tbody>";
         votes.forEach(function (item) {
           voteTable += "<tr><td>" + escHtml(item.what || "") + "</td><td>" + escHtml(item.yes || "") + "</td><td>" + escHtml(item.no || "") + "</td><td>" + escHtml(item.passed || "") + "</td></tr>";
         });
@@ -1292,7 +1478,7 @@
         + line("Number present", fieldText(form, "present"))
         + "<h2>Treasurer</h2>" + moneyTable
         + "<h2>What was talked about</h2><p>" + (talked || "—") + "</p>"
-        + "<h2>Votes</h2>" + voteTable
+        + voteTable
         + line("Next meeting", fieldText(form, "next"))
         + "</body></html>";
     }
@@ -1541,24 +1727,41 @@
       if (!form) return;
       var date = needDate(form);
       if (!date) return;
-      var items = fieldText(form, "items").split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      var names = ["Call to order", "Minutes from the last meeting", "Officers' reports", "Committee reports", "Band director's report", "Old business", "New business", "Announcements", "Adjourn"];
+      var agenda = [];
+      form.querySelectorAll(".agenda-order input").forEach(function (input) { agenda.push(input.value.trim()); });
+      var items = agenda.map(function (value, index) { return value ? names[index] + ": " + value : ""; }).filter(Boolean);
+      if (!items.length) {
+        items = fieldText(form, "items").split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      }
       if (!items.length) {
         sayPaper("Type at least one agenda item.", true);
-        var box = form.querySelector('[name="items"]');
+        var box = form.querySelector(".agenda-order input") || form.querySelector('[name="items"]');
         if (box) box.focus();
         return;
       }
       var meeting = fieldText(form, "meeting");
+      var picked = form.querySelector('input[name="kind"]:checked');
+      var kind = picked ? picked.value : "";
       var list = "<ol>";
       items.forEach(function (item) { list += "<li>" + escHtml(item) + "</li>"; });
       list += "</ol>";
       var typed = fieldText(form, "items");
-      var page = embedSheet(sheetPage(date + " agenda", labeled("Date", date) + labeled("Meeting", meeting) + "<h2>Items</h2>" + list), { sheet: "agenda", date: date, meeting: meeting, items: typed });
+      var page = embedSheet(sheetPage(date + " agenda", labeled("Date", date) + labeled("Meeting", meeting) + labeled("Kind of meeting", kind) + "<h2>Agenda</h2>" + list), { sheet: "agenda", date: date, meeting: meeting, kind: kind, items: typed, agenda: agenda });
       var result = await saveFilledSheet("part-file-agenda", "part-file-agenda", date + " agenda", page, function () { clearFields(form); }, "part-agenda");
       if (result === "restore") {
         form.querySelector('[name="date"]').value = date;
         form.querySelector('[name="meeting"]').value = meeting;
         form.querySelector('[name="items"]').value = typed;
+        if (agenda.length) {
+          form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
+            input.value = agenda[index] || "";
+          });
+        }
+        if (kind) {
+          var radio = form.querySelector('input[name="kind"][value="' + kind + '"]');
+          if (radio) radio.checked = true;
+        }
       }
     }
     async function saveTreasurer() {
@@ -1971,6 +2174,11 @@
         form.querySelector('[name="date"]').value = data.date || "";
         form.querySelector('[name="meeting"]').value = data.meeting || "";
         form.querySelector('[name="items"]').value = data.items || "";
+        if (data.agenda) {
+          form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
+            input.value = data.agenda[index] || "";
+          });
+        }
       } else if (sheet === "treasurer") {
         form.querySelector('[name="date"]').value = data.date || "";
         form.querySelector('[name="which"]').value = data.which || "";
@@ -2052,7 +2260,8 @@
         "part-file-agenda": "part-agenda",
         "part-file-treasurer": "part-treasurer",
         "part-file-fund": "part-fundraiser",
-        "part-file-minutes": "part-minutes"
+        "part-file-minutes": "part-minutes",
+        "part-file-votes": "part-votes"
       };
       var form = document.getElementById(forms[folderId] || "");
       var date = form ? fieldText(form, "date") : "";
