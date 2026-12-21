@@ -145,11 +145,18 @@
       #papers .sheet-form .write-line { height: 32px; border-bottom: 1px solid #111; }
       #papers .sheet-form .money-block { border: 1px solid #111; border-radius: 0; }
       #papers .sheet-form h1 { margin-top: 8px; }
+      #papers .sheet-choice,
+      #papers .sheet-actions,
+      #papers ol.steps,
+      #papers .gold-btn { display: none !important; }
       #papers #part-signin .fill-row,
       #papers #part-signin #signin-people { display: none !important; }
       #papers #part-signin .sign-print { display: block; }
-      #papers .sign-date { display: flex; align-items: flex-end; gap: 10px; margin: 4px 0 10px; font-weight: 700; }
-      #papers .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 28px; }
+      #papers .sign-date { display: flex; align-items: flex-end; gap: 8px; width: 11rem; margin: 2px 0 8px; font-weight: 700; }
+      #papers .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 22px; }
+      #papers .sign-kind { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 0 0 8px; }
+      #papers .sign-kind b { margin-right: 4px; }
+      #papers .sign-kind .box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; margin-right: 4px; vertical-align: -1px; }
       #papers .sign-lines { margin: 0; padding-left: 1.6rem; }
       #papers .sign-lines li { border-bottom: 1px solid #111; height: 26px; margin: 0 0 1px; }
     }
@@ -360,7 +367,7 @@
         var lead = item[0] === "save-signin"
           ? "<b>Who came.</b> <ol class=\"steps\"><li>Click Upload a handwritten sheet.</li><li>Choose a photo or a PDF.</li><li>Or type the names, then click Save who came.</li></ol>"
           : "<b>Two ways.</b> <ol class=\"steps\"><li>Click Upload a handwritten sheet.</li><li>Choose a photo or a PDF.</li><li>Or type this sheet, then click " + item[1] + ".</li></ol>";
-        var block = '<div class="sheet-choice"><p>' + lead + '</p><p><button type="button" class="gold-btn upload-sheet" data-file="' + item[2] + '" data-where="' + item[3] + '" data-kind="' + item[4] + '">Upload a handwritten sheet</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden></div>';
+        var block = '<div class="sheet-choice no-print"><p>' + lead + '</p><p><button type="button" class="gold-btn upload-sheet" data-file="' + item[2] + '" data-where="' + item[3] + '" data-kind="' + item[4] + '">Upload a handwritten sheet</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden></div>';
         html = html.slice(0, start) + block + html.slice(start);
       });
       return html;
@@ -699,7 +706,9 @@
     }
     function formatSignSheet(box) {
       var form = box.querySelector("#part-signin");
-      if (!form || form.querySelector(".sign-print")) return;
+      if (!form) return;
+      var old = form.querySelector(".sign-print");
+      if (old) old.remove();
       var sheet = form.querySelector(".minutes-sheet") || form;
       var block = document.createElement("div");
       block.className = "sign-print";
@@ -707,6 +716,10 @@
       date.className = "sign-date";
       date.innerHTML = "<span>Date</span><span class=\"sign-blank\"></span>";
       block.appendChild(date);
+      var kind = document.createElement("p");
+      kind.className = "sign-kind";
+      kind.innerHTML = "<b>Kind of meeting</b><span><span class=\"box\"></span>Regular meeting</span><span><span class=\"box\"></span>March meeting</span><span><span class=\"box\"></span>Special meeting</span>";
+      block.appendChild(kind);
       var list = document.createElement("ol");
       list.className = "sign-lines";
       for (var i = 0; i < 20; i++) list.appendChild(document.createElement("li"));
@@ -714,6 +727,13 @@
       var title = sheet.querySelector("h1");
       if (title) title.insertAdjacentElement("afterend", block);
       else sheet.appendChild(block);
+      form.querySelectorAll(".sheet-choice, .sheet-actions").forEach(function (el) {
+        el.classList.add("no-print");
+      });
+      form.querySelectorAll("p, ol, div").forEach(function (el) {
+        if (el.classList.contains("sign-print") || el.querySelector(".sign-lines") || el.querySelector("h1")) return;
+        if ((el.textContent || "").indexOf("Click Upload a handwritten sheet") >= 0) el.classList.add("no-print");
+      });
     }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
@@ -745,7 +765,7 @@
         var part = box.querySelector("#" + item[0]);
         if (!part || part.querySelector(".sheet-choice") || part.querySelector("#sign-choice")) return;
         var choice = document.createElement("div");
-        choice.className = "sheet-choice";
+        choice.className = "sheet-choice no-print";
         var lead = item[0] === "part-signin"
           ? "<b>Who came.</b> <ol class=\"steps\"><li>Click Upload a handwritten sheet.</li><li>Choose a photo or a PDF.</li><li>Or type the names, then click Save who came.</li></ol>"
           : "<b>Two ways.</b> <ol class=\"steps\"><li>Click Upload a handwritten sheet.</li><li>Choose a photo or a PDF.</li><li>Or type this sheet, then click " + item[1] + ".</li></ol>";
