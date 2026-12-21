@@ -91,7 +91,8 @@
     #papers .agenda-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
     #papers .minutes-order { list-style: none; margin: 12px 0 0; padding: 0; }
     #papers .minutes-block { margin: 0 0 10px; }
-    #papers .minutes-title { font-weight: 700; margin: 0 0 2px; }
+    #papers .minutes-check { margin: 0 0 2px; }
+    #papers .minutes-check .box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; margin: 0 4px 0 8px; vertical-align: -2px; }
     #papers .minutes-block .fill-in { display: block; width: 100%; margin: 0; }
     #papers .minutes-stack { display: block !important; margin: 8px 0; }
     #papers .minutes-stack .form-label { display: block; margin: 0 0 2px; }
@@ -143,7 +144,10 @@
         font-size: 16px;
         background: transparent;
       }
-      #papers .minutes-block .fill-in { min-height: 36px; }
+      #papers .minutes-block .fill-in { min-height: 32px; }
+      #papers #part-minutes .doc-logo { width: 80px; margin-bottom: 0; }
+      #papers #part-minutes .minutes-fact { display: inline-flex; width: 48%; margin: 0 0 4px; vertical-align: bottom; }
+      #papers #part-minutes .check-row.minutes-fact { display: flex; width: 100%; }
       #papers .sheet-form textarea.fill-in { display: none; }
       #papers .sheet-form textarea.fill-in.print-typed {
         display: block;
@@ -921,6 +925,17 @@
         var text = (el.textContent || "").replace(/\s+/g, " ").trim();
         if (text === "What was talked about") el.classList.add("minutes-skip");
       });
+      ["date", "started", "ended", "led", "secretary", "present"].forEach(function (name) {
+        var input = form.querySelector('[name="' + name + '"]');
+        if (!input) return;
+        var field = input.closest(".form-field") || input.closest("label");
+        if (field) field.classList.add("minutes-fact");
+      });
+      var kind = form.querySelector('input[name="kind"]');
+      if (kind) {
+        var row = kind.closest(".check-row") || kind.closest("p");
+        if (row) row.classList.add("minutes-fact");
+      }
     }
     function formatMinutesOrder(form) {
       if (!form) return;
@@ -932,10 +947,10 @@
       var old = form.querySelector(".minutes-order");
       if (old) old.remove();
       var sections = [
-        ["Call to order", 2],
-        ["Minutes from the last meeting", 2],
-        ["Old business", 3],
-        ["New business", 3],
+        ["Call to order", 1],
+        ["Minutes from the last meeting", "approve"],
+        ["Old business", 4],
+        ["New business", 4],
         ["Announcements", 2],
         ["Adjourn", 1]
       ];
@@ -945,9 +960,14 @@
         var li = document.createElement("li");
         li.className = "minutes-block";
         var html = '<p class="minutes-title">' + item[0] + '</p>';
-        for (var n = 0; n < item[1]; n++) {
-          var field = "note-" + (index + 1) + (n ? String.fromCharCode(97 + n) : "");
-          html += '<input class="fill-in" name="' + field + '" autocomplete="off">';
+        if (item[1] === "approve") {
+          html += '<p class="minutes-check"><span class="box"></span>Approved<span class="box"></span>Corrected</p>';
+          html += '<input class="fill-in" name="note-' + (index + 1) + '" autocomplete="off">';
+        } else {
+          for (var n = 0; n < item[1]; n++) {
+            var field = "note-" + (index + 1) + (n ? String.fromCharCode(97 + n) : "");
+            html += '<input class="fill-in" name="' + field + '" autocomplete="off">';
+          }
         }
         li.innerHTML = html;
         list.appendChild(li);
@@ -962,6 +982,15 @@
         field.classList.add("minutes-stack");
         if (anchor.parentNode) anchor.parentNode.insertBefore(list, anchor);
       } else (form.querySelector(".minutes-sheet") || form).appendChild(list);
+      if (!form.querySelector(".minutes-sign")) {
+        var sign = document.createElement("p");
+        sign.className = "report-sign minutes-sign";
+        sign.innerHTML = "<span>Secretary</span><span class=\"sign-blank\"></span>";
+        var sheet = form.querySelector(".minutes-sheet") || form;
+        var button = sheet.querySelector("button");
+        if (button && button.parentNode) button.parentNode.insertBefore(sign, button);
+        else sheet.appendChild(sign);
+      }
       setGuide(form, [
         "Use the same order as the agenda.",
         "Write what happened on that line.",
