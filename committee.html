@@ -87,6 +87,7 @@
     #papers .total-line strong { font-size: 22px; }
     #papers textarea.names { min-height: 14rem; }
     #papers .hand-lines { display: none; }
+    #papers .sign-print { display: none; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
       #papers .form-break { break-before: page; page-break-before: always; margin-top: 0; }
@@ -144,6 +145,13 @@
       #papers .sheet-form .write-line { height: 32px; border-bottom: 1px solid #111; }
       #papers .sheet-form .money-block { border: 1px solid #111; border-radius: 0; }
       #papers .sheet-form h1 { margin-top: 8px; }
+      #papers #part-signin .fill-row,
+      #papers #part-signin #signin-people { display: none !important; }
+      #papers #part-signin .sign-print { display: block; }
+      #papers .sign-date { display: flex; align-items: flex-end; gap: 10px; margin: 4px 0 10px; font-weight: 700; }
+      #papers .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 28px; }
+      #papers .sign-lines { margin: 0; padding-left: 1.6rem; }
+      #papers .sign-lines li { border-bottom: 1px solid #111; height: 26px; margin: 0 0 1px; }
     }
   </style>
 </head>
@@ -689,6 +697,24 @@
         openWriteSheet(form, item[1], item[2], directionList(item[3]));
       });
     }
+    function formatSignSheet(box) {
+      var form = box.querySelector("#part-signin");
+      if (!form || form.querySelector(".sign-print")) return;
+      var sheet = form.querySelector(".minutes-sheet") || form;
+      var block = document.createElement("div");
+      block.className = "sign-print";
+      var date = document.createElement("p");
+      date.className = "sign-date";
+      date.innerHTML = "<span>Date</span><span class=\"sign-blank\"></span>";
+      block.appendChild(date);
+      var list = document.createElement("ol");
+      list.className = "sign-lines";
+      for (var i = 0; i < 20; i++) list.appendChild(document.createElement("li"));
+      block.appendChild(list);
+      var title = sheet.querySelector("h1");
+      if (title) title.insertAdjacentElement("afterend", block);
+      else sheet.appendChild(block);
+    }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
       document.getElementById("gate").hidden = true;
@@ -839,6 +865,7 @@
       trimMinutesRows(box);
       formatMinutesSheet(box);
       formatWriteSheets(box);
+      formatSignSheet(box);
       setPaperTitle();
     }
     var paperPassword = "";
