@@ -113,9 +113,9 @@ async function agenda() {
   y -= 64;
   y = section(ctx, "Call to order", ["call"], y);
   y = section(ctx, "Minutes from the last meeting", ["minutes"], y);
-  y = section(ctx, "Old business", ["old-1", "old-2"], y);
-  y = section(ctx, "New business", ["new-1", "new-2"], y);
-  y = section(ctx, "Announcements", ["announcements-1", "announcements-2"], y);
+  y = section(ctx, "Old business", ["old-1", "old-2", "old-3"], y);
+  y = section(ctx, "New business", ["new-1", "new-2", "new-3"], y);
+  y = section(ctx, "Announcements", ["announcements-1", "announcements-2", "announcements-3"], y);
   section(ctx, "Adjourn", ["adjourn"], y);
   return ctx.pdf;
 }
@@ -144,7 +144,7 @@ async function notes() {
   y -= 16;
   y = section(ctx, "Old business", ["old-1", "old-2", "old-3"], y);
   y = section(ctx, "New business", ["new-1", "new-2", "new-3"], y);
-  y = section(ctx, "Announcements", ["announcements-1", "announcements-2"], y);
+  y = section(ctx, "Announcements", ["announcements-1", "announcements-2", "announcements-3"], y);
   y = section(ctx, "Adjourn", ["adjourn"], y);
   fact(ctx, "Next meeting", "next", 48, y - 32, 250);
   fact(ctx, "Secretary signature", "secretary-sign", 320, y - 32, 244);
