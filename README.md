@@ -71,3 +71,9 @@ centralbandboosters.org is at Porkbun, not at GitHub. The Porkbun login is on th
 The name was bought in December 2026. Auto-renew is off. Renew it before December 2027, and put the boosters card on the Porkbun account. Do not write the card number on this page.
 
 Do not put passwords, bank numbers, or the Logins sheet on the public website.
+
+## What this site still cannot do
+
+The public site is files on GitHub. It does not have separate logins for president, treasurer, and hospitality, and it does not store card numbers. Those need a paid host and a database. Do not add them unless the board approves the cost.
+
+Until then, one committee password and one director password are the logins. The treasurer keeps dollar totals off the public fundraising page. Volunteer sign-ups stay on SignUpGenius, and the Parents page only shows a link while that event is still coming.

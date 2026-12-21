@@ -287,7 +287,7 @@
         summarize(mark);
       }
     }
-    (data.news || []).forEach(function (item) { add(item, "news"); });
+    (data.news || []).forEach(function (item) { add(item, "calendar"); });
     (data.fundraisers || []).forEach(function (item) { add(item, "fundraising"); });
     return out;
   }
@@ -501,7 +501,7 @@
       var payMail = boostersEmail(data);
       var fee = "Every band student pays a $" + band + " band fee, including Color Guard. Pay the fee for each student. The show shirt is included. The fee also covers accessories, food, and other band costs. It is separate from school fees.";
       var member = " The $" + memberAmt + " booster membership is optional. It is one payment for the family, and it lets you vote at booster meetings. It does not take the place of the band fee.";
-      var closed = " The band store is where both are paid. The store is closed right now, and no reopening date is set. Questions about paying go to " + payMail + ".";
+      var closed = " The band store is where both are paid. The store is closed right now, and no reopening date is set. This website does not take card numbers. Questions about paying go to " + payMail + ".";
       var opened = " The band store is open. Pay the band fee for each student there. The optional family membership is paid there too.";
       return fee + member + (open ? opened : closed);
     }
@@ -660,7 +660,7 @@
       var soonest = todayKey();
       var keys = Object.keys(marked).filter(function (key) {
         var mark = marked[key];
-        return /^\d{4}-\d{2}-\d{2}$/.test(key) && key >= soonest && mark && (mark.band || mark.school);
+        return /^\d{4}-\d{2}-\d{2}$/.test(key) && key >= soonest && mark && mark.band;
       }).sort();
       function storyForHome(href) {
         if (!href || href.indexOf("#") < 0) return null;
@@ -729,6 +729,7 @@
           }
           events.forEach(function (ev) {
             if (cards.length >= 8) return;
+            if (ev.school) return;
             var story = storyForHome(ev.href || "");
             var title = story ? story.title : eventName(ev.label || mark.label);
             var href = ev.href || ("calendar.html?d=" + key);
@@ -760,6 +761,22 @@
           });
         });
         homeNews.innerHTML = cards.join("");
+      }
+    }
+
+    var nextMeet = document.getElementById("next-meet");
+    if (nextMeet) {
+      var meetKey = Object.keys(marked).filter(function (key) {
+        return key >= todayKey() && marked[key] && /booster meeting/i.test(marked[key].label || "");
+      }).sort()[0];
+      if (meetKey) {
+        var meet = marked[meetKey];
+        var meetParts = meetKey.split("-");
+        var meetNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var meetDay = meetNames[new Date(Number(meetParts[0]), Number(meetParts[1]) - 1, Number(meetParts[2])).getDay()];
+        var meetWhen = meetDay + ", " + MONTHS[Number(meetParts[1]) - 1] + " " + Number(meetParts[2]) + ", " + meetParts[0];
+        var meetWhere = [meet.time, meet.location].filter(Boolean).join(" · ");
+        nextMeet.innerHTML = "<h2>Next booster meeting</h2><p>" + esc(meetWhen) + "</p><p>" + esc(meetWhere || "On the calendar.") + "</p>";
       }
     }
 
@@ -848,12 +865,38 @@
         var asked = new URLSearchParams(window.location.search).get("d") || "";
         if (/^\d{4}-\d{2}-\d{2}$/.test(asked)) focusDate = asked;
       } catch (err) {}
+      if (!focusDate) {
+        var hashStory = ((data.news || []).concat(data.fundraisers || [])).filter(function (item) {
+          return item && item.id && ("#" + item.id) === location.hash;
+        })[0];
+        if (hashStory && /^\d{4}-\d{2}-\d{2}$/.test(hashStory.cal || "")) focusDate = hashStory.cal;
+      }
       months.forEach(function (pair, index) {
         if (focusDate) {
           if (pair[0] === Number(focusDate.slice(0, 4)) && pair[1] === Number(focusDate.slice(5, 7))) shown = index;
         } else if (pair[0] < year || (pair[0] === year && pair[1] <= month)) shown = index;
       });
       var listView = false;
+      var calFilter = "all";
+      function eventFits(ev) {
+        var text = ((ev && ev.label) || "") + " " + ((ev && ev.href) || "");
+        text = text.toLowerCase();
+        if (calFilter === "school") return !!ev.school;
+        if (calFilter === "band") return !ev.school;
+        if (calFilter === "meeting") return /booster meeting/.test(text);
+        if (calFilter === "fund") return /fundraising\.html|chipotle|cookie|trivia|raiseright/.test(text);
+        if (calFilter === "jazz") return /jazz/.test(text);
+        if (calFilter === "marching") return /march|drumline|football|camp|festival|competition|guard/.test(text);
+        if (calFilter === "concert") return /concert|all-district|all-state|all-city|solo|ensemble|clinic/.test(text);
+        return true;
+      }
+      function storyById(id) {
+        var pools = (data.news || []).concat(data.fundraisers || []);
+        for (var i = 0; i < pools.length; i++) {
+          if (pools[i] && pools[i].id === id) return pools[i];
+        }
+        return null;
+      }
       function drawMonth(restoreId) {
         var pair = months[shown];
         var year = pair[0];
@@ -871,10 +914,17 @@
           var focus = key === focusDate ? " focus-day" : "";
           if (mark) {
             var kind = mark.school && mark.band ? " both" : (mark.school ? " school" : "");
-            var inner = dayEventsHtml(mark, d);
-            var href = onlyHref(mark);
-            if (href) cells += '<a class="day mark' + kind + focus + '"' + dayId + ' href="' + esc(href) + '">' + inner + "</a>";
-            else cells += '<div class="day mark' + kind + focus + '"' + dayId + '>' + inner + "</div>";
+            var past = key < todayKey() ? " past-day" : "";
+            var viewEvents = (mark.events || []).filter(eventFits);
+            if (!viewEvents.length) {
+              cells += '<div class="day' + past + '"' + dayId + "><b>" + d + "</b></div>";
+            } else {
+            var viewMark = { events: viewEvents, href: mark.href, label: mark.label, time: mark.time, location: mark.location, note: mark.note };
+            var inner = dayEventsHtml(viewMark, d);
+            var href = onlyHref(viewMark);
+            if (href) cells += '<a class="day mark' + kind + past + focus + '"' + dayId + ' href="' + esc(href) + '">' + inner + "</a>";
+            else cells += '<div class="day mark' + kind + past + focus + '"' + dayId + '>' + inner + "</div>";
+            }
           } else {
             cells += '<div class="day"' + dayId + "><b>" + d + "</b></div>";
           }
@@ -884,10 +934,13 @@
           var aKey = year + "-" + String(month).padStart(2, "0") + "-" + String(ad).padStart(2, "0");
           var aMark = marked[aKey];
           if (!aMark || !aMark.events) continue;
+          var aEvents = aMark.events.filter(eventFits);
+          if (!aEvents.length) continue;
+          var aPast = aKey < todayKey() ? " past-day" : "";
           var aParts = aKey.split("-");
           var aNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
           var aWhen = aNames[new Date(Number(aParts[0]), Number(aParts[1]) - 1, Number(aParts[2])).getDay()] + ", " + MONTHS[month - 1] + " " + ad;
-          var blocks = aMark.events.map(function (ev) {
+          var blocks = aEvents.map(function (ev) {
             var bits = [];
             if (ev.time) bits.push(ev.time);
             if (ev.location && !/^(tbd|none|n\/a)$/i.test(ev.location)) bits.push(ev.location);
@@ -895,7 +948,7 @@
             return '<span class="agenda-ev"><strong>' + esc(eventName(ev.label)) + "</strong>" + (bits.length ? "<small>" + esc(bits.join(" · ")) + "</small>" : "") + more + "</span>";
           }).join("");
           var rowFocus = aKey === focusDate ? " focus-day" : "";
-          agenda += '<div class="agenda-row' + rowFocus + '" id="agenda-' + aKey + '"><b>' + esc(aWhen) + "</b><span>" + blocks + "</span></div>";
+          agenda += '<div class="agenda-row' + rowFocus + aPast + '" id="agenda-' + aKey + '"><b>' + esc(aWhen) + "</b><span>" + blocks + "</span></div>";
         }
         var monthName = MONTHS[month - 1] + " " + year;
         calMonths.innerHTML =
@@ -936,6 +989,32 @@
           }
         }
       }
+      document.querySelectorAll("[data-cal-filter]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          calFilter = btn.getAttribute("data-cal-filter") || "all";
+          document.querySelectorAll("[data-cal-filter]").forEach(function (item) {
+            item.setAttribute("aria-pressed", item === btn ? "true" : "false");
+          });
+          drawMonth();
+        });
+      });
+      function showEventDetail() {
+        var box = document.getElementById("event-detail");
+        if (!box) return;
+        var id = (location.hash || "").replace(/^#/, "");
+        var item = storyById(id);
+        if (!item) {
+          box.hidden = true;
+          box.innerHTML = "";
+          return;
+        }
+        var past = happened(item);
+        var bits = [item.when, item.calTime, item.calLocation].filter(Boolean);
+        box.hidden = false;
+        box.innerHTML = '<p class="kicker">' + (past ? "This date has passed" : "Event details") + "</p><h2>" + esc(item.title) + "</h2><p>" + esc(bits.join(" · ")) + "</p>" + (item.calNote ? "<p>" + esc(item.calNote) + "</p>" : "") + paragraphs(item.text) + (past ? "" : linkHtml(item));
+      }
+      window.addEventListener("hashchange", showEventDetail);
+      showEventDetail();
       drawMonth();
     }
 
@@ -969,10 +1048,9 @@
       var lines = news.concat(funds).filter(function (item) {
         return item.cal && item.cal.indexOf(monthPrefix) === 0 && current(item);
       }).sort(bySoonest).map(function (item) {
-        var page = news.indexOf(item) >= 0 ? "index.html#home-announce" : "fundraising.html#";
+        var page = news.indexOf(item) >= 0 ? "calendar.html#" : "fundraising.html#";
         var detail = item.homeText && item.homeText !== item.title ? item.homeText : "";
-        var link = page.indexOf("#") > 0 && page.indexOf("fundraising") < 0 ? page : page + esc(item.id);
-        return "<p><a href=\"" + link + "\"><strong>" + esc(item.title) + "</strong></a>. " +
+        return "<p><a href=\"" + page + esc(item.id) + "\"><strong>" + esc(item.title) + "</strong></a>. " +
           esc(item.when) + (detail ? ". " + esc(detail) : "") + "</p>";
       });
       if (!lines.length) lines.push("<p>Nothing else is listed this month.</p>");
@@ -1026,7 +1104,7 @@
       if (shows.length) {
         var first = shows[0];
         var extra = first.homeText ? ". " + esc(first.homeText) : "";
-        nextConcert.innerHTML = '<a href="index.html#home-announce">' + esc(first.title) + "</a>, " + esc(first.when) + extra;
+        nextConcert.innerHTML = '<a href="calendar.html#' + esc(first.id) + '">' + esc(first.title) + "</a>, " + esc(first.when) + extra;
       } else {
         nextConcert.innerHTML = 'The next one is on the <a href="calendar.html">dates page</a>.';
       }
@@ -1045,6 +1123,16 @@
       });
     }
     window.__chsFunds = funds;
+    var updated = document.getElementById("last-public");
+    if (updated) {
+      fetch("last-edit.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (log) {
+        var at = log && log.website && log.website.at;
+        if (!at) return;
+        var when = new Date(at);
+        if (isNaN(when.getTime())) return;
+        updated.textContent = "Public pages last updated " + when.toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" }) + ".";
+      }).catch(function () {});
+    }
   }
 
   document.addEventListener("click", function (event) {
@@ -1119,7 +1207,21 @@
     box.innerHTML = "<h1>" + esc(tab.title) + "</h1>" + (paragraphs(tab.text) || "") + extra;
   }
 
-  fetch("updates.json?v=48", { cache: "no-store" })
+  function addBoostersLink() {
+    document.querySelectorAll("header nav").forEach(function (nav) {
+      if (nav.querySelector('a[href="boosters.html"]')) return;
+      var link = document.createElement("a");
+      link.href = "boosters.html";
+      link.textContent = "Boosters";
+      if (/boosters\.html$/.test(location.pathname)) link.setAttribute("aria-current", "page");
+      var contacts = nav.querySelector('a[href="contact.html"]');
+      if (contacts) nav.insertBefore(link, contacts);
+      else nav.appendChild(link);
+    });
+  }
+  addBoostersLink();
+
+  fetch("updates.json?v=49", { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(paint)
     .catch(function () {});

@@ -995,3 +995,14 @@ body.home #home-announce { order: -1; }
 @media (max-width: 430px) {
   .agenda-row { grid-template-columns: 1fr; gap: 2px; }
 }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.quick a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 700; text-decoration: none; }
+.updated { margin: 0 0 16px; color: var(--muted, #4a5870); font-size: 14px; }
+.cal-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+.cal-filters button { min-height: 44px; border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 8px 12px; font-weight: 700; }
+.cal-filters button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.day.past-day, .agenda-row.past-day { opacity: 0.55; }
+#event-detail { margin: 0 0 16px; }
+#faq details { border-top: 1px solid #e1e8f4; padding: 8px 0; }
+#faq summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+#next-meet { margin: 0 0 16px; }

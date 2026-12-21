@@ -1,5 +1,5 @@
 {
-  "helpUrl": "https://www.signupgenius.com/go/10C0444AAAE2BA5FEC70-68102997-refreshments",
+  "helpUrl": "",
   "storeOpen": false,
   "storeUrl": "https://www.zeffy.com/en-US/ticketing/chs-band-store",
   "tabs": [],
@@ -310,9 +310,9 @@
       "id": "winter",
       "when": "Tuesday, December 15, 2026",
       "title": "Central Bands Winter Concert",
-      "text": "7:00 PM in the CHS Auditorium. Wind Ensemble, Symphonic Band, and 7th and 8th grade are playing. This concert is required.\n\nHigh school students: be in the auditorium at 6:50 PM, in your seat, with your instrument and music. Wear concert blacks and black shoes.\n\nCookies after the concert. The sign-up is only for refreshments.",
-      "link": "https://www.signupgenius.com/go/10C0444AAAE2BA5FEC70-68102997-refreshments",
-      "linkLabel": "Open the Winter Concert sign-up",
+      "text": "7:00 PM in the CHS Auditorium. Wind Ensemble, Symphonic Band, and 7th and 8th grade are playing. This concert is required.\n\nHigh school students: be in the auditorium at 6:50 PM, in your seat, with your instrument and music. Wear concert blacks and black shoes.\n\nCookies after the concert.",
+      "link": "",
+      "linkLabel": "",
       "onHome": true,
       "homeText": "7:00 PM in the CHS Auditorium. High school call time is 6:50 PM. Wear concert blacks and black shoes.",
       "cal": "2026-12-15",
@@ -1293,9 +1293,9 @@
     {
       "id": "help",
       "title": "Sign up to help",
-      "text": "Each event that needs help gets its own new SignUpGenius. That includes band events through the year, including marching band season. Help is food, uniforms, and loading equipment. The link below is only for the current event. When that event is over, this link comes down and the next event gets a new sign-up.\n\nRight now: refreshments at the Winter Concert. Two times are open. Sign up for a time you can work.",
-      "link": "https://www.signupgenius.com/go/10C0444AAAE2BA5FEC70-68102997-refreshments",
-      "linkLabel": "Open the Winter Concert sign-up"
+      "text": "Each event that needs help gets its own SignUpGenius. That can be food, uniforms, loading equipment, or a game. When that event is over, the sign-up comes down.\n\nNo volunteer sign-up is open right now.",
+      "link": "",
+      "linkLabel": ""
     },
     {
       "id": "month",
