@@ -153,34 +153,43 @@ async function notes() {
 
 async function treasurer() {
   const ctx = await start("Treasurer report");
+  const navy = rgb(0, 0.16, 0.57);
+  const green = rgb(0.11, 0.42, 0.23);
   let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 32, 180);
-  fact(ctx, "Account", "account", 250, y - 32, 314);
-  y -= 58;
-  y = section(ctx, "Money at the start", ["start"], y);
-  label(ctx, "Money in", 48, y + 2, 11);
-  ctx.page.drawText("What", { x: 48, y: y - 12, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Amount", { x: 450, y: y - 12, size: 9, font: ctx.bold, color: muted });
-  y -= 16;
+  fact(ctx, "Date", "date", 48, y - 32, 150);
+  fact(ctx, "Account", "account", 214, y - 32, 160);
+  fact(ctx, "Prepared by", "by", 390, y - 32, 174);
+  y -= 62;
+  ctx.page.drawRectangle({ x: 48, y: y - 6, width: 516, height: 28, color: navy });
+  ctx.page.drawText("Money at the start", { x: 58, y: y + 2, size: 11, font: ctx.bold, color: rgb(1, 1, 1) });
+  text(ctx, "start", 430, y - 2, 120, 18);
+  y -= 40;
+  label(ctx, "Money in", 48, y, 12);
+  ctx.page.drawText("What", { x: 48, y: y - 14, size: 9, font: ctx.bold, color: muted });
+  ctx.page.drawText("Amount", { x: 450, y: y - 14, size: 9, font: ctx.bold, color: muted });
+  y -= 18;
   for (let i = 1; i <= 4; i++) {
     y -= 22;
     text(ctx, "in-what-" + i, 48, y, 380, 16);
     text(ctx, "in-amount-" + i, 440, y, 124, 16);
   }
+  y -= 28;
+  label(ctx, "Money out", 48, y, 12);
+  ctx.page.drawText("What", { x: 48, y: y - 14, size: 9, font: ctx.bold, color: muted });
+  ctx.page.drawText("Amount", { x: 450, y: y - 14, size: 9, font: ctx.bold, color: muted });
   y -= 18;
-  label(ctx, "Money out", 48, y + 2, 11);
-  ctx.page.drawText("What", { x: 48, y: y - 12, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Amount", { x: 450, y: y - 12, size: 9, font: ctx.bold, color: muted });
-  y -= 16;
   for (let i = 1; i <= 4; i++) {
     y -= 22;
     text(ctx, "out-what-" + i, 48, y, 380, 16);
     text(ctx, "out-amount-" + i, 440, y, 124, 16);
   }
-  y -= 16;
-  y = section(ctx, "Money left", ["left"], y);
+  y -= 36;
+  ctx.page.drawRectangle({ x: 48, y: y - 6, width: 516, height: 28, color: green });
+  ctx.page.drawText("Money left", { x: 58, y: y + 2, size: 11, font: ctx.bold, color: rgb(1, 1, 1) });
+  text(ctx, "left", 430, y - 2, 120, 18);
+  y -= 36;
   y = section(ctx, "Note", ["note-1", "note-2"], y);
-  fact(ctx, "Signed", "signed", 48, y - 32, 240);
+  fact(ctx, "Treasurer", "signed", 48, y - 32, 240);
   return ctx.pdf;
 }
 

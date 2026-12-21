@@ -132,7 +132,17 @@
     #papers .clean-form textarea.line { height: 56px; min-height: 56px; line-height: 28px; resize: vertical; background: repeating-linear-gradient(to bottom, transparent 0 27px, #222 28px); }
     #papers .clean-signoff { display: flex; align-items: flex-end; gap: 8px; width: 16rem; margin: 10px 0 0; font-weight: 700; }
     #papers .clean-signoff i { flex: 1; border-bottom: 1px solid #222; height: 28px; }
-    #papers .clean-form .skip { display: none !important; }
+    #papers #part-treasurer .clean-form { border: 1px solid #c5d0e4; border-top: 6px solid var(--navy); border-radius: 10px; padding: 16px 18px 18px; box-shadow: 0 1px 4px rgba(0, 40, 146, 0.08); }
+    #papers .money-banner { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 14px; margin: 8px 0; font-weight: 700; }
+    #papers .money-banner.left { background: #1d6b3a; }
+    #papers .money-banner .line { width: 8.5rem; flex: none; background: #fff; color: #111; text-align: right; border: 0; border-radius: 4px; padding: 4px 8px; }
+    #papers .money-card { border: 1px solid #c5d0e4; border-radius: 8px; padding: 8px 12px 10px; margin: 0 0 10px; }
+    #papers .money-card h2 { margin: 0 0 2px; color: var(--navy); font-size: 16px; }
+    #papers .money-card .clean-cols { color: #4a5870; }
+    #papers .dollar { display: flex; align-items: center; gap: 4px; width: 8.5rem; flex: none; font-weight: 700; }
+    #papers .dollar .line { text-align: right; }
+    #papers .money-sum { display: flex; justify-content: flex-end; gap: 16px; margin: 8px 0 0; padding-top: 6px; border-top: 1px solid #c5d0e4; font-weight: 700; }
+    #papers .money-hint { margin: -4px 0 8px; color: #4a5870; font-size: 13px; }
     #papers .minutes-directions,
     #papers .replaced-fields,
     #papers .meet-sheet .minutes-sheet > h1,
@@ -1296,7 +1306,9 @@
       }
       function moneyRows(which, count) {
         var html = '<div class="clean-cols"><span>What</span><span>Amount</span></div><div id="money-' + which + '-rows">';
-        for (var i = 0; i < count; i++) html += '<div class="clean-money" data-line="' + which + '">' + line("", ' data-field="what"') + line("", ' data-field="amount" inputmode="decimal"', "amount") + "</div>";
+        for (var i = 0; i < count; i++) {
+          html += '<div class="clean-money" data-line="' + which + '">' + line("", ' data-field="what"') + '<label class="dollar">$' + line("", ' data-field="amount" inputmode="decimal"', "amount") + "</label></div>";
+        }
         return html + "</div>";
       }
       function mount(form, title, body) {
@@ -1358,7 +1370,7 @@
       }
       var treasurer = box.querySelector("#part-treasurer");
       if (treasurer) {
-        mount(treasurer, "Treasurer report", facts([["Date", "date"], ["Account", "which"]]) + block("Money at the start", line("start", ' inputmode="decimal"')) + block("Money in", moneyRows("in", 4)) + block("Money out", moneyRows("out", 4)) + block("Money left", line("")) + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Account</span>' + line("which") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + '<p class="money-banner"><span>Money at the start</span>' + line("start", ' inputmode="decimal"') + "</p>" + '<section class="money-card"><h2>Money in</h2>' + moneyRows("in", 4) + '<p class="money-sum"><span>Total in</span><b data-total="in">$0.00</b></p></section>' + '<section class="money-card"><h2>Money out</h2>' + moneyRows("out", 4) + '<p class="money-sum"><span>Total out</span><b data-total="out">$0.00</b></p></section>' + '<p class="money-banner left"><span>Money left</span><b data-total="left">$0.00</b></p><p class="money-hint">This is the money at the start, plus money in, minus money out.</p>' + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
@@ -2415,6 +2427,7 @@
         return;
       }
       var which = fieldText(form, "which");
+      var by = fieldText(form, "by");
       var moneyIn = readLines(form, "in");
       var moneyOut = readLines(form, "out");
       if (moneyIn.concat(moneyOut).some(function (item) { return !moneyOk(item.amount); })) {
@@ -2426,7 +2439,7 @@
       var inn = sumRows(moneyIn);
       var out = sumRows(moneyOut);
       var title = date + (which ? " " + which : "") + " treasurer";
-      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Which money", which) + labeled("Money at the start", moneyText(start)) + "<h2>Money in</h2>" + lineTable(moneyIn) + labeled("Money in", moneyText(inn)) + "<h2>Money out</h2>" + lineTable(moneyOut) + labeled("Money out", moneyText(out)) + labeled("Money left", moneyText(start + inn - out)) + noteBlock(note)), { sheet: "treasurer", date: date, which: which, start: startRaw, note: note, moneyIn: moneyIn, moneyOut: moneyOut });
+      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Account", which) + labeled("Prepared by", by) + labeled("Money at the start", moneyText(start)) + "<h2>Money in</h2>" + lineTable(moneyIn) + labeled("Total in", moneyText(inn)) + "<h2>Money out</h2>" + lineTable(moneyOut) + labeled("Total out", moneyText(out)) + labeled("Money left", moneyText(start + inn - out)) + noteBlock(note)), { sheet: "treasurer", date: date, which: which, by: by, start: startRaw, note: note, moneyIn: moneyIn, moneyOut: moneyOut });
       var result = await saveFilledSheet("part-file-treasurer", "part-file-treasurer", title, page, function () {
         clearFields(form);
         writeLines(document.getElementById("money-in-rows"), [], 3);
@@ -2436,6 +2449,7 @@
       if (result === "restore") {
         form.querySelector('[name="date"]').value = date;
         form.querySelector('[name="which"]').value = which;
+        if (form.querySelector('[name="by"]')) form.querySelector('[name="by"]').value = by;
         form.querySelector('[name="start"]').value = startRaw;
         form.querySelector('[name="note"]').value = note;
         writeLines(document.getElementById("money-in-rows"), moneyIn, 3);
