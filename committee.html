@@ -86,6 +86,8 @@
     #papers .total-line { margin: 0 0 4px; font-size: 18px; }
     #papers .total-line strong { font-size: 22px; }
     #papers textarea.names { min-height: 14rem; }
+    #papers .hand-lines { display: none; }
+    #papers .sign-print { display: none; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
       #papers .form-break { break-before: page; page-break-before: always; margin-top: 0; }
@@ -118,19 +120,38 @@
       #papers #part-trip-parents ul { margin-bottom: 6px; }
       #papers #part-trip-parents .doc-logo { width: 112px; }
       #papers #part-trip-parents h1 { margin-bottom: 10px; padding-bottom: 6px; }
-      #papers .minutes-directions { break-after: page; page-break-after: always; }
-      #papers .minutes-sheet { break-before: page; page-break-before: always; }
-      #papers .sheet-form .fill-in { min-height: 26px; padding: 1px 2px; font-size: 15px; }
-      #papers .sheet-form textarea.fill-in {
+      #papers .sheet-form .fill-row { display: block; }
+      #papers .sheet-form .fill-row .form-field { display: flex; width: 100%; margin: 0 0 8px; }
+      #papers .sheet-form .fill-in {
         border: 0;
+        border-bottom: 1px solid #111;
         border-radius: 0;
-        background: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #111 28px);
-        line-height: 28px;
-        min-height: 224px;
-        padding: 0 2px;
+        min-height: 32px;
+        padding: 2px;
+        font-size: 16px;
+        background: transparent;
       }
-      #papers .sheet-form .money-block { border-color: #111; border-radius: 0; }
+      #papers .sheet-form textarea.fill-in { display: none; }
+      #papers .sheet-form textarea.fill-in.print-typed {
+        display: block;
+        line-height: 32px;
+        min-height: 224px;
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #111 32px);
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+      #papers .hand-lines { display: block; }
+      #papers .hand-lines.hide-lines { display: none; }
+      #papers .sheet-form .write-line { height: 32px; border-bottom: 1px solid #111; }
+      #papers .sheet-form .money-block { border: 1px solid #111; border-radius: 0; }
       #papers .sheet-form h1 { margin-top: 8px; }
+      #papers #part-signin .fill-row,
+      #papers #part-signin #signin-people { display: none !important; }
+      #papers #part-signin .sign-print { display: block; }
+      #papers .sign-date { display: flex; align-items: flex-end; gap: 10px; margin: 4px 0 10px; font-weight: 700; }
+      #papers .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 28px; }
+      #papers .sign-lines { margin: 0; padding-left: 1.6rem; }
+      #papers .sign-lines li { border-bottom: 1px solid #111; height: 26px; margin: 0 0 1px; }
     }
   </style>
 </head>
@@ -583,13 +604,12 @@
         return wrap;
       }
       var directions = document.createElement("section");
-      directions.className = "minutes-directions";
-      directions.appendChild(head());
+      directions.className = "minutes-directions no-print";
       var guide = document.createElement("h1");
       guide.textContent = guideTitle;
       directions.appendChild(guide);
       var lead = document.createElement("p");
-      lead.textContent = "Read this page. Print the next page, write on it, then scan it and upload the scan.";
+      lead.textContent = "These steps stay on the site. They do not print. Print the form, write on the lines, then scan it and upload the scan.";
       directions.appendChild(lead);
       if (directionNode) directions.appendChild(directionNode);
       var sheet = document.createElement("section");
@@ -599,9 +619,6 @@
       if (!title) title = document.createElement("h1");
       title.textContent = sheetTitle;
       sheet.appendChild(title);
-      var use = document.createElement("p");
-      use.textContent = "Write on this page. Scan it when you are done.";
-      sheet.appendChild(use);
       [logo, org, addr].forEach(function (el) { if (el) el.remove(); });
       form.insertBefore(directions, form.firstChild);
       form.insertBefore(sheet, directions.nextSibling);
@@ -611,6 +628,20 @@
         sheet.appendChild(node);
         node = next;
       }
+      form.querySelectorAll("textarea.fill-in").forEach(function (box) {
+        if (box.nextElementSibling && box.nextElementSibling.classList.contains("hand-lines")) return;
+        var count = parseInt(box.getAttribute("rows"), 10);
+        if (!count || count < 6) count = box.getAttribute("name") === "items" ? 12 : 8;
+        var lines = document.createElement("div");
+        lines.className = "hand-lines";
+        lines.setAttribute("aria-hidden", "true");
+        for (var i = 0; i < count; i++) {
+          var line = document.createElement("div");
+          line.className = "write-line";
+          lines.appendChild(line);
+        }
+        box.insertAdjacentElement("afterend", lines);
+      });
     }
     function directionList(lines) {
       var ul = document.createElement("ul");
@@ -665,6 +696,24 @@
         if (!form) return;
         openWriteSheet(form, item[1], item[2], directionList(item[3]));
       });
+    }
+    function formatSignSheet(box) {
+      var form = box.querySelector("#part-signin");
+      if (!form || form.querySelector(".sign-print")) return;
+      var sheet = form.querySelector(".minutes-sheet") || form;
+      var block = document.createElement("div");
+      block.className = "sign-print";
+      var date = document.createElement("p");
+      date.className = "sign-date";
+      date.innerHTML = "<span>Date</span><span class=\"sign-blank\"></span>";
+      block.appendChild(date);
+      var list = document.createElement("ol");
+      list.className = "sign-lines";
+      for (var i = 0; i < 20; i++) list.appendChild(document.createElement("li"));
+      block.appendChild(list);
+      var title = sheet.querySelector("h1");
+      if (title) title.insertAdjacentElement("afterend", block);
+      else sheet.appendChild(block);
     }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
@@ -816,6 +865,7 @@
       trimMinutesRows(box);
       formatMinutesSheet(box);
       formatWriteSheets(box);
+      formatSignSheet(box);
       setPaperTitle();
     }
     var paperPassword = "";
@@ -2109,6 +2159,20 @@
       document.title = name || "Committee · CHS Band Boosters";
     }
     window.addEventListener("beforeprint", setPaperTitle);
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("#papers .sheet-form textarea.fill-in").forEach(function (box) {
+        var lines = box.nextElementSibling;
+        if (!lines || !lines.classList.contains("hand-lines")) return;
+        var typed = (box.value || "").trim();
+        if (typed) {
+          box.classList.add("print-typed");
+          lines.classList.add("hide-lines");
+        } else {
+          box.classList.remove("print-typed");
+          lines.classList.remove("hide-lines");
+        }
+      });
+    });
     document.getElementById("print-papers").addEventListener("click", function () {
       setPaperTitle();
       window.print();
