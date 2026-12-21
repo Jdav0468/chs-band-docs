@@ -545,6 +545,18 @@
       block.innerHTML = note;
       start.insertAdjacentElement("afterend", block);
     }
+    function trimMinutesRows(box) {
+      var form = box.querySelector("#part-minutes");
+      if (!form) return;
+      var groups = [];
+      form.querySelectorAll("[data-money]").forEach(function (el) {
+        if (el.getAttribute("data-money") === "total") return;
+        groups.push(el);
+      });
+      for (var i = 3; i < groups.length; i++) groups[i].remove();
+      var votes = form.querySelectorAll("[data-vote]");
+      for (var j = 2; j < votes.length; j++) votes[j].remove();
+    }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
       document.getElementById("gate").hidden = true;
@@ -692,6 +704,7 @@
         if (pwOpen) pwOpen.click();
       }
       labelTripExamples(box);
+      trimMinutesRows(box);
       setPaperTitle();
     }
     var paperPassword = "";
