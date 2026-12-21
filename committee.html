@@ -1414,7 +1414,7 @@
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
-        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("What it was", line("name")) + block("Money that came in", line("came", ' inputmode="decimal"')) + block("What it cost", line("cost", ' inputmode="decimal"')) + block("Money left", line("")) + block("Where this money goes", line("goes")) + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("What it was", line("name")) + block("Money that came in", line("came", ' inputmode="decimal"')) + block("What it cost", line("cost", ' inputmode="decimal"')) + block("Money left", '<b data-total="left">$0.00</b>') + block("Where this money goes", line("goes")) + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
       }
       var votes = box.querySelector("#part-votes");
       if (votes) {
@@ -2156,24 +2156,31 @@
       parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
       return sign + "$" + parts[0] + "." + parts[1];
     }
+    function formLive(form) {
+      return (form && form.querySelector(".clean-form")) || form;
+    }
     function setTotal(form, name, n) {
-      var el = form.querySelector('[data-total="' + name + '"]');
+      var el = formLive(form).querySelector('[data-total="' + name + '"]');
       if (el) el.textContent = moneyText(n);
     }
     function paintMoneyForms() {
       var treasurer = document.getElementById("part-treasurer");
       if (treasurer) {
+        var live = formLive(treasurer);
         var inn = 0;
         var out = 0;
-        treasurer.querySelectorAll('[data-line="in"] [data-field="amount"]').forEach(function (el) { inn += readMoney(el.value); });
-        treasurer.querySelectorAll('[data-line="out"] [data-field="amount"]').forEach(function (el) { out += readMoney(el.value); });
-        var start = readMoney(fieldText(treasurer, "start"));
-        setTotal(treasurer, "in", inn);
-        setTotal(treasurer, "out", out);
-        setTotal(treasurer, "left", start + inn - out);
+        live.querySelectorAll('[data-line="in"] [data-field="amount"]').forEach(function (el) { inn += readMoney(el.value); });
+        live.querySelectorAll('[data-line="out"] [data-field="amount"]').forEach(function (el) { out += readMoney(el.value); });
+        var start = readMoney(fieldText(live, "start"));
+        setTotal(live, "in", inn);
+        setTotal(live, "out", out);
+        setTotal(live, "left", start + inn - out);
       }
       var fund = document.getElementById("part-fundraiser");
-      if (fund) setTotal(fund, "left", readMoney(fieldText(fund, "came")) - readMoney(fieldText(fund, "cost")));
+      if (fund) {
+        var liveFund = formLive(fund);
+        setTotal(liveFund, "left", readMoney(fieldText(liveFund, "came")) - readMoney(fieldText(liveFund, "cost")));
+      }
     }
     function clearFields(form) {
       form.querySelectorAll("input, textarea").forEach(function (el) {
