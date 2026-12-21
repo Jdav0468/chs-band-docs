@@ -736,7 +736,17 @@ body.easy .day span { font-size: 13px; line-height: 1.25; }
 }
 .month-fold > summary { display: none; }
 @media (max-width: 760px) {
-  body.easy header nav { display: none; }
+  body.easy header nav {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 0 0 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.easy #gate .gold-btn { display: block; width: 100%; min-height: 48px; }
+  body.easy #gate input { max-width: none; width: 100%; }
   body.easy .page-picks {
     position: sticky;
     top: 0;
