@@ -355,6 +355,46 @@
       #papers #part-treasurer .clean-form { border: 1px solid #c5d0e4 !important; border-top: 4px solid var(--navy) !important; border-radius: 6px !important; padding: 6px 8px !important; }
     }
     @page { size: letter; margin: 0.35in; }
+
+    .desk-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+    .desk-menu { display: none; }
+    #desk-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: #fff; border: 1px solid #c5d0e4; border-radius: 12px; padding: 8px 6px 12px; }
+    #desk-side h2 { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; margin: 12px 10px 4px; color: #3d4d6b; }
+    #desk-side button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; cursor: pointer; }
+    #desk-side button[aria-current="true"] { background: var(--navy); color: #fff; }
+    .side-note { font-size: 13px; line-height: 1.4; margin: 12px 10px 4px; color: #24324d; }
+    #desk-stage { min-width: 0; }
+    .desk-hello h1 { margin: 0 0 4px; font-size: 28px; color: var(--navy); }
+    .desk-kicker { margin: 0; font-weight: 700; color: var(--navy); font-size: 13px; }
+    .desk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+    .desk-actions .gold-btn { margin: 0; }
+    .desk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .desk-card { background: #fff; border: 1px solid #c5d0e4; border-top: 4px solid var(--navy); border-radius: 10px; padding: 12px 14px; }
+    .desk-card h2 { margin: 0 0 8px; font-size: 16px; color: var(--navy); }
+    .desk-card p { margin: 0 0 8px; }
+    .desk-wide { grid-column: 1 / -1; }
+    .desk-list { margin: 0; padding-left: 1.1rem; }
+    .desk-list li { margin: 4px 0; }
+    #papers .signin-count { font-weight: 700; margin: 4px 0 8px; }
+    #papers .signin-count.warn { color: #7a1f1f; }
+    #papers .product-row { display: grid; grid-template-columns: 1.4fr repeat(3, .8fr); gap: 8px; margin: 0 0 8px; }
+    #papers .doc-filter { width: 100%; min-height: 44px; margin: 0 0 12px; font: inherit; padding: 8px 10px; border: 1px solid #c5d0e4; border-radius: 8px; box-sizing: border-box; }
+    #papers .filter-out { display: none !important; }
+    #papers .login-warning { background: #fff8e8; border-left: 4px solid var(--gold); padding: 8px 10px; margin: 0 0 12px; }
+    body.desk-open #papers .sheet-nav { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    @media (max-width: 800px) {
+      .desk-layout { grid-template-columns: 1fr; }
+      .desk-menu { display: inline-block; margin: 0 0 8px; }
+      #desk-side { display: none; position: static; max-height: none; margin: 0 0 12px; }
+      #desk-side.open { display: block; }
+      .desk-grid { grid-template-columns: 1fr; }
+      .desk-wide { grid-column: auto; }
+      #papers .product-row { grid-template-columns: 1fr 1fr; }
+    }
+    @media print {
+      .desk-layout { display: block !important; }
+      #desk-side, #desk-menu, #sheet-desk { display: none !important; }
+    }
   </style>
 </head>
 <body class="easy">
@@ -376,7 +416,7 @@
   <main id="main" class="wrap page">
     <section class="key-box" id="gate">
       <h1>Committee</h1>
-      <p>This page is for committee members and directors.</p>
+      <p>This page is for committee members and directors. After you log in, the dashboard opens first.</p>
       <ol class="steps">
         <li>Type your name.</li>
         <li>Type the committee password. A director may use the director password.</li>
@@ -402,7 +442,8 @@
       <label>Your name
         <input id="editor-name-save" autocomplete="name">
       </label>
-      <button class="gold-btn" id="print-papers" type="button">Print document</button>
+      <button class="gold-btn" id="logout-committee" type="button">Log out</button>
+      <button class="gold-btn" id="print-papers" type="button">Print or save as PDF</button>
       <button class="gold-btn" id="edit-paper" type="button">Edit document</button>
       <button class="gold-btn" id="save-papers" type="button">Save document</button>
       <span class="add-side">
@@ -410,10 +451,10 @@
           <input id="doc-title" placeholder="December minutes">
         </label>
         <button class="gold-btn" id="add-doc" type="button">Add a document</button>
-        <input id="add-doc-file" type="file" accept="application/pdf,image/*" hidden>
+        <input id="add-doc-file" type="file" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" hidden>
       </span>
     </p>
-    <p class="no-print" id="file-help" hidden>You are logged in. Start on Document list and click what you need. To add a handwritten meeting sheet, open Meetings. Upload a handwritten sheet is at the top of that tab. Click it, then choose a photo or a PDF. Or type the sheet and click the save button on that tab. To change what people see on the public site, click Update website. Pick the page, change the words, then click Save and publish.</p>
+    <p class="no-print" id="file-help" hidden>You are logged in. The menu opens each form. Type it, then use the save button on that form. Log out clears the pages on this device. To change the public site, use Update website.</p>
     <p class="no-print" id="edit-help" hidden>Edit document is for a phone number or another line that is meant to be typed. The tax letter, the by-laws, and the Missouri papers stay as they are. On Logins, Add a row makes a blank line. To change a password, open the Change password tab.</p>
     <section class="key-box no-print" id="change-pw" hidden>
       <h2>Change password</h2>
@@ -905,7 +946,7 @@
       }
       openWriteSheet(part, "How to use the votes page", "Votes", directionList([
         "Use this page only when something was voted.",
-        "Write what was voted, how many were for, how many were against, and whether it passed."
+        "Write the motion, who proposed it, who seconded it, and the result the committee agreed to."
       ]));
       var choice = document.createElement("div");
       choice.className = "sheet-choice no-print";
@@ -1382,7 +1423,7 @@
       if (sign) {
         var names = "";
         for (var i = 0; i < 20; i++) names += "<li data-person>" + line("", ' data-field="name"') + line("", ' data-field="phone"', "skip") + "</li>";
-        mount(sign, "Meeting sign-in", facts([["Date", "date"]]) + '<p class="clean-block"><h2>Name</h2></p><ol class="clean-sign" id="signin-people">' + names + "</ol>");
+        mount(sign, "Meeting sign-in", facts([["Date", "date"]]) + '<p class="signin-count no-print" id="signin-count">0 names</p><p class="clean-block"><h2>Name</h2></p><ol class="clean-sign" id="signin-people">' + names + "</ol>");
       }
       var agenda = box.querySelector("#part-agenda");
       if (agenda) {
@@ -1410,18 +1451,18 @@
       }
       var treasurer = box.querySelector("#part-treasurer");
       if (treasurer) {
-        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Account</span>' + line("which") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + '<p class="money-banner"><span>Money at the start</span>' + line("start", ' inputmode="decimal"') + "</p>" + '<section class="money-card"><h2>Money in</h2>' + moneyRows("in", 4) + '<p class="money-sum"><span>Total in</span><b data-total="in">$0.00</b></p></section>' + '<section class="money-card"><h2>Money out</h2>' + moneyRows("out", 4) + '<p class="money-sum"><span>Total out</span><b data-total="out">$0.00</b></p></section>' + '<p class="money-banner left"><span>Money left</span><b data-total="left">$0.00</b></p><p class="money-hint">This is the money at the start, plus money in, minus money out.</p>' + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
+        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Account</span>' + line("which") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + '<p class="money-banner"><span>Beginning balance</span>' + line("start", ' inputmode="decimal"') + "</p>" + '<section class="money-card"><h2>Income</h2>' + moneyRows("in", 4) + '<p class="money-sum"><span>Total income</span><b data-total="in">$0.00</b></p></section>' + '<section class="money-card"><h2>Expenses</h2>' + moneyRows("out", 4) + '<p class="money-sum"><span>Total expenses</span><b data-total="out">$0.00</b></p></section>' + '<p class="money-banner left"><span>Ending balance</span><b data-total="left">$0.00</b></p><p class="money-hint">Ending balance is the beginning balance, plus income, minus expenses. This report does not change the bank.</p>' + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
-        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("What it was", line("name")) + block("Money that came in", line("came", ' inputmode="decimal"')) + block("What it cost", line("cost", ' inputmode="decimal"')) + block("Money left", '<b data-total="left">$0.00</b>') + block("Where this money goes", line("goes")) + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
       }
       var votes = box.querySelector("#part-votes");
       if (votes) {
         function vote(n) {
-          return '<section class="clean-block" data-vote="' + n + '"><h2>Vote ' + n + "</h2>" + block("What was voted", line("", ' data-field="what"')) + '<div class="clean-meta"><label class="clean-fact"><span>For</span>' + line("", ' data-field="yes" inputmode="numeric"') + '</label><label class="clean-fact"><span>Against</span>' + line("", ' data-field="no" inputmode="numeric"') + '</label><label class="clean-fact"><span>Passed</span>' + line("", ' data-field="passed"') + "</label></div></section>";
+          return '<section class="clean-block" data-vote="' + n + '"><h2>Motion ' + n + "</h2>" + block("Motion description", line("", ' data-field="what"')) + block("Proposed by", line("", ' data-field="by"')) + block("Seconded by", line("", ' data-field="second"')) + '<div class="clean-meta"><label class="clean-fact"><span>Votes in favor</span>' + line("", ' data-field="yes" inputmode="numeric"') + '</label><label class="clean-fact"><span>Votes against</span>' + line("", ' data-field="no" inputmode="numeric"') + '</label><label class="clean-fact"><span>Abstentions</span>' + line("", ' data-field="abstain" inputmode="numeric"') + "</label></div>" + block("Result", line("", ' data-field="passed" placeholder="Passed or failed"')) + block("Notes", line("", ' data-field="note"')) + (n > 1 ? '<p class="no-print"><button type="button" class="text-btn remove-motion">Remove</button></p>' : "") + "</section>";
         }
-        mount(votes, "Votes", facts([["Date", "date"]]) + vote(1) + vote(2));
+        mount(votes, "Motions and votes", facts([["Date", "date"]]) + '<p class="money-hint no-print">Add every motion from this meeting. Type the result the committee agreed to. This page does not decide pass or fail, because the bylaws are not stored here as a voting rule.</p>' + vote(1) + vote(2));
         var voteActions = votes.querySelector(".clean-actions");
         if (!voteActions) {
           voteActions = document.createElement("div");
@@ -1436,7 +1477,16 @@
           voteSave.textContent = "Save votes";
           voteActions.appendChild(voteSave);
         }
+        if (!votes.querySelector("#add-vote")) {
+          var addVote = document.createElement("button");
+          addVote.type = "button";
+          addVote.id = "add-vote";
+          addVote.className = "gold-btn";
+          addVote.textContent = "Add a motion";
+          voteActions.appendChild(addVote);
+        }
       }
+      addReportExports(box);
     }
     function formatWriteSheets(box) {
       [
@@ -1453,12 +1503,12 @@
         ["part-treasurer", "How to write the treasurer report", "Treasurer report", [
           "This is the account, not the money lines on the meeting notes.",
           "Write amounts as numbers, like 50 or 50.00.",
-          "Money in is what came in. Money out is what was spent."
+          "Income is what came in. Expenses are what was spent."
         ]],
         ["part-fundraiser", "How to write the fundraising report", "Fundraising report", [
           "Fill this in when a fundraiser is done.",
           "Write amounts as numbers, like 50 or 50.00.",
-          "Write what came in, what it cost, and where the money goes."
+          "Write the gross revenue, the total expenses, and where the profit goes."
         ]]
       ].forEach(function (item) {
         var form = box.querySelector("#" + item[0]);
@@ -1611,6 +1661,7 @@
       parkLaterPapers(box);
       showSaveSteps(box);
       clarifyFirstSave(box);
+      mountCommitteeDesk(box);
       var buttons = box.querySelectorAll(".sheet-nav button");
       buttons.forEach(function (button) {
         button.addEventListener("click", function () {
@@ -1622,9 +1673,9 @@
           var pwBox = document.getElementById("change-pw");
           if (pwBox) pwBox.hidden = !passwordTab;
           var tools = document.getElementById("print-row");
-          if (tools) tools.hidden = passwordTab;
+          if (tools) tools.hidden = passwordTab || button.getAttribute("data-sheet") === "desk";
           var fileHelp = document.getElementById("file-help");
-          if (fileHelp) fileHelp.hidden = passwordTab;
+          if (fileHelp) fileHelp.hidden = passwordTab || button.getAttribute("data-sheet") === "desk";
           if (passwordTab) {
             var editHelp = document.getElementById("edit-help");
             if (editHelp) editHelp.hidden = true;
@@ -1632,12 +1683,15 @@
           paintEdit();
           setPaperTitle();
           if (passwordTab) document.title = "Change password";
+          afterSheetOpen(button);
         });
       });
-      var openTab = null;
-      buttons.forEach(function (button) {
-        if (!openTab && !button.hidden && button.getAttribute("data-parked") !== "later") openTab = button;
-      });
+      var openTab = box.querySelector('.sheet-nav button[data-sheet="desk"]');
+      if (!openTab) {
+        buttons.forEach(function (button) {
+          if (!openTab && !button.hidden && button.getAttribute("data-parked") !== "later") openTab = button;
+        });
+      }
       if (openTab) openTab.click();
       trimMinutesRows(box);
       splitVotesSheet(box);
@@ -1686,6 +1740,7 @@
       hidePrintedInstructions(box);
       offerPdfForms(box);
       nameSaveLikeTab(box);
+      stampEmptyDates(box);
       setPaperTitle();
     }
     function nameSaveLikeTab(box) {
@@ -2179,8 +2234,30 @@
       var fund = document.getElementById("part-fundraiser");
       if (fund) {
         var liveFund = formLive(fund);
-        setTotal(liveFund, "left", readMoney(fieldText(liveFund, "came")) - readMoney(fieldText(liveFund, "cost")));
+        var cameRaw = fieldText(liveFund, "came");
+        var came = readMoney(cameRaw);
+        var cost = readMoney(fieldText(liveFund, "cost"));
+        setTotal(liveFund, "left", came - cost);
+        var pct = liveFund.querySelector("#fund-pct");
+        if (pct) {
+          if (!cameRaw) pct.textContent = "";
+          else if (!came) pct.textContent = " Profit percentage is not calculated when gross revenue is 0.";
+          else pct.textContent = " Profit percentage " + (Math.round(((came - cost) / came) * 1000) / 10) + "%.";
+        }
+        var prod = liveFund.querySelector("#product-total");
+        if (prod) {
+          var rows = readProducts(liveFund);
+          var bad = rows.some(function (row) { return !moneyOk(row.price) || !moneyOk(row.vendor) || !moneyOk(row.qty); });
+          if (!rows.length) prod.textContent = "Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.";
+          else if (bad) prod.textContent = "Type product amounts as numbers, like 50 or 50.00.";
+          else {
+            var sum = 0;
+            rows.forEach(function (row) { sum += productProfit(row); });
+            prod.textContent = "Product profit on these lines: " + moneyText(sum) + ". This is not added into net profit unless you type it in the totals above.";
+          }
+        }
       }
+      paintSignin();
     }
     function clearFields(form) {
       form.querySelectorAll("input, textarea").forEach(function (el) {
@@ -2293,7 +2370,7 @@
       var item = map[formId];
       if (!item) return;
       var button = document.getElementById(item[0]);
-      if (button) button.textContent = fixing ? "Save this correction" : item[1];
+      if (button) button.textContent = fixing ? "Save this edit" : item[1];
     }
     var savingSheet = false;
     async function saveFilledSheet(folderId, partButton, title, html, clearForm, formId) {
@@ -2365,16 +2442,20 @@
         return;
       }
       var meeting = fieldText(form, "meeting");
+      var pickedKind = form.querySelector('input[name="kind"]:checked');
+      var kind = pickedKind ? pickedKind.value : "";
+      if (!meeting) meeting = kind;
       var table = "<table><thead><tr><th></th><th>Name</th><th>Phone</th></tr></thead><tbody>";
       people.forEach(function (person, index) {
         table += "<tr><td>" + (index + 1) + "</td><td>" + escHtml(person.name) + "</td><td>" + escHtml(person.phone || "") + "</td></tr>";
       });
       table += "</tbody></table>";
-      var page = embedSheet(sheetPage(date + " sign-in", labeled("Date", date) + labeled("Meeting", meeting) + "<h2>Meeting sign-in</h2>" + table), { sheet: "signin", date: date, meeting: meeting, people: people });
+      var page = embedSheet(sheetPage(date + " sign-in", labeled("Date", date) + labeled("Meeting", meeting) + labeled("Attendance", String(people.length)) + "<h2>Meeting sign-in</h2>" + table), { sheet: "signin", date: date, meeting: meeting, kind: kind, people: people });
       var result = await saveFilledSheet("part-file-signin", "part-file-signin", date + " sign-in", page, function () { clearFields(form); writePeople(form, []); }, "part-signin");
       if (result === "restore") {
-        form.querySelector('[name="date"]').value = date;
-        form.querySelector('[name="meeting"]').value = meeting;
+        setField(form, "date", date);
+        setField(form, "meeting", meeting);
+        setKind(form, kind);
         writePeople(form, people);
       }
     }
@@ -2386,6 +2467,7 @@
       var picked = form.querySelector('input[name="kind"]:checked');
       var kind = picked ? picked.value : "";
       var blocks = "";
+      var votes = [];
       form.querySelectorAll("[data-vote]").forEach(function (block, index) {
         function val(field) {
           var input = block.querySelector('[data-field="' + field + '"]');
@@ -2395,16 +2477,18 @@
         var yes = val("yes");
         var no = val("no");
         var passed = val("passed");
-        if (!what && !yes && !no && !passed) return;
-        blocks += "<h2>Vote " + (index + 1) + "</h2>" + labeled("What was voted", what) + labeled("For", yes) + labeled("Against", no) + labeled("Passed", passed);
+        var vote = { what: what, by: val("by"), second: val("second"), yes: yes, no: no, abstain: val("abstain"), passed: passed, note: val("note") };
+        if (!vote.what && !vote.yes && !vote.no && !vote.abstain && !vote.passed && !vote.by && !vote.second && !vote.note) return;
+        votes.push(vote);
+        blocks += "<h2>Motion " + votes.length + "</h2>" + labeled("Motion description", vote.what) + labeled("Proposed by", vote.by) + labeled("Seconded by", vote.second) + labeled("Votes in favor", vote.yes) + labeled("Votes against", vote.no) + labeled("Abstentions", vote.abstain) + labeled("Result", vote.passed) + labeled("Notes", vote.note);
       });
       if (!blocks) {
-        sayPaper("Type what was voted.", true);
+        sayPaper("Type the motion description.", true);
         var first = form.querySelector('[data-field="what"]');
         if (first) first.focus();
         return;
       }
-      var page = embedSheet(sheetPage(date + " votes", labeled("Date", date) + labeled("Kind of meeting", kind) + blocks), { sheet: "votes", date: date, kind: kind });
+      var page = embedSheet(sheetPage(date + " votes", labeled("Date", date) + labeled("Kind of meeting", kind) + blocks), { sheet: "votes", date: date, kind: kind, votes: votes });
       await saveFilledSheet("part-file-votes", "part-file-votes", date + " votes", page, function () { clearFields(form); }, "part-votes");
     }
     async function saveAgenda() {
@@ -2442,9 +2526,9 @@
       var page = embedSheet(sheetPage(date + " agenda", labeled("Date", date) + labeled("Meeting", meeting) + labeled("Kind of meeting", kind) + "<h2>Agenda</h2>" + list), { sheet: "agenda", date: date, meeting: meeting, kind: kind, items: typed, agenda: agenda });
       var result = await saveFilledSheet("part-file-agenda", "part-file-agenda", date + " agenda", page, function () { clearFields(form); }, "part-agenda");
       if (result === "restore") {
-        form.querySelector('[name="date"]').value = date;
-        form.querySelector('[name="meeting"]').value = meeting;
-        form.querySelector('[name="items"]').value = typed;
+        setField(form, "date", date);
+        setField(form, "meeting", meeting);
+        setField(form, "items", typed);
         if (agenda.length) {
           form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
             input.value = agenda[index] || "";
@@ -2463,13 +2547,13 @@
       if (!date) return;
       var startRaw = fieldText(form, "start");
       if (!startRaw) {
-        sayPaper("Type the money at the start. Use 0 if the account is empty.", true);
+        sayPaper("Type the beginning balance. Use 0 if the account is empty.", true);
         var startBox = form.querySelector('[name="start"]');
         if (startBox) startBox.focus();
         return;
       }
       if (!moneyOk(startRaw)) {
-        sayPaper("Type the money at the start as a number, like 50 or 50.00.", true);
+        sayPaper("Type the beginning balance as a number, like 50 or 50.00.", true);
         form.querySelector('[name="start"]').focus();
         return;
       }
@@ -2481,12 +2565,17 @@
         sayPaper("Type each amount as a number, like 50 or 50.00.", true);
         return;
       }
+      var dupLine = duplicateMoney(moneyIn.concat(moneyOut));
+      if (dupLine) {
+        sayPaper("Two lines use the same description and amount (" + dupLine + "). Change one if it was entered twice.", true);
+        return;
+      }
       var note = fieldText(form, "note");
       var start = readMoney(startRaw);
       var inn = sumRows(moneyIn);
       var out = sumRows(moneyOut);
       var title = date + (which ? " " + which : "") + " treasurer";
-      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Account", which) + labeled("Prepared by", by) + labeled("Money at the start", moneyText(start)) + "<h2>Money in</h2>" + lineTable(moneyIn) + labeled("Total in", moneyText(inn)) + "<h2>Money out</h2>" + lineTable(moneyOut) + labeled("Total out", moneyText(out)) + labeled("Money left", moneyText(start + inn - out)) + noteBlock(note)), { sheet: "treasurer", date: date, which: which, by: by, start: startRaw, note: note, moneyIn: moneyIn, moneyOut: moneyOut });
+      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Account", which) + labeled("Prepared by", by) + labeled("Beginning balance", moneyText(start)) + "<h2>Income</h2>" + lineTable(moneyIn) + labeled("Total income", moneyText(inn)) + "<h2>Expenses</h2>" + lineTable(moneyOut) + labeled("Total expenses", moneyText(out)) + labeled("Ending balance", moneyText(start + inn - out)) + noteBlock(note)), { sheet: "treasurer", date: date, which: which, by: by, start: startRaw, note: note, moneyIn: moneyIn, moneyOut: moneyOut });
       var result = await saveFilledSheet("part-file-treasurer", "part-file-treasurer", title, page, function () {
         clearFields(form);
         writeLines(document.getElementById("money-in-rows"), [], 3);
@@ -2511,39 +2600,54 @@
       if (!date) return;
       var name = fieldText(form, "name");
       if (!name) {
-        sayPaper("Type what the fundraiser was.", true);
+        sayPaper("Type the fundraiser name.", true);
         var nameBox = form.querySelector('[name="name"]');
         if (nameBox) nameBox.focus();
         return;
       }
       var cameRaw = fieldText(form, "came");
       if (!cameRaw) {
-        sayPaper("Type the money that came in. Use 0 if nothing came in.", true);
+        sayPaper("Type the gross revenue. Use 0 if nothing came in.", true);
         var cameBox = form.querySelector('[name="came"]');
         if (cameBox) cameBox.focus();
         return;
       }
       var costRaw = fieldText(form, "cost");
       if (!moneyOk(cameRaw) || !moneyOk(costRaw)) {
-        sayPaper("Type the money as a number, like 50 or 50.00.", true);
+        sayPaper("Type gross revenue and total expenses as numbers, like 50 or 50.00. Use 0 when nothing came in.", true);
         return;
       }
       var goes = fieldText(form, "goes");
       var note = fieldText(form, "note");
+      var products = readProducts(form);
+      if (products.some(function (row) { return !moneyOk(row.price) || !moneyOk(row.vendor) || !moneyOk(row.qty); })) {
+        sayPaper("Type each product price, vendor cost, and quantity as a number. Leave a line blank if you are not using it.", true);
+        return;
+      }
       var left = readMoney(cameRaw) - readMoney(costRaw);
+      var productTable = "";
+      if (products.length) {
+        productTable = "<h2>Products</h2><table><thead><tr><th>Product</th><th>Selling price</th><th>Vendor cost</th><th>Quantity</th><th>Profit</th></tr></thead><tbody>";
+        products.forEach(function (row) {
+          productTable += "<tr><td>" + escHtml(row.item) + "</td><td>" + escHtml(row.price) + "</td><td>" + escHtml(row.vendor) + "</td><td>" + escHtml(row.qty) + "</td><td>" + escHtml(moneyText(productProfit(row))) + "</td></tr>";
+        });
+        productTable += "</tbody></table><p>Product profit is not added into net profit unless those totals were typed above.</p>";
+      }
       var title = date + " " + name;
-      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("What it was", name) + labeled("Money that came in", moneyText(readMoney(cameRaw))) + labeled("What it cost", costRaw ? moneyText(readMoney(costRaw)) : "—") + labeled("Money left", moneyText(left)) + labeled("Where this money goes", goes) + noteBlock(note)), { sheet: "fundraiser", date: date, name: name, came: cameRaw, cost: costRaw, goes: goes, note: note });
+      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Fundraiser name", name) + labeled("Gross revenue", moneyText(readMoney(cameRaw))) + labeled("Total expenses", costRaw ? moneyText(readMoney(costRaw)) : "—") + labeled("Net profit", moneyText(left)) + labeled("Where the profit goes", goes) + productTable + noteBlock(note)), { sheet: "fundraiser", date: date, name: name, came: cameRaw, cost: costRaw, goes: goes, note: note, products: products });
       var result = await saveFilledSheet("part-file-fund", "part-file-fund", title, page, function () {
         clearFields(form);
+        writeProducts(form, []);
         paintMoneyForms();
       }, "part-fundraiser");
       if (result === "restore") {
-        form.querySelector('[name="date"]').value = date;
-        form.querySelector('[name="name"]').value = name;
-        form.querySelector('[name="came"]').value = cameRaw;
-        form.querySelector('[name="cost"]').value = costRaw;
-        form.querySelector('[name="goes"]').value = goes;
-        form.querySelector('[name="note"]').value = note;
+        setField(form, "date", date);
+        setField(form, "name", name);
+        setField(form, "came", cameRaw);
+        setField(form, "cost", costRaw);
+        setField(form, "goes", goes);
+        setField(form, "note", note);
+        writeProducts(form, products);
         paintMoneyForms();
       }
     }
@@ -2711,6 +2815,8 @@
       if (type === "application/pdf") return name + ".pdf";
       if (type === "image/jpeg") return name + ".jpg";
       if (type === "text/html") return name + ".html";
+      if (type.indexOf("word") >= 0 || type.indexOf("msword") >= 0) return name + ".docx";
+      if (type.indexOf("sheet") >= 0 || type.indexOf("excel") >= 0) return name + ".xlsx";
       return name;
     }
     function dataUrlToBytes(url) {
@@ -2797,6 +2903,7 @@
       if (formId === "part-agenda") return "agenda";
       if (formId === "part-treasurer") return "treasurer";
       if (formId === "part-fundraiser") return "fundraiser";
+      if (formId === "part-votes") return "votes";
       return "";
     }
     function addFixButton(tools, id, sheet) {
@@ -2804,7 +2911,7 @@
       var fix = document.createElement("button");
       fix.type = "button";
       fix.className = "fix-kept gold-btn";
-      fix.textContent = "Fix this";
+      fix.textContent = "Edit record";
       fix.setAttribute("data-id", id);
       fix.setAttribute("data-sheet", sheet);
       var remove = tools.querySelector(".remove-file");
@@ -2841,7 +2948,7 @@
       list.appendChild(block);
     }
     function markFixable() {
-      var kinds = { "part-file-signin": "signin", "part-file-agenda": "agenda", "part-file-treasurer": "treasurer", "part-file-fund": "fundraiser" };
+      var kinds = { "part-file-signin": "signin", "part-file-agenda": "agenda", "part-file-treasurer": "treasurer", "part-file-fund": "fundraiser", "part-file-votes": "votes" };
       Object.keys(kinds).forEach(function (partId) {
         var part = document.getElementById(partId);
         if (!part) return;
@@ -2856,46 +2963,63 @@
       });
     }
     function fillFromSheet(sheet, data) {
-      var formId = sheet === "signin" ? "part-signin" : sheet === "agenda" ? "part-agenda" : sheet === "treasurer" ? "part-treasurer" : "part-fundraiser";
+      var formId = formIdFor(sheet);
       var form = document.getElementById(formId);
       if (!form) return;
       clearFields(form);
       if (sheet === "signin") {
-        form.querySelector('[name="date"]').value = data.date || "";
-        form.querySelector('[name="meeting"]').value = data.meeting || "";
+        setField(form, "date", data.date);
+        setField(form, "meeting", data.meeting);
+        setKind(form, data.kind || data.meeting);
         writePeople(form, data.people || []);
+        paintSignin();
       } else if (sheet === "agenda") {
-        form.querySelector('[name="date"]').value = data.date || "";
-        form.querySelector('[name="meeting"]').value = data.meeting || "";
-        form.querySelector('[name="items"]').value = data.items || "";
+        setField(form, "date", data.date);
+        setField(form, "meeting", data.meeting);
+        setField(form, "items", data.items);
+        setKind(form, data.kind);
         if (data.agenda) {
           form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
             input.value = data.agenda[index] || "";
           });
         }
       } else if (sheet === "treasurer") {
-        form.querySelector('[name="date"]').value = data.date || "";
-        form.querySelector('[name="which"]').value = data.which || "";
-        form.querySelector('[name="start"]').value = data.start || "";
-        form.querySelector('[name="note"]').value = data.note || "";
+        setField(form, "date", data.date);
+        setField(form, "which", data.which);
+        setField(form, "by", data.by);
+        setField(form, "start", data.start);
+        setField(form, "note", data.note);
         writeLines(document.getElementById("money-in-rows"), data.moneyIn || [], 3);
         writeLines(document.getElementById("money-out-rows"), data.moneyOut || [], 3);
         paintMoneyForms();
       } else if (sheet === "fundraiser") {
-        form.querySelector('[name="date"]').value = data.date || "";
-        form.querySelector('[name="name"]').value = data.name || "";
-        form.querySelector('[name="came"]').value = data.came || "";
-        form.querySelector('[name="cost"]').value = data.cost || "";
-        form.querySelector('[name="goes"]').value = data.goes || "";
-        form.querySelector('[name="note"]').value = data.note || "";
+        setField(form, "date", data.date);
+        setField(form, "name", data.name);
+        setField(form, "came", data.came);
+        setField(form, "cost", data.cost);
+        setField(form, "goes", data.goes);
+        setField(form, "note", data.note);
+        writeProducts(form, data.products || []);
         paintMoneyForms();
+      } else if (sheet === "votes") {
+        setField(form, "date", data.date);
+        setKind(form, data.kind);
+        var savedVotes = data.votes || [];
+        while (form.querySelectorAll("[data-vote]").length < savedVotes.length) addVoteBlock();
+        form.querySelectorAll("[data-vote]").forEach(function (block, index) {
+          var vote = savedVotes[index] || {};
+          ["what", "by", "second", "yes", "no", "abstain", "passed", "note"].forEach(function (key) {
+            var input = block.querySelector('[data-field="' + key + '"]');
+            if (input) input.value = vote[key] || "";
+          });
+        });
       }
     }
     async function fixKept(button) {
       var id = button.getAttribute("data-id");
       var sheet = button.getAttribute("data-sheet");
-      var formId = sheet === "signin" ? "part-signin" : sheet === "agenda" ? "part-agenda" : sheet === "treasurer" ? "part-treasurer" : sheet === "fundraiser" ? "part-fundraiser" : "";
-      var part = sheet === "signin" ? "part-signin" : sheet === "agenda" ? "part-agenda" : sheet === "treasurer" ? "part-treasurer" : "part-fundraiser";
+      var formId = formIdFor(sheet);
+      var part = formId;
       if (!formId) return;
       if (!contentKey) {
         sayPaper("Log in again, then try again.", true);
@@ -2921,7 +3045,7 @@
         if (tab) tab.click();
         var partBtn = document.querySelector('#sheet-meetings .folder-nav button[data-part="' + part + '"]');
         if (partBtn) partBtn.click();
-        sayPaper("This is the saved sheet. Change what is wrong, then click Save this correction. It replaces that saved one.");
+        sayPaper("This is the saved sheet. Change what is wrong, then click Save this edit. It replaces that saved one.");
         var focus = document.querySelector("#" + formId + ' [name="date"]');
         if (focus) focus.focus();
       } catch (err) {
@@ -2987,27 +3111,33 @@
       }
       var typed = document.getElementById("doc-title").value.trim();
       var name = typed || file.name || "document";
-      var type = file.type || "";
-      var isPdf = type === "application/pdf" || /\.pdf$/i.test(file.name || "");
-      var isImage = type.indexOf("image/") === 0;
-      if (!isPdf && !isImage) {
-        sayPaper("Choose a PDF or a photo.", true);
+      var pickedType = officeType(file);
+      if (!pickedType) {
+        sayPaper("Choose a PDF, a photo, a Word file, or an Excel file.", true);
         return;
       }
-      if (isPdf && file.size > 8 * 1024 * 1024) {
-        sayPaper("That file is too big. Take a photo of the pages, or save a smaller PDF.", true);
+      if (file.size > 8 * 1024 * 1024) {
+        sayPaper("That file is too big. Use a file under 8 MB.", true);
+        return;
+      }
+      var sameName = false;
+      root.querySelectorAll(".file-label").forEach(function (el) {
+        if ((el.textContent || "").trim().toLowerCase() === name.toLowerCase()) sameName = true;
+      });
+      if (sameName && !window.confirm("A document named " + name + " is already in this folder. Save another copy with the same name?")) {
+        sayPaper("Not added. Change the file name or keep the one already there.");
         return;
       }
       sayPaper("Adding the document. Please wait.");
       try {
         var bytes;
         var storedType;
-        if (isImage) {
+        if (pickedType === "image") {
           bytes = dataUrlToBytes(await shrinkPhoto(file));
           storedType = "image/jpeg";
         } else {
           bytes = new Uint8Array(await file.arrayBuffer());
-          storedType = "application/pdf";
+          storedType = pickedType;
         }
         var id = newDocId();
         pendingDocs[id] = await sealFile(bytes, storedType);
@@ -3022,9 +3152,604 @@
         sayPaper("That file did not open. Try a photo or a PDF.", true);
       }
     }
+    function chicagoTodayLong() {
+      try {
+        return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric", year: "numeric" }).format(new Date());
+      } catch (err) {
+        return "";
+      }
+    }
+    function chicagoDayKey() {
+      try {
+        return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      } catch (err) {
+        return "";
+      }
+    }
+    function spokenDay(iso) {
+      var parts = String(iso || "").split("-");
+      if (parts.length < 3) return String(iso || "");
+      var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 18, 0, 0));
+      if (isNaN(dt.getTime())) return String(iso || "");
+      try {
+        return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" }).format(dt);
+      } catch (err) {
+        return String(iso || "");
+      }
+    }
+    function spokenStamp(iso) {
+      var dt = new Date(iso);
+      if (isNaN(dt.getTime())) return "";
+      try {
+        return new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" }).format(dt);
+      } catch (err) {
+        return "";
+      }
+    }
+    function setField(form, name, value) {
+      var el = form && form.querySelector('[name="' + name + '"]');
+      if (el) el.value = value || "";
+    }
+    function setKind(form, kind) {
+      if (!form || !kind) return;
+      form.querySelectorAll('input[name="kind"]').forEach(function (radio) {
+        radio.checked = radio.value === kind;
+      });
+    }
+    function formIdFor(sheet) {
+      if (sheet === "signin") return "part-signin";
+      if (sheet === "agenda") return "part-agenda";
+      if (sheet === "treasurer") return "part-treasurer";
+      if (sheet === "fundraiser") return "part-fundraiser";
+      if (sheet === "votes") return "part-votes";
+      return "";
+    }
+    function officeType(file) {
+      var name = (file && file.name) || "";
+      var type = (file && file.type) || "";
+      if (type === "application/pdf" || /\.pdf$/i.test(name)) return "application/pdf";
+      if (type.indexOf("image/") === 0 || /\.(png|gif|webp|jpe?g)$/i.test(name)) return type.indexOf("image/") === 0 ? "image" : "image/jpeg";
+      if (/\.docx$/i.test(name)) return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+      if (/\.doc$/i.test(name)) return "application/msword";
+      if (/\.xlsx$/i.test(name)) return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+      if (/\.xls$/i.test(name)) return "application/vnd.ms-excel";
+      return "";
+    }
+    function duplicateMoney(rows) {
+      var seen = {};
+      var found = "";
+      rows.forEach(function (item) {
+        if (!item.what && !item.amount) return;
+        var key = String(item.what || "").trim().toLowerCase() + "|" + String(item.amount || "").trim();
+        if (seen[key] && !found) found = item.what || item.amount;
+        seen[key] = true;
+      });
+      return found;
+    }
+    function readProducts(form) {
+      var rows = [];
+      formLive(form).querySelectorAll("[data-product]").forEach(function (row) {
+        function val(name) {
+          var el = row.querySelector('[data-field="' + name + '"]');
+          return el ? el.value.trim() : "";
+        }
+        var item = { item: val("item"), price: val("price"), vendor: val("vendor"), qty: val("qty") };
+        if (item.item || item.price || item.vendor || item.qty) rows.push(item);
+      });
+      return rows;
+    }
+    function productProfit(row) {
+      return (readMoney(row.price) - readMoney(row.vendor)) * readMoney(row.qty);
+    }
+    function writeProducts(form, products) {
+      var box = formLive(form).querySelector("#product-rows");
+      var sample = box && box.querySelector("[data-product]");
+      if (!sample) return;
+      var count = Math.max((products || []).length, 1);
+      box.innerHTML = "";
+      for (var i = 0; i < count; i++) {
+        var row = sample.cloneNode(true);
+        row.querySelectorAll("input").forEach(function (el) { el.value = ""; });
+        var item = products[i] || {};
+        ["item", "price", "vendor", "qty"].forEach(function (name) {
+          var el = row.querySelector('[data-field="' + name + '"]');
+          if (el) el.value = item[name] || "";
+        });
+        box.appendChild(row);
+      }
+    }
+    function addProductRow() {
+      var box = document.getElementById("product-rows");
+      var sample = box && box.querySelector("[data-product]");
+      if (!sample) return;
+      var row = sample.cloneNode(true);
+      row.querySelectorAll("input").forEach(function (el) { el.value = ""; });
+      box.appendChild(row);
+      var first = row.querySelector('[data-field="item"]');
+      if (first) first.focus();
+    }
+    function addVoteBlock() {
+      var live = formLive(document.getElementById("part-votes"));
+      if (!live) return;
+      var blocks = live.querySelectorAll("[data-vote]");
+      var sample = blocks[blocks.length - 1];
+      if (!sample) return;
+      var row = sample.cloneNode(true);
+      row.querySelectorAll("input, textarea").forEach(function (el) { el.value = ""; });
+      var n = blocks.length + 1;
+      row.setAttribute("data-vote", String(n));
+      var heading = row.querySelector("h2");
+      if (heading) heading.textContent = "Motion " + n;
+      if (!row.querySelector(".remove-motion")) {
+        var line = document.createElement("p");
+        line.className = "no-print";
+        line.innerHTML = '<button type="button" class="text-btn remove-motion">Remove</button>';
+        row.appendChild(line);
+      }
+      sample.insertAdjacentElement("afterend", row);
+    }
+    function removeMotion(button) {
+      var row = button.closest("[data-vote]");
+      var live = formLive(document.getElementById("part-votes"));
+      if (!row || !live) return;
+      if (live.querySelectorAll("[data-vote]").length < 2) {
+        row.querySelectorAll("input, textarea").forEach(function (el) { el.value = ""; });
+        return;
+      }
+      row.remove();
+      live.querySelectorAll("[data-vote]").forEach(function (block, index) {
+        block.setAttribute("data-vote", String(index + 1));
+        var heading = block.querySelector("h2");
+        if (heading) heading.textContent = "Motion " + (index + 1);
+      });
+    }
+    function paintSignin() {
+      var form = document.getElementById("part-signin");
+      if (!form) return;
+      var live = formLive(form);
+      var names = [];
+      live.querySelectorAll('[data-person] [data-field="name"]').forEach(function (el) {
+        var value = el.value.trim();
+        if (value) names.push(value.toLowerCase());
+      });
+      var note = live.querySelector("#signin-count");
+      if (!note) return;
+      var seen = {};
+      var dup = false;
+      names.forEach(function (name) {
+        if (seen[name]) dup = true;
+        seen[name] = true;
+      });
+      note.textContent = names.length + (names.length === 1 ? " name" : " names") + (dup ? ". The same name is on the list more than once." : ".");
+      note.classList.toggle("warn", dup);
+    }
+    function downloadCsv(name, rows) {
+      var csv = rows.map(function (row) {
+        return row.map(function (cell) {
+          var text = String(cell == null ? "" : cell);
+          if (/[",\n]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
+          return text;
+        }).join(",");
+      }).join("\r\n");
+      var url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+      var link = document.createElement("a");
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+    function addReportExports(box) {
+      function add(form, id, label) {
+        if (!form) return;
+        var actions = form.querySelector(".clean-actions");
+        if (!actions || document.getElementById(id)) return;
+        var button = document.createElement("button");
+        button.type = "button";
+        button.id = id;
+        button.className = "gold-btn";
+        button.textContent = label;
+        actions.appendChild(button);
+      }
+      add(box.querySelector("#part-treasurer"), "csv-treasurer", "Download this report for Excel");
+      add(box.querySelector("#part-fundraiser"), "csv-fundraiser", "Download this report for Excel");
+    }
+    function csvTreasurer() {
+      var form = document.getElementById("part-treasurer");
+      if (!form) return;
+      var live = formLive(form);
+      var rows = [["Field", "Value"], ["Date", fieldText(live, "date")], ["Account", fieldText(live, "which")], ["Prepared by", fieldText(live, "by")], ["Beginning balance", fieldText(live, "start")]];
+      rows.push(["Income", ""]);
+      readLines(live, "in").forEach(function (item) { rows.push([item.what, item.amount]); });
+      rows.push(["Expenses", ""]);
+      readLines(live, "out").forEach(function (item) { rows.push([item.what, item.amount]); });
+      var left = live.querySelector('[data-total="left"]');
+      rows.push(["Ending balance", left ? left.textContent : ""]);
+      downloadCsv("treasurer-report.csv", rows);
+    }
+    function csvFundraiser() {
+      var form = document.getElementById("part-fundraiser");
+      if (!form) return;
+      var live = formLive(form);
+      var rows = [["Field", "Value"], ["Date", fieldText(live, "date")], ["Fundraiser name", fieldText(live, "name")], ["Gross revenue", fieldText(live, "came")], ["Total expenses", fieldText(live, "cost")]];
+      var left = live.querySelector('[data-total="left"]');
+      rows.push(["Net profit", left ? left.textContent : ""]);
+      rows.push(["Where the profit goes", fieldText(live, "goes")]);
+      rows.push(["Product", "Price", "Vendor cost", "Quantity", "Profit"]);
+      readProducts(live).forEach(function (item) {
+        rows.push([item.item, item.price, item.vendor, item.qty, moneyText(productProfit(item))]);
+      });
+      downloadCsv("fundraising-report.csv", rows);
+    }
+    var idleTimer = 0;
+    function touchIdle() {
+      if (idleTimer) clearTimeout(idleTimer);
+      var gate = document.getElementById("gate");
+      if (!gate || !gate.hidden) return;
+      idleTimer = setTimeout(function () {
+        lockCommittee("Signed out after 20 minutes. Nothing new was saved. Log in again.");
+      }, 20 * 60 * 1000);
+    }
+    function lockCommittee(why) {
+      if (idleTimer) clearTimeout(idleTimer);
+      contentKey = null;
+      pendingDocs = {};
+      var box = document.getElementById("papers");
+      if (box) {
+        box.innerHTML = "";
+        box.hidden = true;
+      }
+      var gate = document.getElementById("gate");
+      if (gate) gate.hidden = false;
+      ["print-row", "committee-picks", "change-pw", "file-help", "edit-help", "last-change", "doc-key"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+      var layout = document.getElementById("desk-layout");
+      if (layout) layout.hidden = true;
+      document.body.classList.remove("desk-open");
+      var pw = document.getElementById("gate-pw");
+      if (pw) pw.value = "";
+      var status = document.getElementById("gate-status");
+      if (status) {
+        status.textContent = why || "Signed out. The committee pages were cleared on this device. Log in again.";
+        status.className = "status";
+      }
+      window.scrollTo(0, 0);
+    }
+    function ensureDeskLayout() {
+      if (document.getElementById("desk-layout")) return;
+      var layout = document.createElement("div");
+      layout.id = "desk-layout";
+      layout.className = "desk-layout";
+      layout.hidden = true;
+      var menu = document.createElement("button");
+      menu.id = "desk-menu";
+      menu.type = "button";
+      menu.className = "gold-btn desk-menu no-print";
+      menu.textContent = "Menu";
+      menu.setAttribute("aria-expanded", "false");
+      var side = document.createElement("nav");
+      side.id = "desk-side";
+      side.className = "no-print";
+      side.setAttribute("aria-label", "Committee");
+      var stage = document.createElement("div");
+      stage.id = "desk-stage";
+      layout.appendChild(menu);
+      layout.appendChild(side);
+      layout.appendChild(stage);
+      var picks = document.getElementById("committee-picks");
+      if (picks && picks.parentNode) picks.insertAdjacentElement("afterend", layout);
+      ["print-row", "papers", "file-help", "edit-help", "change-pw", "paper-status", "last-change", "doc-key"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) stage.appendChild(el);
+      });
+      menu.addEventListener("click", function () {
+        var open = side.classList.toggle("open");
+        menu.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      side.addEventListener("click", function (event) {
+        var button = event.target.closest("button");
+        if (!button) return;
+        var part = button.getAttribute("data-side-part") || "";
+        var sheet = button.getAttribute("data-side-sheet") || "";
+        if (part === "logout") {
+          lockCommittee("Signed out. Log in again to see committee papers.");
+          return;
+        }
+        if (part === "update" || part === "update-calendar" || part === "update-fund") {
+          var hash = part === "update-calendar" ? "#calendar" : part === "update-fund" ? "#fund" : "";
+          window.location.href = "update.html" + hash;
+          return;
+        }
+        openCommitteePart(sheet, part);
+        side.classList.remove("open");
+        menu.setAttribute("aria-expanded", "false");
+      });
+      var logout = document.getElementById("logout-committee");
+      if (logout) logout.addEventListener("click", function () {
+        lockCommittee("Signed out. Log in again to see committee papers.");
+      });
+    }
+    function mountCommitteeDesk(box) {
+      ensureDeskLayout();
+      if (!box.querySelector("#sheet-desk")) {
+        var article = document.createElement("article");
+        article.id = "sheet-desk";
+        article.className = "desk-sheet";
+        article.hidden = true;
+        article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-actions" id="desk-actions"></div><div class="desk-grid"><section class="desk-card"><h2>Upcoming meetings</h2><div id="desk-meetings"></div></section><section class="desk-card"><h2>Upcoming events</h2><div id="desk-events"></div></section><section class="desk-card"><h2>Fundraisers</h2><div id="desk-funds"></div></section><section class="desk-card"><h2>Deadlines</h2><div id="desk-deadlines"></div></section><section class="desk-card"><h2>Volunteers</h2><div id="desk-help"></div></section><section class="desk-card"><h2>Documents saved here</h2><div id="desk-docs"></div></section><section class="desk-card"><h2>Public website</h2><div id="desk-site"></div></section><section class="desk-card"><h2>Treasurer</h2><div id="desk-money"></div></section><section class="desk-card"><h2>Tasks and announcements</h2><div id="desk-tasks"></div></section><section class="desk-card desk-wide"><h2>What this website cannot do yet</h2><div id="desk-limits"></div></section></div>';
+        box.insertBefore(article, box.firstChild);
+      }
+      var nav = box.querySelector(".sheet-nav");
+      if (nav && !nav.querySelector('[data-sheet="desk"]')) {
+        var tab = document.createElement("button");
+        tab.type = "button";
+        tab.setAttribute("data-sheet", "desk");
+        tab.textContent = "Overview";
+        nav.insertBefore(tab, nav.firstChild);
+      }
+      buildSide(box);
+      var layout = document.getElementById("desk-layout");
+      if (layout) layout.hidden = false;
+      document.body.classList.add("desk-open");
+      touchIdle();
+    }
+    function buildSide(box) {
+      var side = document.getElementById("desk-side");
+      if (!side) return;
+      var groups = [
+        { id: "dash", title: "Dashboard", items: [{ label: "Overview", sheet: "desk" }] },
+        { id: "meet", title: "Meetings", items: [] },
+        { id: "money", title: "Financial", items: [] },
+        { id: "fund", title: "Fundraising", items: [] },
+        { id: "docs", title: "Documents", items: [] },
+        { id: "web", title: "Website", items: [
+          { label: "Update public website", part: "update" },
+          { label: "Add a calendar event", part: "update-calendar" },
+          { label: "Public fundraisers", part: "update-fund" },
+          { label: "How to update", sheet: "website" }
+        ] },
+        { id: "admin", title: "Administration", items: [] }
+      ];
+      function add(id, item) {
+        groups.forEach(function (group) { if (group.id === id) group.items.push(item); });
+      }
+      var meetings = box.querySelector("#sheet-meetings");
+      if (meetings) {
+        meetings.querySelectorAll(".folder-nav button").forEach(function (button) {
+          var part = button.getAttribute("data-part") || "";
+          var item = { label: button.textContent.replace(/\s+/g, " ").trim(), sheet: "meetings", part: part };
+          if (part === "part-treasurer") add("money", item);
+          else if (part === "part-fundraiser") add("fund", item);
+          else add("meet", item);
+        });
+      }
+      box.querySelectorAll(".sheet-nav button").forEach(function (button) {
+        if (button.getAttribute("data-parked") === "later" || button.hidden) return;
+        var id = button.getAttribute("data-sheet") || "";
+        if (!id || id === "desk" || id === "meetings" || id === "password" || id === "website") return;
+        var label = button.textContent.replace(/\s+/g, " ").trim();
+        var low = (label + " " + id).toLowerCase();
+        var item = { label: label, sheet: id };
+        if (id === "files" || id === "find" || id === "list" || /document|file/.test(low)) add("docs", item);
+        else if (/fund/.test(low)) add("fund", item);
+        else if (/treasur|financ/.test(low)) add("money", item);
+        else add("admin", item);
+      });
+      var files = box.querySelector("#sheet-files");
+      if (files) {
+        files.querySelectorAll(".folder-nav button").forEach(function (button) {
+          add("docs", {
+            label: button.textContent.replace(/\s+/g, " ").trim(),
+            sheet: "files",
+            part: button.getAttribute("data-part") || ""
+          });
+        });
+      }
+      add("admin", { label: "Change password", sheet: "password" });
+      add("admin", { label: "Log out", part: "logout" });
+      var html = "";
+      groups.forEach(function (group) {
+        if (!group.items.length) return;
+        html += '<section class="side-group"><h2>' + escHtml(group.title) + "</h2>";
+        group.items.forEach(function (item) {
+          html += '<button type="button" data-side-sheet="' + escHtml(item.sheet || "") + '" data-side-part="' + escHtml(item.part || "") + '">' + escHtml(item.label) + "</button>";
+        });
+        html += "</section>";
+      });
+      html += '<p class="side-note">Anyone with the committee password can open every section. This website does not have separate officer accounts.</p>';
+      side.innerHTML = html;
+    }
+    function openCommitteePart(sheet, part) {
+      var tab = sheet && document.querySelector('#papers .sheet-nav button[data-sheet="' + sheet + '"]');
+      if (tab) tab.click();
+      if (part) {
+        var folder = document.querySelector('#papers .folder-nav button[data-part="' + part + '"]');
+        if (folder) folder.click();
+      }
+    }
+    function listHtml(items) {
+      if (!items.length) return "";
+      return "<ul class=\"desk-list\">" + items.map(function (item) { return "<li>" + item + "</li>"; }).join("") + "</ul>";
+    }
+    function paintDesk() {
+      var hello = document.getElementById("desk-hello");
+      var whoBox = document.getElementById("editor-name");
+      var who = whoBox ? whoBox.value.trim() : "";
+      if (hello) hello.textContent = who ? "Hello, " + who : "Committee dashboard";
+      var sub = document.getElementById("desk-who");
+      if (sub) sub.textContent = who ? "This is the name you typed at login. It is not a separate account, and it is not checked against a roster." : "Type your name before you log in so a saved page can show who entered it.";
+      var actions = document.getElementById("desk-actions");
+      if (actions && !actions.childNodes.length) {
+        [
+          ["meetings", "part-agenda", "Create meeting agenda"],
+          ["meetings", "part-signin", "Start meeting sign-in"],
+          ["meetings", "part-minutes", "Record meeting notes"],
+          ["meetings", "part-treasurer", "Enter treasurer report"],
+          ["meetings", "part-fundraiser", "Enter fundraising report"],
+          ["meetings", "part-votes", "Record a motion"],
+          ["files", "", "Open documents"],
+          ["", "update", "Update public website"]
+        ].forEach(function (item) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "gold-btn";
+          button.textContent = item[2];
+          button.addEventListener("click", function () {
+            if (item[1] === "update") window.location.href = "update.html";
+            else openCommitteePart(item[0], item[1]);
+          });
+          actions.appendChild(button);
+        });
+      }
+      var docs = [];
+      document.querySelectorAll("#papers .kept-file .file-label").forEach(function (el) {
+        var name = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (name) docs.push(escHtml(name));
+      });
+      var docBox = document.getElementById("desk-docs");
+      if (docBox) {
+        docBox.innerHTML = docs.length
+          ? "<p>" + docs.length + (docs.length === 1 ? " saved document." : " saved documents.") + " Open Documents to search them.</p>" + listHtml(docs.slice(0, 6))
+          : "<p>No saved documents are in the folders yet.</p>";
+      }
+      var money = document.getElementById("desk-money");
+      if (money) money.innerHTML = "<p>Beginning balance, income, expenses, and ending balance stay on the treasurer report. This page does not add those reports together, and it does not show a bank balance.</p>";
+      var tasks = document.getElementById("desk-tasks");
+      if (tasks) tasks.innerHTML = "<p>No assigned-task list is stored here. Write action items in the meeting notes.</p><p>No extra announcement is posted on the home page unless one was saved on Update website.</p>";
+      var limits = document.getElementById("desk-limits");
+      if (limits) limits.innerHTML = "<p>Separate logins, password recovery, a code sent to a phone, a private membership list, a bank ledger, assigned tasks, document recovery, and scheduled publishing need a private database. This website does not have one. Do not put bank passwords or card numbers on the Logins page. The band store stays closed until someone checks the store box on Update website. The 501(c)(3) letter is not here.</p>";
+      fetch("updates.json?v=50", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
+        paintPublicDesk(data || {});
+      }).catch(function () {
+        var events = document.getElementById("desk-events");
+        if (events) events.innerHTML = "<p>The public calendar did not load. Refresh and log in again.</p>";
+      });
+      fetch("last-edit.json", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
+        var when = data && data.website && spokenStamp(data.website.at);
+        var site = document.getElementById("desk-site");
+        if (!site) return;
+        site.innerHTML = "<p>" + (when ? "Last published " + escHtml(when) + ". " : "") + "Update website publishes straight to the public site. There is no draft and no scheduled publish. Committee papers stay on this page.</p>";
+      }).catch(function () {});
+    }
+    function paintPublicDesk(data) {
+      var today = chicagoDayKey();
+      var upcoming = (data.dates || []).filter(function (item) {
+        return item && item.date && item.date >= today && !item.school;
+      }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+      var meetings = upcoming.filter(function (item) { return /booster meeting/i.test(item.label || ""); });
+      var events = upcoming.filter(function (item) { return !/booster meeting/i.test(item.label || ""); }).slice(0, 6);
+      function whenLine(item) {
+        var bits = [escHtml(spokenDay(item.date)), escHtml(item.label || "")];
+        if (item.time) bits.push(escHtml(item.time));
+        if (item.location) bits.push(escHtml(item.location));
+        return bits.filter(Boolean).join(" · ");
+      }
+      var meetBox = document.getElementById("desk-meetings");
+      if (meetBox) meetBox.innerHTML = meetings.length ? listHtml(meetings.map(whenLine)) : "<p>No booster meeting is on the public calendar after today.</p>";
+      var eventBox = document.getElementById("desk-events");
+      if (eventBox) eventBox.innerHTML = events.length ? listHtml(events.map(whenLine)) : "<p>No other band event is on the public calendar after today.</p>";
+      var funds = data.fundraisers || [];
+      var openFunds = funds.filter(function (item) { return !item.past; });
+      var doneFunds = funds.filter(function (item) { return item.past; });
+      var fundBox = document.getElementById("desk-funds");
+      if (fundBox) {
+        var lines = openFunds.map(function (item) {
+          return escHtml(item.title || "Fundraiser") + (item.when ? " · " + escHtml(item.when) : "") + ". No dollar total is posted.";
+        });
+        fundBox.innerHTML = (lines.length ? "<p><b>On the public page</b></p>" + listHtml(lines) : "<p>No current fundraiser is marked on the public page.</p>")
+          + (doneFunds.length ? "<p>" + doneFunds.length + " earlier fundraisers stay in the public list as already happened. Their totals are not posted here.</p>" : "");
+      }
+      var deadlines = [];
+      meetings.slice(0, 1).forEach(function (item) { deadlines.push("Booster meeting · " + whenLine(item)); });
+      openFunds.forEach(function (item) {
+        if (item.cal && item.cal >= today) deadlines.push(escHtml(item.title || "Fundraiser") + " · " + escHtml(spokenDay(item.cal)));
+      });
+      var due = document.getElementById("desk-deadlines");
+      if (due) due.innerHTML = (deadlines.length ? listHtml(deadlines) : "<p>No dated deadline is stored beyond the public calendar.</p>") + "<p>Filing dates are not entered here. Do not guess them.</p>";
+      var help = document.getElementById("desk-help");
+      if (help) {
+        help.innerHTML = data.helpUrl
+          ? "<p>A volunteer sign-up link is on the public site.</p><p><a href=\"volunteers.html\">Open the volunteer page</a></p>"
+          : "<p>No volunteer sign-up is open. The old winter concert sign-up is not on the public page.</p>";
+      }
+      var tasks = document.getElementById("desk-tasks");
+      var notes = data.homeNotes || [];
+      if (tasks) {
+        var extra = notes.length ? "<p>" + notes.length + " home page note" + (notes.length === 1 ? " is" : "s are") + " saved on Update website.</p>" : "<p>No extra announcement is posted on the home page.</p>";
+        tasks.innerHTML = "<p>No assigned-task list is stored here. Write action items in the meeting notes.</p>" + extra;
+      }
+    }
+    function ensureDocFilter(article) {
+      if (!article || article.querySelector(":scope > .doc-filter")) return;
+      if (!article.querySelector(".kept-file, .find-row")) return;
+      var input = document.createElement("input");
+      input.className = "doc-filter no-print";
+      input.type = "search";
+      input.placeholder = "Search these documents";
+      input.setAttribute("aria-label", "Search these documents");
+      input.addEventListener("input", function () {
+        var query = input.value.trim().toLowerCase();
+        article.querySelectorAll(".kept-file, .find-row").forEach(function (row) {
+          var text = (row.textContent || "").toLowerCase();
+          row.classList.toggle("filter-out", !!query && text.indexOf(query) < 0);
+        });
+      });
+      article.insertBefore(input, article.firstChild);
+    }
+    function ensureLoginWarning(article) {
+      if (!article || article.querySelector(".login-warning")) return;
+      var note = document.createElement("p");
+      note.className = "login-warning";
+      note.textContent = "Anyone with the committee password can read this page. Do not store bank passwords, email passwords, or card numbers here. This is not a password manager. To change the committee or director password, use Change password. Typing a password on this list does not change it.";
+      var heading = article.querySelector("h1");
+      if (heading) heading.insertAdjacentElement("afterend", note);
+      else article.insertBefore(note, article.firstChild);
+    }
+    function stampEmptyDates(root) {
+      if (!root) return;
+      var today = chicagoTodayLong();
+      if (!today) return;
+      root.querySelectorAll('input[name="date"]').forEach(function (el) {
+        if (!el.value.trim()) el.value = today;
+      });
+    }
+    function markSide(sheet, part) {
+      var side = document.getElementById("desk-side");
+      if (!side) return;
+      side.querySelectorAll("button").forEach(function (button) {
+        var sameSheet = (button.getAttribute("data-side-sheet") || "") === (sheet || "");
+        var samePart = (button.getAttribute("data-side-part") || "") === (part || "");
+        var on = sameSheet && (part ? samePart : !button.getAttribute("data-side-part"));
+        button.setAttribute("aria-current", on ? "true" : "false");
+      });
+    }
+    function afterSheetOpen(button) {
+      if (!button) return;
+      var id = button.getAttribute("data-sheet") || "";
+      if (id === "desk") paintDesk();
+      var article = document.getElementById("sheet-" + id);
+      if (article && article.getAttribute("data-parked") !== "later") {
+        ensureDocFilter(article);
+        var label = (button.textContent || "").toLowerCase();
+        if (id === "logins" || label.indexOf("login") >= 0) ensureLoginWarning(article);
+        stampEmptyDates(article);
+      }
+      markSide(id, "");
+      touchIdle();
+    }
+    ["click", "keydown", "input", "touchstart"].forEach(function (type) {
+      document.addEventListener(type, touchIdle, true);
+    });
     document.getElementById("papers").addEventListener("input", function () { paintMoneyForms(); });
     document.getElementById("papers").addEventListener("click", function (event) {
-      if (event.target.closest("#add-person")) { addPersonRow(); return; }
+      if (event.target.closest("#add-person")) { addPersonRow(); paintSignin(); return; }
+      if (event.target.closest("#add-vote")) { addVoteBlock(); return; }
+      if (event.target.closest(".remove-motion")) { removeMotion(event.target.closest(".remove-motion")); return; }
+      if (event.target.closest("#add-product")) { addProductRow(); return; }
+      if (event.target.closest("#csv-treasurer")) { csvTreasurer(); return; }
+      if (event.target.closest("#csv-fundraiser")) { csvFundraiser(); return; }
       if (event.target.closest("#add-money-in")) { addMoneyRow("money-in-rows"); return; }
       if (event.target.closest("#add-money-out")) { addMoneyRow("money-out-rows"); return; }
       if (event.target.closest("#save-signin")) { saveSignin(); return; }
@@ -3048,9 +3773,13 @@
       var remove = event.target.closest(".remove-file");
       if (remove) {
         var block = remove.closest(".kept-file");
+        var label = block && block.querySelector(".file-label");
+        var docName = label ? label.textContent.trim() : "this document";
+        if (!window.confirm("Remove " + docName + "? After it saves, this website cannot bring it back.")) return;
         if (block) block.remove();
-        savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Save document." }).then(function (ok) {
-          if (ok) sayPaper("Removed. It is no longer stored.");
+        savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Remove again." }).then(function (ok) {
+          if (ok) sayPaper("Removed. This website cannot bring it back.");
+          else if (block && block.parentNode == null) sayPaper("It did not save. Refresh before removing anything else.", true);
         });
         return;
       }

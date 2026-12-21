@@ -74,9 +74,9 @@ Do not put passwords, bank numbers, or the Logins sheet on the public website.
 
 ## What this site still cannot do
 
-The public site is files on GitHub. It does not have separate logins for president, treasurer, and hospitality, and it does not store card numbers. Those need a paid host and a database. Do not add them unless the board approves the cost.
+The public site is files on GitHub. The committee page now opens a dashboard, keeps the same shared committee password, and still saves the same meeting forms. It does not have separate logins for president, treasurer, and hospitality. It does not store card numbers, a private membership list, or a bank ledger. Those need a private database the board has not approved. Do not add a paid host unless the board approves the cost.
 
-Until then, one committee password and one director password are the logins. The treasurer keeps dollar totals off the public fundraising page. Volunteer sign-ups stay on SignUpGenius. The Update page holds one sign-up link. When that event is over, replace the link or clear it. The public volunteer page then drops it.
+Until then, one committee password and one director password are the logins. Anyone with the committee password can open every committee page, including Logins. Do not put bank passwords, email passwords, or card numbers on that page. The treasurer keeps dollar totals off the public fundraising page. Volunteer sign-ups stay on SignUpGenius. The Update page holds one sign-up link. When that event is over, replace the link or clear it. The public volunteer page then drops it. The band store stays closed until an officer checks the store box and saves.
 
 To cancel, postpone, or reschedule a date, type Canceled, Postponed, or Rescheduled in that date's note, then save. The calendar marks it. A repeating rehearsal is entered as each date, or as one date with an end date when it runs for several days. Phone calendars use Central time and refresh from the calendar file.
 

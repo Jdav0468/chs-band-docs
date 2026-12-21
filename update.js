@@ -12,7 +12,19 @@
   function decode64(b64) {
     return decodeURIComponent(escape(atob(String(b64).replace(/\s/g, ""))));
   }
-  var view = location.hash === "#calendar" ? "calendar" : location.hash === "#tabs" ? "tabs" : location.hash === "#store" ? "store" : location.hash === "#facebook" ? "facebook" : "home";
+  var hashView = { "#calendar": "calendar", "#tabs": "tabs", "#store": "store", "#facebook": "facebook", "#fund": "fund", "#parents": "parents", "#contact": "contact", "#home": "home" };
+  var view = hashView[location.hash] || "home";
+  var editorDirty = false;
+  function markDirty() {
+    editorDirty = true;
+    var note = document.getElementById("unsaved-note");
+    if (note) note.hidden = false;
+  }
+  function clearDirty() {
+    editorDirty = false;
+    var note = document.getElementById("unsaved-note");
+    if (note) note.hidden = true;
+  }
   var pickedDay = "";
   var shownMonth = -1;
   var keepMonthOpen = window.matchMedia("(min-width: 761px)").matches;
@@ -1273,7 +1285,8 @@
     });
     loadedCanon = canon(body);
     if (window.EditorLog) EditorLog.show();
-    say("Saved" + (who ? " by " + who : "") + ". The website will show it in about a minute.");
+    clearDirty();
+    say("Saved" + (who ? " by " + who : "") + ". The public website will show it in about a minute.");
     draw();
   }
   document.getElementById("save-all").addEventListener("click", function () {
@@ -1294,6 +1307,19 @@
       say("Type your name so we know who saved this.", true);
       var nameBox = document.getElementById("editor-name-save");
       if (nameBox) nameBox.focus();
+      return;
+    }
+    var badLink = false;
+    document.querySelectorAll("#preview .f-link").forEach(function (input) {
+      var value = input.value.trim();
+      if (!value || badLink) return;
+      if (value.indexOf("@") >= 0 && value.indexOf(" ") < 0) return;
+      if (/^(https?:\/\/|mailto:)/i.test(value)) return;
+      badLink = true;
+      input.focus();
+    });
+    if (badLink) {
+      say("A link must start with https://. An email can stay as name@school.", true);
       return;
     }
     harvest();
@@ -1447,12 +1473,15 @@
       return;
     }
     if (!event.target.classList.contains("remove")) return;
+    var gone = (card.innerText || "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (!window.confirm("Take this off the editor" + (gone ? ": " + gone : "") + "? It stays on the public site until you tap Save and publish. Refresh before saving if you want it back.")) return;
     harvest();
     if (id === "new") return;
     var listName2 = listFor(kind);
     data[listName2] = (data[listName2] || []).filter(function (item) { return item.id !== id; });
     draw();
-    say("Taken off. Tap Save and publish.");
+    markDirty();
+    say("Taken off the editor. Tap Save and publish to update the public site, or refresh to put it back.");
   });
   document.getElementById("preview").addEventListener("focusin", function (event) {
     var t = event.target;
@@ -1518,7 +1547,9 @@
     }
     if (data.news) draw();
   }
+  document.getElementById("preview").addEventListener("input", function () { markDirty(); });
   document.getElementById("store-open").addEventListener("change", function () {
+    markDirty();
     var urlLabel = document.getElementById("store-url-label");
     var note = document.getElementById("store-switch-note");
     if (urlLabel) urlLabel.hidden = !this.checked;
@@ -1555,7 +1586,16 @@
     document.getElementById("save-all").click();
   });
   if (localStorage.getItem("chsband-edit-ok")) unlock();
-  fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
+  window.addEventListener("beforeunload", function (event) {
+    if (!editorDirty) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+  var deskBtn = document.getElementById("view-desk");
+  var phoneBtn = document.getElementById("view-phone");
+  if (deskBtn) deskBtn.addEventListener("click", function () { document.body.classList.remove("editor-phone"); });
+  if (phoneBtn) phoneBtn.addEventListener("click", function () { document.body.classList.add("editor-phone"); });
+  fetch("updates.json?v=50", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     var json = JSON.parse(text);
     data = json;
