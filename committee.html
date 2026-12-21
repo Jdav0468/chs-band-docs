@@ -228,7 +228,14 @@
       #papers [data-total] { display: none !important; }
       #papers #part-agenda .minutes-block { margin: 0 0 8px; }
       #papers #part-agenda .minutes-block .fill-in { min-height: 28px; }
+      #papers #part-minutes .minutes-sheet > :not(.doc-logo):not(.doc-org):not(.doc-addr):not(h1):not(.minutes-facts):not(.check-row):not(.minutes-order):not(.minutes-close) { display: none !important; }
+      #papers #part-minutes .minutes-block .fill-in { min-height: 22px !important; height: 22px !important; padding: 0 2px !important; }
+      #papers #part-minutes .doc-logo { width: 46px !important; }
+      #papers #part-minutes h1 { font-size: 16px !important; margin: 0 0 2px !important; padding: 0 0 2px !important; }
+      #papers #part-minutes .minutes-facts .fill-in { min-height: 16px !important; height: 18px !important; padding: 0 !important; }
+      #papers #part-minutes .minutes-title { font-size: 12px !important; line-height: 1.1 !important; }
     }
+    @page { size: letter; margin: 0.4in; }
   </style>
 </head>
 <body class="easy">
@@ -1016,9 +1023,9 @@
       var sections = [
         ["Call to order", 1],
         ["Minutes from the last meeting", "approve"],
-        ["Old business", 4],
-        ["New business", 4],
-        ["Announcements", 2],
+        ["Old business", 3],
+        ["New business", 3],
+        ["Announcements", 1],
         ["Adjourn", 1]
       ];
       var list = document.createElement("ol");
