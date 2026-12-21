@@ -118,6 +118,19 @@
       #papers #part-trip-parents ul { margin-bottom: 6px; }
       #papers #part-trip-parents .doc-logo { width: 112px; }
       #papers #part-trip-parents h1 { margin-bottom: 10px; padding-bottom: 6px; }
+      #papers .minutes-directions { break-after: page; page-break-after: always; }
+      #papers .minutes-sheet { break-before: page; page-break-before: always; }
+      #papers #part-minutes .fill-in { min-height: 26px; padding: 1px 2px; font-size: 15px; }
+      #papers #part-minutes textarea.fill-in {
+        border: 0;
+        border-radius: 0;
+        background: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #111 28px);
+        line-height: 28px;
+        min-height: 224px;
+        padding: 0 2px;
+      }
+      #papers #part-minutes .money-block { border-color: #111; border-radius: 0; }
+      #papers #part-minutes h1 { margin-top: 8px; }
     }
   </style>
 </head>
@@ -557,6 +570,66 @@
       var votes = form.querySelectorAll("[data-vote]");
       for (var j = 2; j < votes.length; j++) votes[j].remove();
     }
+    function formatMinutesSheet(box) {
+      var form = box.querySelector("#part-minutes");
+      if (!form || form.querySelector(".minutes-directions")) return;
+      var how = null;
+      form.querySelectorAll("h2").forEach(function (el) {
+        if (!how && (el.textContent || "").indexOf("How to write") >= 0) how = el;
+      });
+      if (!how) return;
+      var list = how.nextElementSibling;
+      while (list && list.tagName !== "UL" && list.tagName !== "OL") list = list.nextElementSibling;
+      var logo = form.querySelector(".doc-logo");
+      var org = form.querySelector(".doc-org");
+      var addr = form.querySelector(".doc-addr");
+      function head() {
+        var wrap = document.createDocumentFragment();
+        [logo, org, addr].forEach(function (el) {
+          if (el) wrap.appendChild(el.cloneNode(true));
+        });
+        return wrap;
+      }
+      var directions = document.createElement("section");
+      directions.className = "minutes-directions";
+      directions.appendChild(head());
+      var guideTitle = document.createElement("h1");
+      guideTitle.textContent = "How to write the meeting minutes";
+      directions.appendChild(guideTitle);
+      var lead = document.createElement("p");
+      lead.textContent = "Read this page. Print the next page, write on it, then scan it and upload the scan.";
+      directions.appendChild(lead);
+      if (list) directions.appendChild(list);
+      how.remove();
+      var sheet = document.createElement("section");
+      sheet.className = "minutes-sheet";
+      sheet.appendChild(head());
+      var title = form.querySelector("h1");
+      if (!title) {
+        title = document.createElement("h1");
+        title.textContent = "Meeting minutes";
+      } else {
+        title.textContent = "Meeting minutes";
+      }
+      sheet.appendChild(title);
+      var use = document.createElement("p");
+      use.textContent = "Write on this page. Scan it when the meeting is done.";
+      sheet.appendChild(use);
+      [logo, org, addr].forEach(function (el) { if (el) el.remove(); });
+      form.insertBefore(directions, form.firstChild);
+      form.insertBefore(sheet, directions.nextSibling);
+      var node = sheet.nextSibling;
+      while (node) {
+        var next = node.nextSibling;
+        sheet.appendChild(node);
+        node = next;
+      }
+      form.querySelectorAll("p").forEach(function (p) {
+        if ((p.textContent || "").indexOf("Type this meeting, then click Save this meeting") === 0) {
+          p.textContent = "Print the minutes page, write on it, then scan it and upload the scan. Or type it here and click Save this meeting. Either way it is stored under Files, on Minutes.";
+        }
+      });
+    }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
       document.getElementById("gate").hidden = true;
@@ -705,6 +778,7 @@
       }
       labelTripExamples(box);
       trimMinutesRows(box);
+      formatMinutesSheet(box);
       setPaperTitle();
     }
     var paperPassword = "";
