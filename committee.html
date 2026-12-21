@@ -103,6 +103,36 @@
     #papers .report-sign .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 28px; }
     #papers .sign-print { display: none; }
     #papers .print-kind { display: none; }
+    #papers .replaced-fields { display: none !important; }
+    #papers .clean-form { max-width: 720px; margin: 8px auto 0; color: #111; background: #fff; }
+    #papers .clean-head { text-align: center; }
+    #papers .clean-logo { width: 64px; height: auto; display: block; margin: 0 auto 2px; }
+    #papers .clean-org { font-weight: 700; font-size: 18px; margin: 0; }
+    #papers .clean-addr { font-size: 12px; margin: 0 0 4px; }
+    #papers .clean-form h1 { font-size: 22px; margin: 2px 0 8px; padding: 0 0 4px; border-bottom: 2px solid #111; text-align: center; color: #111; }
+    #papers .clean-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 18px; margin: 0 0 6px; }
+    #papers .clean-fact { display: flex; align-items: flex-end; gap: 8px; font-weight: 700; font-size: 14px; }
+    #papers .clean-fact span { flex: none; }
+    #papers .clean-kind { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-weight: 700; font-size: 14px; margin: 2px 0 4px; }
+    #papers .clean-kind label { display: inline-flex; align-items: center; gap: 4px; font-weight: 500; }
+    #papers .clean-kind input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    #papers .clean-kind i { width: 14px; height: 14px; border: 1.5px solid #111; display: inline-block; }
+    #papers .clean-kind input:checked + i { background: #111; }
+    #papers .clean-form .line { display: block; width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #222; border-radius: 0; background: transparent; height: 28px; min-height: 28px; padding: 0 2px; margin: 0; font: 16px Georgia, serif; color: #111; box-shadow: none; }
+    #papers .clean-block { margin: 0 0 4px; }
+    #papers .clean-block h2 { font-size: 14px; margin: 6px 0 0; color: #111; }
+    #papers .clean-order { list-style: none; margin: 0; padding: 0; }
+    #papers .clean-sign { list-style: decimal; margin: 4px 0 0 1.4rem; padding: 0; }
+    #papers .clean-sign li { border-bottom: 1px solid #222; height: 26px; margin: 0; }
+    #papers .clean-sign .line { border: 0; height: 24px; min-height: 0; }
+    #papers .clean-cols, #papers .clean-money { display: flex; gap: 12px; align-items: flex-end; }
+    #papers .clean-cols { font-size: 12px; font-weight: 700; margin-top: 2px; }
+    #papers .clean-cols span:first-child, #papers .clean-money .line { flex: 1; }
+    #papers .clean-cols span:last-child, #papers .clean-money .amount { width: 7.5rem; flex: none; }
+    #papers .clean-form textarea.line { height: 56px; min-height: 56px; line-height: 28px; resize: vertical; background: repeating-linear-gradient(to bottom, transparent 0 27px, #222 28px); }
+    #papers .clean-signoff { display: flex; align-items: flex-end; gap: 8px; width: 16rem; margin: 10px 0 0; font-weight: 700; }
+    #papers .clean-signoff i { flex: 1; border-bottom: 1px solid #222; height: 28px; }
+    #papers .clean-form .skip { display: none !important; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
       #papers .form-break { break-before: page; page-break-before: always; margin-top: 0; }
@@ -260,7 +290,10 @@
       #papers #part-signin .sign-kind { display: flex !important; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 2px 0 6px; font-size: 13px; }
       #papers #part-signin .sign-lines li { height: 26px !important; }
       #papers #part-signin .doc-logo { width: 52px !important; }
-      #papers #part-minutes .minutes-sheet > :not(.doc-logo):not(.doc-org):not(.doc-addr):not(h1):not(.minutes-facts):not(.print-kind):not(.minutes-order):not(.minutes-close) { display: none !important; }
+      #papers #part-minutes .minutes-sheet > :not(.clean-form):not(.clean-actions):not(.sheet-choice) { display: none !important; }
+      #papers .clean-form { display: block !important; }
+      #papers #part-signin .clean-form #signin-people { display: block !important; }
+      #papers #part-signin .sign-print { display: none !important; }
     }
     @page { size: letter; margin: 0.4in; }
   </style>
@@ -1210,6 +1243,106 @@
           }
         });
       });
+      buildCleanForms(box);
+    }
+    function buildCleanForms(box) {
+      function line(name, extra, cls) {
+        return '<input class="line' + (cls ? " " + cls : "") + '" autocomplete="off"' + (name ? ' name="' + name + '"' : "") + (extra || "") + ">";
+      }
+      function block(title, inner) {
+        return '<section class="clean-block"><h2>' + title + "</h2>" + inner + "</section>";
+      }
+      function kind() {
+        return '<div class="clean-kind"><span>Kind of meeting</span><label><input type="radio" name="kind" value="Regular meeting"><i></i> Regular</label><label><input type="radio" name="kind" value="March meeting"><i></i> March</label><label><input type="radio" name="kind" value="Special meeting"><i></i> Special</label></div>';
+      }
+      function head(form, title) {
+        var logo = form.querySelector(".doc-logo");
+        var org = form.querySelector(".doc-org");
+        var addr = form.querySelector(".doc-addr");
+        return '<header class="clean-head">' + (logo ? '<img class="clean-logo" alt="" src="' + logo.getAttribute("src") + '">' : "") + '<p class="clean-org">' + (org ? org.textContent : "CHS Band Boosters") + '</p><p class="clean-addr">' + (addr ? addr.textContent : "") + "</p><h1>" + title + "</h1></header>";
+      }
+      function facts(pairs) {
+        return '<div class="clean-meta">' + pairs.map(function (pair) {
+          return '<label class="clean-fact"><span>' + pair[0] + "</span>" + line(pair[1]) + "</label>";
+        }).join("") + kind() + "</div>";
+      }
+      function moneyRows(which, count) {
+        var html = '<div class="clean-cols"><span>What</span><span>Amount</span></div><div id="money-' + which + '-rows">';
+        for (var i = 0; i < count; i++) html += '<div class="clean-money" data-line="' + which + '">' + line("", ' data-field="what"') + line("", ' data-field="amount" inputmode="decimal"', "amount") + "</div>";
+        return html + "</div>";
+      }
+      function mount(form, title, body) {
+        if (!form || form.querySelector(".clean-form")) return;
+        var sheet = form.querySelector(".minutes-sheet") || form;
+        ["money-in-rows", "money-out-rows", "signin-people"].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && sheet.contains(el)) el.removeAttribute("id");
+        });
+        sheet.querySelectorAll("[data-person]").forEach(function (el) { el.removeAttribute("data-person"); });
+        sheet.querySelectorAll("[data-line]").forEach(function (el) { el.removeAttribute("data-line"); });
+        sheet.querySelectorAll("[data-vote]").forEach(function (el) { el.removeAttribute("data-vote"); });
+        sheet.querySelectorAll("input, textarea, select").forEach(function (el) { if (el.name) el.removeAttribute("name"); });
+        var paper = document.createElement("div");
+        paper.className = "clean-form";
+        paper.innerHTML = head(form, title) + body;
+        var actions = document.createElement("div");
+        actions.className = "clean-actions no-print";
+        Array.from(sheet.querySelectorAll("button")).forEach(function (btn) {
+          if (btn.closest(".sheet-choice") || btn.closest(".minutes-directions")) return;
+          actions.appendChild(btn);
+        });
+        sheet.appendChild(paper);
+        if (actions.childNodes.length) sheet.appendChild(actions);
+        Array.from(sheet.children).forEach(function (el) {
+          if (el === paper || el === actions || el.classList.contains("sheet-choice")) return;
+          el.classList.add("replaced-fields");
+        });
+      }
+      var sign = box.querySelector("#part-signin");
+      if (sign) {
+        var names = "";
+        for (var i = 0; i < 20; i++) names += "<li data-person>" + line("", ' data-field="name"') + line("", ' data-field="phone"', "skip") + "</li>";
+        mount(sign, "Meeting sign-in", facts([["Date", "date"]]) + '<p class="clean-block"><h2>Name</h2></p><ol class="clean-sign" id="signin-people">' + names + "</ol>");
+      }
+      var agenda = box.querySelector("#part-agenda");
+      if (agenda) {
+        var parts = [["Call to order", 1], ["Minutes from the last meeting", 1], ["Old business", 2], ["New business", 2], ["Announcements", 2], ["Adjourn", 1]];
+        var list = '<ol class="agenda-order clean-order">';
+        parts.forEach(function (part) {
+          list += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
+          for (var n = 0; n < part[1]; n++) list += line("", ' data-agenda="' + part[0] + '"');
+          list += "</li>";
+        });
+        mount(agenda, "Agenda", facts([["Date", "date"]]) + list + "</ol>");
+      }
+      var minutes = box.querySelector("#part-minutes");
+      if (minutes) {
+        var notes = [["Call to order", 1], ["Minutes from the last meeting", "approve"], ["Old business", 3], ["New business", 3], ["Announcements", 2], ["Adjourn", 1]];
+        var order = '<ol class="minutes-order clean-order">';
+        notes.forEach(function (part, index) {
+          order += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
+          if (part[1] === "approve") order += '<p class="clean-kind"><label><input type="checkbox"><i></i> Approved</label><label><input type="checkbox"><i></i> Corrected</label></p>' + line("note-" + (index + 1));
+          else for (var n = 0; n < part[1]; n++) order += line("note-" + (index + 1) + (n ? String.fromCharCode(97 + n) : ""));
+          order += "</li>";
+        });
+        order += "</ol>";
+        mount(minutes, "Meeting notes", facts([["Date", "date"], ["Started", "started"], ["Ended", "ended"], ["Led by", "led"], ["Secretary", "secretary"], ["Number present", "present"]]) + order + '<label class="clean-fact"><span>Next meeting</span>' + line("next") + '</label><p class="clean-signoff"><span>Secretary</span><i></i></p>');
+      }
+      var treasurer = box.querySelector("#part-treasurer");
+      if (treasurer) {
+        mount(treasurer, "Treasurer report", facts([["Date", "date"], ["Account", "which"]]) + block("Money at the start", line("start", ' inputmode="decimal"')) + block("Money in", moneyRows("in", 4)) + block("Money out", moneyRows("out", 4)) + block("Money left", line("")) + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+      }
+      var fund = box.querySelector("#part-fundraiser");
+      if (fund) {
+        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("What it was", line("name")) + block("Money that came in", line("came", ' inputmode="decimal"')) + block("What it cost", line("cost", ' inputmode="decimal"')) + block("Money left", line("")) + block("Where this money goes", line("goes")) + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+      }
+      var votes = box.querySelector("#part-votes");
+      if (votes) {
+        function vote(n) {
+          return '<section class="clean-block" data-vote="' + n + '"><h2>Vote ' + n + "</h2>" + block("What was voted", line("", ' data-field="what"')) + '<div class="clean-meta"><label class="clean-fact"><span>For</span>' + line("", ' data-field="yes" inputmode="numeric"') + '</label><label class="clean-fact"><span>Against</span>' + line("", ' data-field="no" inputmode="numeric"') + '</label><label class="clean-fact"><span>Passed</span>' + line("", ' data-field="passed"') + "</label></div></section>";
+        }
+        mount(votes, "Votes", facts([["Date", "date"]]) + vote(1) + vote(2));
+      }
     }
     function formatWriteSheets(box) {
       [
@@ -1946,8 +2079,9 @@
       var rows = [];
       form.querySelectorAll("[data-person]").forEach(function (row) {
         var name = row.querySelector('[data-field="name"]').value.trim();
-        var phone = row.querySelector('[data-field="phone"]').value.trim();
-        if (name || phone) rows.push({ name: name, phone: phone });
+        var phone = row.querySelector('[data-field="phone"]');
+        var phoneText = phone ? phone.value.trim() : "";
+        if (name || phoneText) rows.push({ name: name, phone: phoneText });
       });
       return rows;
     }
