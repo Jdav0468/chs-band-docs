@@ -120,8 +120,8 @@
       #papers #part-trip-parents h1 { margin-bottom: 10px; padding-bottom: 6px; }
       #papers .minutes-directions { break-after: page; page-break-after: always; }
       #papers .minutes-sheet { break-before: page; page-break-before: always; }
-      #papers #part-minutes .fill-in { min-height: 26px; padding: 1px 2px; font-size: 15px; }
-      #papers #part-minutes textarea.fill-in {
+      #papers .sheet-form .fill-in { min-height: 26px; padding: 1px 2px; font-size: 15px; }
+      #papers .sheet-form textarea.fill-in {
         border: 0;
         border-radius: 0;
         background: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, #111 28px);
@@ -129,8 +129,8 @@
         min-height: 224px;
         padding: 0 2px;
       }
-      #papers #part-minutes .money-block { border-color: #111; border-radius: 0; }
-      #papers #part-minutes h1 { margin-top: 8px; }
+      #papers .sheet-form .money-block { border-color: #111; border-radius: 0; }
+      #papers .sheet-form h1 { margin-top: 8px; }
     }
   </style>
 </head>
@@ -570,16 +570,8 @@
       var votes = form.querySelectorAll("[data-vote]");
       for (var j = 2; j < votes.length; j++) votes[j].remove();
     }
-    function formatMinutesSheet(box) {
-      var form = box.querySelector("#part-minutes");
+    function openWriteSheet(form, guideTitle, sheetTitle, directionNode) {
       if (!form || form.querySelector(".minutes-directions")) return;
-      var how = null;
-      form.querySelectorAll("h2").forEach(function (el) {
-        if (!how && (el.textContent || "").indexOf("How to write") >= 0) how = el;
-      });
-      if (!how) return;
-      var list = how.nextElementSibling;
-      while (list && list.tagName !== "UL" && list.tagName !== "OL") list = list.nextElementSibling;
       var logo = form.querySelector(".doc-logo");
       var org = form.querySelector(".doc-org");
       var addr = form.querySelector(".doc-addr");
@@ -593,27 +585,22 @@
       var directions = document.createElement("section");
       directions.className = "minutes-directions";
       directions.appendChild(head());
-      var guideTitle = document.createElement("h1");
-      guideTitle.textContent = "How to write the meeting minutes";
-      directions.appendChild(guideTitle);
+      var guide = document.createElement("h1");
+      guide.textContent = guideTitle;
+      directions.appendChild(guide);
       var lead = document.createElement("p");
       lead.textContent = "Read this page. Print the next page, write on it, then scan it and upload the scan.";
       directions.appendChild(lead);
-      if (list) directions.appendChild(list);
-      how.remove();
+      if (directionNode) directions.appendChild(directionNode);
       var sheet = document.createElement("section");
       sheet.className = "minutes-sheet";
       sheet.appendChild(head());
       var title = form.querySelector("h1");
-      if (!title) {
-        title = document.createElement("h1");
-        title.textContent = "Meeting minutes";
-      } else {
-        title.textContent = "Meeting minutes";
-      }
+      if (!title) title = document.createElement("h1");
+      title.textContent = sheetTitle;
       sheet.appendChild(title);
       var use = document.createElement("p");
-      use.textContent = "Write on this page. Scan it when the meeting is done.";
+      use.textContent = "Write on this page. Scan it when you are done.";
       sheet.appendChild(use);
       [logo, org, addr].forEach(function (el) { if (el) el.remove(); });
       form.insertBefore(directions, form.firstChild);
@@ -624,10 +611,59 @@
         sheet.appendChild(node);
         node = next;
       }
+    }
+    function directionList(lines) {
+      var ul = document.createElement("ul");
+      lines.forEach(function (text) {
+        var li = document.createElement("li");
+        li.textContent = text;
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    function formatMinutesSheet(box) {
+      var form = box.querySelector("#part-minutes");
+      if (!form || form.querySelector(".minutes-directions")) return;
+      var how = null;
+      form.querySelectorAll("h2").forEach(function (el) {
+        if (!how && (el.textContent || "").indexOf("How to write") >= 0) how = el;
+      });
+      if (!how) return;
+      var list = how.nextElementSibling;
+      while (list && list.tagName !== "UL" && list.tagName !== "OL") list = list.nextElementSibling;
+      if (how) how.remove();
+      openWriteSheet(form, "How to write the meeting minutes", "Meeting minutes", list);
       form.querySelectorAll("p").forEach(function (p) {
         if ((p.textContent || "").indexOf("Type this meeting, then click Save this meeting") === 0) {
           p.textContent = "Print the minutes page, write on it, then scan it and upload the scan. Or type it here and click Save this meeting. Either way it is stored under Files, on Minutes.";
         }
+      });
+    }
+    function formatWriteSheets(box) {
+      [
+        ["part-signin", "How to use the meeting sign-in", "Meeting sign-in", [
+          "Write the date and what meeting it is.",
+          "Write each person's name. Phone is optional.",
+          "Use this page at the door."
+        ]],
+        ["part-agenda", "How to write the agenda", "Agenda", [
+          "Write this before the meeting.",
+          "Put one item on each line, in the order it will be talked about."
+        ]],
+        ["part-treasurer", "How to write the treasurer report", "Treasurer report", [
+          "This is the account, not the money lines on the meeting notes.",
+          "Write amounts as numbers, like 50 or 50.00.",
+          "Money in is what came in. Money out is what was spent."
+        ]],
+        ["part-fundraiser", "How to write the fundraising report", "Fundraising report", [
+          "Fill this in when a fundraiser is done.",
+          "Write amounts as numbers, like 50 or 50.00.",
+          "Write what came in, what it cost, and where the money goes."
+        ]]
+      ].forEach(function (item) {
+        var form = box.querySelector("#" + item[0]);
+        if (!form) return;
+        openWriteSheet(form, item[1], item[2], directionList(item[3]));
       });
     }
     function show(html) {
@@ -779,6 +815,7 @@
       labelTripExamples(box);
       trimMinutesRows(box);
       formatMinutesSheet(box);
+      formatWriteSheets(box);
       setPaperTitle();
     }
     var paperPassword = "";
