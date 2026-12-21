@@ -145,6 +145,7 @@
       #papers .sheet-form .write-line { height: 32px; border-bottom: 1px solid #111; }
       #papers .sheet-form .money-block { border: 1px solid #111; border-radius: 0; }
       #papers .sheet-form h1 { margin-top: 8px; }
+      #papers .minutes-directions,
       #papers .sheet-choice,
       #papers .sheet-actions,
       #papers ol.steps,
@@ -735,6 +736,23 @@
         if ((el.textContent || "").indexOf("Click Upload a handwritten sheet") >= 0) el.classList.add("no-print");
       });
     }
+    function hidePrintedInstructions(box) {
+      box.querySelectorAll(".sheet-form").forEach(function (form) {
+        form.querySelectorAll(".minutes-directions, .sheet-choice, .sheet-actions").forEach(function (el) {
+          el.classList.add("no-print");
+        });
+        form.querySelectorAll("h1, h2, h3").forEach(function (el) {
+          var text = (el.textContent || "");
+          if (text.indexOf("How to write") >= 0 || text.indexOf("How to use") >= 0) el.classList.add("no-print");
+        });
+        form.querySelectorAll("p, ul, ol").forEach(function (el) {
+          if (el.closest(".sign-print")) return;
+          if (el.classList.contains("doc-org") || el.classList.contains("doc-addr")) return;
+          if (el.querySelector("input, textarea, select")) return;
+          el.classList.add("no-print");
+        });
+      });
+    }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
       document.getElementById("gate").hidden = true;
@@ -886,6 +904,7 @@
       formatMinutesSheet(box);
       formatWriteSheets(box);
       formatSignSheet(box);
+      hidePrintedInstructions(box);
       setPaperTitle();
     }
     var paperPassword = "";
