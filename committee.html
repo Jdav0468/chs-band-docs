@@ -953,7 +953,7 @@
     function formatAgendaOrder(form) {
       if (!form) return;
       var existing = form.querySelector(".agenda-order");
-      var extra = { "Old business": 2, "New business": 2, "Announcements": 2 };
+      var extra = { "Old business": 3, "New business": 3, "Announcements": 3 };
       var short = false;
       if (existing) {
         existing.querySelectorAll("li").forEach(function (li) {
@@ -1108,7 +1108,7 @@
         ["Minutes from the last meeting", "approve"],
         ["Old business", 3],
         ["New business", 3],
-        ["Announcements", 1],
+        ["Announcements", 3],
         ["Adjourn", 1]
       ];
       var list = document.createElement("ol");
@@ -1315,7 +1315,7 @@
       }
       var agenda = box.querySelector("#part-agenda");
       if (agenda) {
-        var parts = [["Call to order", 1], ["Minutes from the last meeting", 1], ["Old business", 2], ["New business", 2], ["Announcements", 2], ["Adjourn", 1]];
+        var parts = [["Call to order", 1], ["Minutes from the last meeting", 1], ["Old business", 3], ["New business", 3], ["Announcements", 3], ["Adjourn", 1]];
         var list = '<ol class="agenda-order clean-order">';
         parts.forEach(function (part) {
           list += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
@@ -1326,7 +1326,7 @@
       }
       var minutes = box.querySelector("#part-minutes");
       if (minutes) {
-        var notes = [["Call to order", 1], ["Minutes from the last meeting", "approve"], ["Old business", 3], ["New business", 3], ["Announcements", 2], ["Adjourn", 1]];
+        var notes = [["Call to order", 1], ["Minutes from the last meeting", "approve"], ["Old business", 3], ["New business", 3], ["Announcements", 3], ["Adjourn", 1]];
         var order = '<ol class="minutes-order clean-order">';
         notes.forEach(function (part, index) {
           order += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
