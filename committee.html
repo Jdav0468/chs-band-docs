@@ -118,13 +118,13 @@
     #papers .clean-kind input { position: absolute; opacity: 0; width: 1px; height: 1px; }
     #papers .clean-kind i { width: 14px; height: 14px; border: 1.5px solid #111; display: inline-block; }
     #papers .clean-kind input:checked + i { background: #111; }
-    #papers .clean-form .line { display: block; width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #222; border-radius: 0; background: transparent; height: 28px; min-height: 28px; padding: 0 2px; margin: 0; font: 16px Georgia, serif; color: #111; box-shadow: none; }
+    #papers .clean-form .line { display: block; width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #222; border-radius: 0; background: transparent; height: 36px; min-height: 36px; padding: 4px 2px; margin: 0; font: 16px Georgia, serif; color: #111; box-shadow: none; }
     #papers .clean-block { margin: 0 0 4px; }
     #papers .clean-block h2 { font-size: 14px; margin: 6px 0 0; color: #111; }
     #papers .clean-order { list-style: none; margin: 0; padding: 0; }
     #papers .clean-sign { list-style: decimal; margin: 4px 0 0 1.4rem; padding: 0; }
-    #papers .clean-sign li { border-bottom: 1px solid #222; height: 26px; margin: 0; }
-    #papers .clean-sign .line { border: 0; height: 24px; min-height: 0; }
+    #papers .clean-sign li { border-bottom: 1px solid #222; height: 36px; margin: 0; }
+    #papers .clean-sign .line { border: 0; height: 32px; min-height: 0; }
     #papers .clean-cols, #papers .clean-money { display: flex; gap: 12px; align-items: flex-end; }
     #papers .clean-cols { font-size: 12px; font-weight: 700; margin-top: 2px; }
     #papers .clean-cols span:first-child, #papers .clean-money .line { flex: 1; }
@@ -133,8 +133,6 @@
     #papers .clean-signoff { display: flex; align-items: flex-end; gap: 8px; width: 16rem; margin: 10px 0 0; font-weight: 700; }
     #papers .clean-signoff i { flex: 1; border-bottom: 1px solid #222; height: 28px; }
     #papers .clean-form .skip { display: none !important; }
-    #papers .clean-form,
-    #papers .clean-actions,
     #papers .minutes-directions,
     #papers .replaced-fields,
     #papers .meet-sheet .minutes-sheet > h1,
@@ -1353,6 +1351,20 @@
           return '<section class="clean-block" data-vote="' + n + '"><h2>Vote ' + n + "</h2>" + block("What was voted", line("", ' data-field="what"')) + '<div class="clean-meta"><label class="clean-fact"><span>For</span>' + line("", ' data-field="yes" inputmode="numeric"') + '</label><label class="clean-fact"><span>Against</span>' + line("", ' data-field="no" inputmode="numeric"') + '</label><label class="clean-fact"><span>Passed</span>' + line("", ' data-field="passed"') + "</label></div></section>";
         }
         mount(votes, "Votes", facts([["Date", "date"]]) + vote(1) + vote(2));
+        var voteActions = votes.querySelector(".clean-actions");
+        if (!voteActions) {
+          voteActions = document.createElement("div");
+          voteActions.className = "clean-actions no-print";
+          (votes.querySelector(".minutes-sheet") || votes).appendChild(voteActions);
+        }
+        if (!votes.querySelector("#save-votes")) {
+          var voteSave = document.createElement("button");
+          voteSave.type = "button";
+          voteSave.id = "save-votes";
+          voteSave.className = "gold-btn";
+          voteSave.textContent = "Save these votes";
+          voteActions.appendChild(voteSave);
+        }
       }
     }
     function formatWriteSheets(box) {
@@ -1618,7 +1630,7 @@
         var file = old ? old.getAttribute("data-file") : item[4];
         var where = old ? old.getAttribute("data-where") : item[5];
         var kind = old ? old.getAttribute("data-kind") : item[6];
-        choice.innerHTML = '<h2>' + item[3] + '</h2><ol class="steps"><li>Download the form.</li><li>Fill it in, then save the PDF on your computer.</li><li>Click Upload the filled form. It is saved under Files, on ' + where + '.</li></ol><p class="pdf-actions"><a class="gold-btn" href="' + item[1] + '" download="' + item[2] + '">Download the form</a><button type="button" class="gold-btn upload-sheet" data-file="' + file + '" data-where="' + where + '" data-kind="' + kind + '">Upload the filled form</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
+        choice.innerHTML = '<p><b>Type in the boxes, then click Save.</b> It is stored under Files, on ' + where + '.</p><p class="pdf-actions"><a class="gold-btn" href="' + item[1] + '" download="' + item[2] + '">Download a blank form</a><button type="button" class="gold-btn upload-sheet" data-file="' + file + '" data-where="' + where + '" data-kind="' + kind + '">Upload a filled form</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
       });
     }
     var paperPassword = "";
@@ -2263,6 +2275,35 @@
         writePeople(form, people);
       }
     }
+    async function saveVotes() {
+      var form = document.getElementById("part-votes");
+      if (!form) return;
+      var date = needDate(form);
+      if (!date) return;
+      var picked = form.querySelector('input[name="kind"]:checked');
+      var kind = picked ? picked.value : "";
+      var blocks = "";
+      form.querySelectorAll("[data-vote]").forEach(function (block, index) {
+        function val(field) {
+          var input = block.querySelector('[data-field="' + field + '"]');
+          return input ? input.value.trim() : "";
+        }
+        var what = val("what");
+        var yes = val("yes");
+        var no = val("no");
+        var passed = val("passed");
+        if (!what && !yes && !no && !passed) return;
+        blocks += "<h2>Vote " + (index + 1) + "</h2>" + labeled("What was voted", what) + labeled("For", yes) + labeled("Against", no) + labeled("Passed", passed);
+      });
+      if (!blocks) {
+        sayPaper("Type what was voted.", true);
+        var first = form.querySelector('[data-field="what"]');
+        if (first) first.focus();
+        return;
+      }
+      var page = embedSheet(sheetPage(date + " votes", labeled("Date", date) + labeled("Kind of meeting", kind) + blocks), { sheet: "votes", date: date, kind: kind });
+      await saveFilledSheet("part-file-votes", "part-file-votes", date + " votes", page, function () { clearFields(form); }, "part-votes");
+    }
     async function saveAgenda() {
       var form = document.getElementById("part-agenda");
       if (!form) return;
@@ -2896,6 +2937,7 @@
         saveThisMeeting();
         return;
       }
+      if (event.target.closest("#save-votes")) { saveVotes(); return; }
       var fix = event.target.closest(".fix-kept");
       if (fix) { fixKept(fix); return; }
       var remove = event.target.closest(".remove-file");
