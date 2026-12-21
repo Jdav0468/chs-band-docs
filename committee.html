@@ -1544,6 +1544,13 @@
         pwTab.setAttribute("data-sheet", "password");
         nav.appendChild(pwTab);
       }
+      var listTab = nav && (nav.querySelector('[data-sheet="find"]') || nav.querySelector('[data-sheet="list"]'));
+      if (!listTab && nav) {
+        nav.querySelectorAll("button").forEach(function (button) {
+          if (!listTab && (button.textContent || "").replace(/\s+/g, " ").trim() === "Document list") listTab = button;
+        });
+      }
+      if (listTab) nav.appendChild(listTab);
       try { localStorage.setItem("chsband-edit-ok", "1"); } catch (err) {}
       if (window.EditorLog) {
         EditorLog.fillBox();
