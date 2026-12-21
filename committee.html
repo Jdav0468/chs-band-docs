@@ -88,6 +88,7 @@
     #papers textarea.names { min-height: 14rem; }
     #papers .agenda-order { list-style: none; margin: 8px 0 0; padding: 0; }
     #papers .agenda-order li { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
+    #papers .agenda-order li.minutes-block { display: block; }
     #papers .agenda-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
     #papers .minutes-order { list-style: none; margin: 12px 0 0; padding: 0; }
     #papers .minutes-block { margin: 0 0 10px; }
@@ -199,6 +200,34 @@
       #papers #part-signin h1 { margin: 2px 0 4px; font-size: 22px; }
       #papers #part-signin .doc-org,
       #papers #part-signin .doc-addr { margin: 0; font-size: 13px; line-height: 1.15; }
+      #papers #part-agenda .doc-logo,
+      #papers #part-treasurer .doc-logo,
+      #papers #part-fundraiser .doc-logo,
+      #papers #part-votes .doc-logo { width: 64px; margin-bottom: 0; }
+      #papers #part-agenda h1,
+      #papers #part-treasurer h1,
+      #papers #part-fundraiser h1,
+      #papers #part-votes h1 { font-size: 20px; margin: 2px 0 6px; padding-bottom: 2px; }
+      #papers #part-agenda .doc-org,
+      #papers #part-treasurer .doc-org,
+      #papers #part-fundraiser .doc-org,
+      #papers #part-votes .doc-org { font-size: 16px; line-height: 1.1; }
+      #papers #part-agenda .doc-addr,
+      #papers #part-treasurer .doc-addr,
+      #papers #part-fundraiser .doc-addr,
+      #papers #part-votes .doc-addr { font-size: 12px; margin: 0 0 2px; line-height: 1.15; }
+      #papers .minutes-facts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+      #papers .minutes-facts .form-field { width: calc(50% - 8px); margin: 0; }
+      #papers .minutes-facts .fill-in { min-height: 22px; padding: 0 2px; }
+      #papers #part-votes [data-vote] { margin: 0 0 12px; }
+      #papers #part-votes [data-vote] .fill-row { display: flex !important; gap: 12px; }
+      #papers #part-votes [data-vote] .fill-row .form-field { width: auto; flex: 1; margin: 0; }
+      #papers .write-total { display: flex; align-items: flex-end; gap: 8px; font-weight: 700; margin: 8px 0; }
+      #papers .write-total .sign-blank { flex: 1; height: 26px; border-bottom: 1px solid #111; }
+      #papers .total-line,
+      #papers [data-total] { display: none !important; }
+      #papers #part-agenda .minutes-block { margin: 0 0 8px; }
+      #papers #part-agenda .minutes-block .fill-in { min-height: 28px; }
     }
   </style>
 </head>
@@ -787,8 +816,11 @@
       var count = parseInt(box.getAttribute("rows"), 10);
       var name = box.getAttribute("name") || "";
       if (name === "items") count = 12;
-      else if (name === "talked" || name === "note") count = Math.max(count || 0, 8);
-      else if (!count || count < 6) count = 8;
+      else if (name === "talked") count = Math.max(count || 0, 8);
+      else if (name === "note") {
+        var home = box.closest(".sheet-form");
+        count = home && (home.id === "part-treasurer" || home.id === "part-fundraiser") ? 3 : Math.max(count || 0, 8);
+      } else if (!count || count < 6) count = 8;
       var lines = document.createElement("div");
       lines.className = "hand-lines";
       lines.setAttribute("aria-hidden", "true");
@@ -844,6 +876,8 @@
     }
     function formatAgendaOrder(form) {
       if (!form) return;
+      var existing = form.querySelector(".agenda-order");
+      if (existing && !existing.querySelector(".minutes-title")) existing.remove();
       var names = [
         "Call to order",
         "Minutes from the last meeting",
@@ -857,7 +891,8 @@
         list.className = "agenda-order";
         names.forEach(function (name, index) {
           var li = document.createElement("li");
-          li.innerHTML = '<span class="agenda-name">' + name + '</span><input class="fill-in" name="agenda-' + (index + 1) + '" autocomplete="off">';
+          li.className = "minutes-block";
+          li.innerHTML = '<p class="minutes-title">' + name + '</p><input class="fill-in" name="agenda-' + (index + 1) + '" autocomplete="off">';
           list.appendChild(li);
         });
         var items = form.querySelector('[name="items"]');
@@ -1038,6 +1073,39 @@
         "A vote goes on the Votes page."
       ]);
     }
+    function pairSheetFacts(form, names) {
+      if (!form || form.querySelector(".minutes-facts")) return;
+      var facts = [];
+      names.forEach(function (name) {
+        var input = form.querySelector('[name="' + name + '"]');
+        if (!input) return;
+        var field = input.closest(".form-field") || input.closest("label");
+        if (field && facts.indexOf(field) < 0) facts.push(field);
+      });
+      if (facts.length < 2) return;
+      var wrap = document.createElement("div");
+      wrap.className = "minutes-facts";
+      facts[0].parentNode.insertBefore(wrap, facts[0]);
+      facts.forEach(function (field) { wrap.appendChild(field); });
+    }
+    function addWriteTotal(form, label) {
+      if (!form || form.querySelector(".write-total")) return;
+      var line = document.createElement("p");
+      line.className = "write-total";
+      line.innerHTML = "<span>" + label + "</span><span class=\"sign-blank\"></span>";
+      var note = form.querySelector('[name="note"]');
+      var anchor = note ? (note.closest("label") || note) : null;
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(line, anchor);
+      else (form.querySelector(".minutes-sheet") || form).appendChild(line);
+    }
+    function trimNoteLines(form, count) {
+      if (!form) return;
+      var note = form.querySelector('[name="note"]');
+      if (!note) return;
+      var lines = note.nextElementSibling;
+      if (!lines || !lines.classList.contains("hand-lines")) return;
+      while (lines.children.length > count) lines.removeChild(lines.lastChild);
+    }
     function formatMeetingPapers(box) {
       formatMinutesOrder(box.querySelector("#part-minutes"));
       addSignLine(box.querySelector("#part-treasurer"), "Signed");
@@ -1057,6 +1125,11 @@
         "Each person signs on a name line.",
         "There is room for 20 people."
       ]);
+      pairSheetFacts(box.querySelector("#part-treasurer"), ["date", "which"]);
+      addWriteTotal(box.querySelector("#part-treasurer"), "Money left");
+      addWriteTotal(box.querySelector("#part-fundraiser"), "Money left");
+      trimNoteLines(box.querySelector("#part-treasurer"), 3);
+      trimNoteLines(box.querySelector("#part-fundraiser"), 3);
       var meetingLine = box.querySelector('#part-agenda [name="meeting"]');
       if (meetingLine) {
         var field = meetingLine.closest(".form-field") || meetingLine.closest("label") || meetingLine;
