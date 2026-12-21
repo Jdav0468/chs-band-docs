@@ -144,10 +144,24 @@
         font-size: 16px;
         background: transparent;
       }
-      #papers .minutes-block .fill-in { min-height: 32px; }
-      #papers #part-minutes .doc-logo { width: 80px; margin-bottom: 0; }
-      #papers #part-minutes .minutes-fact { display: inline-flex; width: 48%; margin: 0 0 4px; vertical-align: bottom; }
-      #papers #part-minutes .check-row.minutes-fact { display: flex; width: 100%; }
+      #papers .minutes-block .fill-in { min-height: 24px; padding: 0 2px; }
+      #papers #part-minutes .doc-logo { width: 56px; margin-bottom: 0; }
+      #papers #part-minutes .doc-org { font-size: 15px; line-height: 1.1; }
+      #papers #part-minutes .doc-addr { font-size: 11px; margin: 0; line-height: 1.1; }
+      #papers #part-minutes h1 { font-size: 18px; margin: 2px 0 4px; padding-bottom: 2px; }
+      #papers #part-minutes .minutes-facts { display: flex; flex-wrap: wrap; gap: 0 12px; }
+      #papers #part-minutes .minutes-facts .form-field { width: calc(50% - 8px); margin: 0; }
+      #papers #part-minutes .minutes-facts .fill-in { min-height: 20px; padding: 0 2px; }
+      #papers #part-minutes .check-row.minutes-fact { margin: 2px 0; }
+      #papers #part-minutes .minutes-order { margin: 2px 0 0; }
+      #papers #part-minutes .minutes-block { margin: 0; }
+      #papers #part-minutes .minutes-title { font-size: 13px; line-height: 1.15; margin: 1px 0 0; }
+      #papers #part-minutes .minutes-check { font-size: 12px; margin: 0; line-height: 1.1; }
+      #papers #part-minutes li { margin: 0; }
+      #papers #part-minutes .minutes-close { display: flex; gap: 18px; align-items: flex-end; margin-top: 2px; }
+      #papers #part-minutes .minutes-close .minutes-stack,
+      #papers #part-minutes .minutes-close .report-sign { flex: 1; width: auto; margin: 0; }
+      #papers #part-minutes .minutes-close .fill-in { min-height: 20px; }
       #papers .sheet-form textarea.fill-in { display: none; }
       #papers .sheet-form textarea.fill-in.print-typed {
         display: block;
@@ -931,6 +945,24 @@
         var field = input.closest(".form-field") || input.closest("label");
         if (field) field.classList.add("minutes-fact");
       });
+      if (!form.querySelector(".minutes-facts")) {
+        var facts = [];
+        ["date", "started", "ended", "led", "secretary", "present"].forEach(function (name) {
+          var input = form.querySelector('[name="' + name + '"]');
+          if (!input) return;
+          var field = input.closest(".minutes-fact");
+          if (field && facts.indexOf(field) < 0) facts.push(field);
+        });
+        if (facts.length) {
+          var wrap = document.createElement("div");
+          wrap.className = "minutes-facts";
+          facts[0].parentNode.insertBefore(wrap, facts[0]);
+          facts.forEach(function (field) { wrap.appendChild(field); });
+          form.querySelectorAll(".fill-row").forEach(function (row) {
+            if (!row.querySelector("input, textarea, select")) row.remove();
+          });
+        }
+      }
       var kind = form.querySelector('input[name="kind"]');
       if (kind) {
         var row = kind.closest(".check-row") || kind.closest("p");
@@ -990,6 +1022,14 @@
         var button = sheet.querySelector("button");
         if (button && button.parentNode) button.parentNode.insertBefore(sign, button);
         else sheet.appendChild(sign);
+      }
+      var sign = form.querySelector(".minutes-sign");
+      if (anchor && sign && !form.querySelector(".minutes-close")) {
+        var close = document.createElement("div");
+        close.className = "minutes-close";
+        anchor.parentNode.insertBefore(close, anchor);
+        close.appendChild(anchor);
+        close.appendChild(sign);
       }
       setGuide(form, [
         "Use the same order as the agenda.",
