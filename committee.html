@@ -133,6 +133,17 @@
     #papers .clean-signoff { display: flex; align-items: flex-end; gap: 8px; width: 16rem; margin: 10px 0 0; font-weight: 700; }
     #papers .clean-signoff i { flex: 1; border-bottom: 1px solid #222; height: 28px; }
     #papers .clean-form .skip { display: none !important; }
+    #papers .clean-form,
+    #papers .clean-actions,
+    #papers .minutes-directions,
+    #papers .replaced-fields,
+    #papers .meet-sheet .minutes-sheet > h1,
+    #papers .meet-sheet .doc-logo,
+    #papers .meet-sheet .doc-org,
+    #papers .meet-sheet .doc-addr { display: none !important; }
+    #papers .sheet-choice { max-width: 40rem; }
+    #papers .pdf-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px; }
+    #papers .pdf-actions .gold-btn { margin: 0; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
       #papers .form-break { break-before: page; page-break-before: always; margin-top: 0; }
@@ -1583,7 +1594,32 @@
       formatWriteSheets(box);
       formatSignSheet(box);
       hidePrintedInstructions(box);
+      offerPdfForms(box);
       setPaperTitle();
+    }
+    function offerPdfForms(box) {
+      [
+        ["part-signin", "forms/meeting-sign-in.pdf", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in"],
+        ["part-agenda", "forms/agenda.pdf", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda"],
+        ["part-minutes", "forms/meeting-notes.pdf", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes"],
+        ["part-treasurer", "forms/treasurer-report.pdf", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report"],
+        ["part-fundraiser", "forms/fundraising-report.pdf", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report"],
+        ["part-votes", "forms/votes.pdf", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes"]
+      ].forEach(function (item) {
+        var part = box.querySelector("#" + item[0]);
+        if (!part) return;
+        var choice = part.querySelector(".sheet-choice");
+        if (!choice) {
+          choice = document.createElement("div");
+          choice.className = "sheet-choice no-print";
+          (part.querySelector(".minutes-sheet") || part).insertBefore(choice, (part.querySelector(".minutes-sheet") || part).firstChild);
+        }
+        var old = choice.querySelector(".upload-sheet");
+        var file = old ? old.getAttribute("data-file") : item[4];
+        var where = old ? old.getAttribute("data-where") : item[5];
+        var kind = old ? old.getAttribute("data-kind") : item[6];
+        choice.innerHTML = '<h2>' + item[3] + '</h2><ol class="steps"><li>Download the form.</li><li>Fill it in, then save the PDF on your computer.</li><li>Click Upload the filled form. It is saved under Files, on ' + where + '.</li></ol><p class="pdf-actions"><a class="gold-btn" href="' + item[1] + '" download="' + item[2] + '">Download the form</a><button type="button" class="gold-btn upload-sheet" data-file="' + file + '" data-where="' + where + '" data-kind="' + kind + '">Upload the filled form</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
+      });
     }
     var paperPassword = "";
     var contentKey = null;
@@ -2760,25 +2796,16 @@
       var isPdf = type === "application/pdf" || /\.pdf$/i.test(file.name || "");
       var isImage = type.indexOf("image/") === 0;
       if (!isPdf && !isImage) {
-        sayPaper("Choose a PDF or a photo of the handwritten sheet.", true);
+        sayPaper("Choose the filled PDF.", true);
         return;
       }
       if (isPdf && file.size > 8 * 1024 * 1024) {
         sayPaper("That file is too big. Take a photo of the pages, or save a smaller PDF.", true);
         return;
       }
-      var forms = {
-        "part-file-signin": "part-signin",
-        "part-file-agenda": "part-agenda",
-        "part-file-treasurer": "part-treasurer",
-        "part-file-fund": "part-fundraiser",
-        "part-file-minutes": "part-minutes",
-        "part-file-votes": "part-votes"
-      };
-      var form = document.getElementById(forms[folderId] || "");
-      var date = form ? fieldText(form, "date") : "";
-      var name = (date ? date + " " : "") + "handwritten " + kind;
-      sayPaper("Adding the handwritten sheet. Please wait.");
+      var raw = (file.name || "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+      var name = raw || ("Filled " + kind);
+      sayPaper("Saving the form. Please wait.");
       try {
         var bytes;
         var storedType;
@@ -2792,9 +2819,9 @@
         var id = newDocId();
         pendingDocs[id] = await sealFile(bytes, storedType);
         addLibraryFile(root, id, name, storedType);
-        var ok = await savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Upload a handwritten sheet again." });
+        var ok = await savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Upload the filled form again." });
         if (!ok) return;
-        sayPaper("Saved the handwritten sheet under Files, on " + where + ".");
+        sayPaper("Saved the form under Files, on " + where + ".");
       } catch (err) {
         sayPaper("That file did not open. Try a photo or a PDF.", true);
       }
