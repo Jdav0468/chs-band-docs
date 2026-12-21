@@ -89,10 +89,13 @@
     #papers .agenda-order { list-style: none; margin: 8px 0 0; padding: 0; }
     #papers .agenda-order li { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
     #papers .agenda-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
-    #papers .minutes-order { list-style: none; margin: 8px 0 0; padding: 0; }
-    #papers .minutes-row { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 4px; }
-    #papers .minutes-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
-    #papers .minutes-extra { display: block; width: 100%; margin: 0 0 8px; }
+    #papers .minutes-order { list-style: none; margin: 12px 0 0; padding: 0; }
+    #papers .minutes-block { margin: 0 0 10px; }
+    #papers .minutes-title { font-weight: 700; margin: 0 0 2px; }
+    #papers .minutes-block .fill-in { display: block; width: 100%; margin: 0; }
+    #papers .minutes-stack { display: block !important; margin: 8px 0; }
+    #papers .minutes-stack .form-label { display: block; margin: 0 0 2px; }
+    #papers .minutes-stack .fill-in { display: block; width: 100%; }
     #papers .minutes-skip { display: none !important; }
     #papers .report-sign { display: flex; align-items: flex-end; gap: 8px; width: 16rem; margin: 12px 0 0; font-weight: 700; }
     #papers .report-sign .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 28px; }
@@ -140,6 +143,7 @@
         font-size: 16px;
         background: transparent;
       }
+      #papers .minutes-block .fill-in { min-height: 36px; }
       #papers .sheet-form textarea.fill-in { display: none; }
       #papers .sheet-form textarea.fill-in.print-typed {
         display: block;
@@ -913,33 +917,51 @@
         }
       }
       form.querySelectorAll("[data-money]").forEach(function (el) { el.classList.add("minutes-skip"); });
+      form.querySelectorAll("h2, h3, p").forEach(function (el) {
+        var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (text === "What was talked about") el.classList.add("minutes-skip");
+      });
     }
     function formatMinutesOrder(form) {
       if (!form) return;
       skipMinutesExtras(form);
-      if (!form.querySelector(".minutes-order")) {
-        var sections = [
-          ["Call to order", 1],
-          ["Minutes from the last meeting", 1],
-          ["Old business", 2],
-          ["New business", 2],
-          ["Announcements", 1],
-          ["Adjourn", 1]
-        ];
-        var list = document.createElement("ol");
-        list.className = "minutes-order";
-        sections.forEach(function (item, index) {
-          var li = document.createElement("li");
-          var html = '<div class="minutes-row"><span class="agenda-name">' + item[0] + '</span><input class="fill-in" name="note-' + (index + 1) + '" autocomplete="off"></div>';
-          if (item[1] > 1) html += '<input class="fill-in minutes-extra" name="note-' + (index + 1) + 'b" autocomplete="off">';
-          li.innerHTML = html;
-          list.appendChild(li);
-        });
-        var next = form.querySelector('[name="next"]');
-        var anchor = next ? (next.closest(".fill-row") || next.closest("label") || next) : null;
-        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(list, anchor);
-        else (form.querySelector(".minutes-sheet") || form).appendChild(list);
-      }
+      var kept = {};
+      form.querySelectorAll(".minutes-order input").forEach(function (input) {
+        if (input.name) kept[input.name] = input.value;
+      });
+      var old = form.querySelector(".minutes-order");
+      if (old) old.remove();
+      var sections = [
+        ["Call to order", 2],
+        ["Minutes from the last meeting", 2],
+        ["Old business", 3],
+        ["New business", 3],
+        ["Announcements", 2],
+        ["Adjourn", 1]
+      ];
+      var list = document.createElement("ol");
+      list.className = "minutes-order";
+      sections.forEach(function (item, index) {
+        var li = document.createElement("li");
+        li.className = "minutes-block";
+        var html = '<p class="minutes-title">' + item[0] + '</p>';
+        for (var n = 0; n < item[1]; n++) {
+          var field = "note-" + (index + 1) + (n ? String.fromCharCode(97 + n) : "");
+          html += '<input class="fill-in" name="' + field + '" autocomplete="off">';
+        }
+        li.innerHTML = html;
+        list.appendChild(li);
+      });
+      list.querySelectorAll("input").forEach(function (input) {
+        if (kept[input.name]) input.value = kept[input.name];
+      });
+      var next = form.querySelector('[name="next"]');
+      var anchor = next ? (next.closest(".fill-row") || next.closest("label") || next) : null;
+      if (anchor) {
+        var field = next.closest(".form-field") || next.closest("label") || anchor;
+        field.classList.add("minutes-stack");
+        if (anchor.parentNode) anchor.parentNode.insertBefore(list, anchor);
+      } else (form.querySelector(".minutes-sheet") || form).appendChild(list);
       setGuide(form, [
         "Use the same order as the agenda.",
         "Write what happened on that line.",
@@ -1598,7 +1620,7 @@
       var moneyHtml = money.length ? "<h2>Treasurer</h2>" + moneyTable : "";
       var sectionNotes = "";
       form.querySelectorAll(".minutes-order li").forEach(function (li) {
-        var title = li.querySelector(".agenda-name");
+        var title = li.querySelector(".minutes-title");
         var bits = [];
         li.querySelectorAll("input").forEach(function (input) {
           if (input.value.trim()) bits.push(input.value.trim());
