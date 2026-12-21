@@ -76,4 +76,10 @@ Do not put passwords, bank numbers, or the Logins sheet on the public website.
 
 The public site is files on GitHub. It does not have separate logins for president, treasurer, and hospitality, and it does not store card numbers. Those need a paid host and a database. Do not add them unless the board approves the cost.
 
-Until then, one committee password and one director password are the logins. The treasurer keeps dollar totals off the public fundraising page. Volunteer sign-ups stay on SignUpGenius, and the Parents page only shows a link while that event is still coming.
+Until then, one committee password and one director password are the logins. The treasurer keeps dollar totals off the public fundraising page. Volunteer sign-ups stay on SignUpGenius. The Update page holds one sign-up link. When that event is over, replace the link or clear it. The public volunteer page then drops it.
+
+To cancel, postpone, or reschedule a date, type Canceled, Postponed, or Rescheduled in that date's note, then save. The calendar marks it. A repeating rehearsal is entered as each date, or as one date with an end date when it runs for several days. Phone calendars use Central time and refresh from the calendar file.
+
+Do not post dollar totals, sponsor names, agendas, minutes, or by-laws on the public pages unless the board has already approved that exact wording. Do not say gifts are tax deductible. That status is not in place.
+
+Separate logins for each office, card payments on this website, and a list of many volunteer links at once are not part of this site. Those need a paid host and a database. Do not add them unless the board approves the cost.

@@ -237,7 +237,7 @@ button.share-fund, a.share-fund {
   background: #fff8e8;
   border-left: 4px solid #d4a017;
 }
-#home-news { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#home-news { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .home-soon .card.next-event {
   background: #fff8e8;
   border-top: 4px solid #d4a017;
@@ -1006,3 +1006,23 @@ body.home #home-announce { order: -1; }
 #faq details { border-top: 1px solid #e1e8f4; padding: 8px 0; }
 #faq summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 #next-meet { margin: 0 0 16px; }
+button, [role="button"] { cursor: pointer; }
+.flag-bad { color: #7a1f1f; }
+.more-ways { margin: 4px 0 16px; font-weight: 700; }
+.store-state { font-size: 18px; font-weight: 700; color: var(--navy); }
+#fund-list > h2.section:first-child { margin-top: 0; }
+.fold { margin: 0; }
+.fold > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 750;
+  font-size: 20px;
+  color: var(--navy);
+}
+.fold > summary:focus-visible { outline: 3px solid #e0b84a; outline-offset: 2px; }
+@media (max-width: 700px) {
+  .cal-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .cal-filters button { flex: 0 0 auto; }
+}

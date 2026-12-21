@@ -33,8 +33,13 @@
   }
 
   function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Chicago",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+    return parts;
   }
 
   function dateOf(item) {
@@ -186,6 +191,13 @@
     var linked = mark.events.filter(function (ev) { return ev.href; })[0];
     mark.href = linked ? linked.href : "";
   }
+  function eventStatus(ev) {
+    var text = ((ev && ev.label) || "") + " " + ((ev && ev.note) || "");
+    if (/\bcancel/i.test(text)) return "Canceled";
+    if (/\bpostpon/i.test(text)) return "Postponed";
+    if (/\breschedul/i.test(text)) return "Rescheduled";
+    return "";
+  }
   function dayEventsHtml(mark, dayNum) {
     var events = mark.events && mark.events.length ? mark.events : [{
       label: mark.label,
@@ -198,7 +210,8 @@
     var blocks = events.map(function (ev) {
       var parts = splitDash(ev.label);
       var time = ev.time || parts.time;
-      var extra = [time, ev.location, ev.note].filter(Boolean).map(esc).join("<br>");
+      var status = eventStatus(ev);
+      var extra = [status, time, ev.location, ev.note].filter(Boolean).map(esc).join("<br>");
       var inner = esc(parts.name) + (extra ? "<small>" + extra + "</small>" : "");
       if (!shared && ev.href) return '<a class="ev" href="' + esc(ev.href) + '">' + inner + "</a>";
       return '<span class="ev">' + inner + "</span>";
@@ -221,7 +234,8 @@
         location: String(extra.location || "").trim(),
         note: String(extra.note || "").trim(),
         href: href || "",
-        school: !!school
+        school: !!school,
+        date: date
       };
       var prev = out[date];
       if (!prev) {
@@ -422,7 +436,6 @@
         return '<div class="about-point">' + (title ? "<h3>" + esc(title) + "</h3>" : "") + body + "</div>";
       }).join("");
     }
-    if (about && waysHelp) about.appendChild(waysHelp);
     var rules = document.getElementById("concert-rules");
     if (rules && copy.concert) {
       rules.innerHTML = String(copy.concert).split(/\n+/).filter(Boolean).map(function (line) {
@@ -502,7 +515,7 @@
       var fee = "Every band student pays a $" + band + " band fee, including Color Guard. Pay the fee for each student. The show shirt is included. The fee also covers accessories, food, and other band costs. It is separate from school fees.";
       var member = " The $" + memberAmt + " booster membership is optional. It is one payment for the family, and it lets you vote at booster meetings. It does not take the place of the band fee.";
       var closed = " The band store is where both are paid. The store is closed right now, and no reopening date is set. This website does not take card numbers. Questions about paying go to " + payMail + ".";
-      var opened = " The band store is open. Pay the band fee for each student there. The optional family membership is paid there too.";
+      var opened = " The band store is open. Pay the band fee for each student there. The optional family membership is paid there too. This website does not take card numbers.";
       return fee + member + (open ? opened : closed);
     }
     var homeMember = document.getElementById("home-member");
@@ -535,7 +548,9 @@
     }
     var storeStart = document.getElementById("store-start");
     if (storeStart) {
-      storeStart.textContent = feeCopy(storeOpen);
+      var bandShort = moneyAmount(data.bandFee, "35");
+      var memberShort = moneyAmount(data.membershipFee, "15");
+      storeStart.innerHTML = "Pay the $" + esc(bandShort) + " band fee for each student, including Color Guard. The $" + esc(memberShort) + " family membership is optional and is paid once. <a href=\"#faq\">How the two fees differ</a>.";
     }
 
     function showHashed() {
@@ -582,17 +597,37 @@
           "<h3>" + esc(item.title) + "</h3>" + paragraphs(item.text) + linkHtml(item) + "</article>";
       }
       var items = (data.storeItems || []).filter(function (item) { return item.title || item.text; });
-      var pay = storeOpen && storeUrl ? '<p><a href="' + esc(storeUrl) + '">Open the band store</a></p>' : "";
+      var pay = storeOpen && storeUrl ? '<p><a class="action solid" href="' + esc(storeUrl) + '">Open the band store</a></p>' : "";
+      var band = moneyAmount(data.bandFee, "35");
+      var memberAmt = moneyAmount(data.membershipFee, "15");
+      var payMail = boostersEmail(data);
+      var state = storeOpen
+        ? "The store is open. Pay on the store page, not on this website. This website does not take card numbers."
+        : "The store is closed. No reopening date is set. This website does not take card numbers. Questions about paying go to " + payMail + ".";
       var cards = items.map(storeCard).join("");
-      storeList.innerHTML = "<p>" + esc(feeCopy(storeOpen)) + "</p>" + pay + (cards || "<p>Nothing is listed yet.</p>");
+      storeList.innerHTML =
+        '<p class="store-state">' + esc(state) + "</p>" + pay +
+        '<section class="panel"><h2>Student band fee</h2><p>Every band student pays $' + esc(band) + ", including Color Guard. Pay it for each student. The show shirt is included. The fee also covers accessories, food, and other band costs. It is separate from school fees.</p></section>" +
+        '<section class="panel"><h2>Family membership</h2><p>The $' + esc(memberAmt) + " booster membership is optional. It is one payment for the whole family, even with more than one student, and it lets you vote at booster meetings. It does not take the place of the band fee.</p></section>" +
+        '<section class="panel"><h2>Other purchases</h2><p>' + (cards ? "These are listed separately from the student fee and the family membership." : "Merchandise and other payments are listed here only while the store is open. Nothing else is listed right now.") + "</p></section>" +
+        cards;
     }
 
     var fundList = document.getElementById("fund-list");
     if (fundList) {
       var fundSplit = splitByDate(funds);
       fundSplit.soon.sort(byFund);
-      var fundHtml = fundSplit.soon.map(function (item) { return card(item, "", true); }).join("");
+      var openNow = [];
+      var coming = [];
+      fundSplit.soon.forEach(function (item) {
+        if (/^ongoing$/i.test(String(item.when || "").trim())) openNow.push(item);
+        else coming.push(item);
+      });
+      var fundHtml = "";
+      if (openNow.length) fundHtml += '<h2 class="section">Open now</h2>' + openNow.map(function (item) { return card(item, "", true); }).join("");
+      if (coming.length) fundHtml += '<h2 class="section">Coming up</h2>' + coming.map(function (item) { return card(item, "", true); }).join("");
       if (fundSplit.past.length) fundHtml += '<h2 class="section">Already happened</h2>' + fundSplit.past.map(function (item) { return card(item); }).join("");
+      if (!fundHtml) fundHtml = "<p>No fundraisers are listed.</p>";
       fundList.innerHTML = fundHtml;
       showHashed();
     }
@@ -605,7 +640,7 @@
         homeNotes.innerHTML = "";
       } else {
         homeNotes.hidden = false;
-        homeNotes.innerHTML = notes.map(function (item) {
+        homeNotes.innerHTML = "<h2>Important</h2>" + notes.map(function (item) {
           var href = safeLink(item.link);
           var link = href ? '<p><a href="' + esc(href) + '">' + esc(item.linkLabel || "Open the link") + "</a></p>" : "";
           return '<article class="card"><h2>' + esc(item.title || "Note") + "</h2>" + paragraphs(item.text) + link + "</article>";
@@ -707,10 +742,10 @@
           }
           groups.push({ start: key, end: key, label: label, mark: mark });
         });
-        groups = groups.slice(0, 40);
+        groups = groups.slice(0, 6);
         var cards = [];
         groups.forEach(function (group) {
-          if (cards.length >= 8) return;
+          if (cards.length >= 6) return;
           var key = group.start;
           var mark = marked[key];
           var events = mark.events && mark.events.length > 1 && group.end === group.start
@@ -728,7 +763,7 @@
             if (parts[0] !== endParts[0]) when = startText + ", " + parts[0] + " – " + endText + ", " + endParts[0];
           }
           events.forEach(function (ev) {
-            if (cards.length >= 8) return;
+            if (cards.length >= 6) return;
             if (ev.school) return;
             var story = storyForHome(ev.href || "");
             var title = story ? story.title : eventName(ev.label || mark.label);
@@ -740,10 +775,6 @@
             if (ev.location) bits.push(ev.location);
             var facts = bits.length ? "<p class=\"event-facts\">" + esc(bits.join(" · ")) + "</p>" : "";
             if (story && safeLink(story.link)) facts += '<p><a href="' + esc(safeLink(story.link)) + '">' + esc(story.linkLabel || "Open the link") + "</a></p>";
-            var musicTitle = (story && story.title) || ev.label || mark.label || "";
-            var musicId = (story && story.id) || "";
-            var schoolCard = story && String(story.id || "").indexOf("school-") === 0;
-            if (!schoolCard && looksLikeMusic(musicTitle, musicId)) facts += '<p class="music-ask">' + linkEmails(musicSentence(data)) + "</p>";
             var body = "";
             var blurb = story && story.homeText ? story.homeText : "";
             if (featured && story && story.text) {
@@ -884,9 +915,11 @@
         if (calFilter === "school") return !!ev.school;
         if (calFilter === "band") return !ev.school;
         if (calFilter === "meeting") return /booster meeting/.test(text);
-        if (calFilter === "fund") return /fundraising\.html|chipotle|cookie|trivia|raiseright/.test(text);
+        if (calFilter === "fund") return /fundraising\.html|chipotle|cookie|trivia|raiseright|fundrais/.test(text);
         if (calFilter === "jazz") return /jazz/.test(text);
         if (calFilter === "marching") return /march|drumline|football|camp|festival|competition|guard/.test(text);
+        if (calFilter === "guard") return /guard/.test(text);
+        if (calFilter === "volunteer") return /volunteer|sign-up|signup|hospitality/.test(text);
         if (calFilter === "concert") return /concert|all-district|all-state|all-city|solo|ensemble|clinic/.test(text);
         return true;
       }
@@ -922,6 +955,8 @@
             var viewMark = { events: viewEvents, href: mark.href, label: mark.label, time: mark.time, location: mark.location, note: mark.note };
             var inner = dayEventsHtml(viewMark, d);
             var href = onlyHref(viewMark);
+            var anyOwn = viewEvents.some(function (ev) { return ev.href; });
+            if (!href && !anyOwn) href = "calendar.html?d=" + key;
             if (href) cells += '<a class="day mark' + kind + past + focus + '"' + dayId + ' href="' + esc(href) + '">' + inner + "</a>";
             else cells += '<div class="day mark' + kind + past + focus + '"' + dayId + '>' + inner + "</div>";
             }
@@ -942,9 +977,12 @@
           var aWhen = aNames[new Date(Number(aParts[0]), Number(aParts[1]) - 1, Number(aParts[2])).getDay()] + ", " + MONTHS[month - 1] + " " + ad;
           var blocks = aEvents.map(function (ev) {
             var bits = [];
+            var status = eventStatus(ev);
+            if (status) bits.push(status);
             if (ev.time) bits.push(ev.time);
             if (ev.location && !/^(tbd|none|n\/a)$/i.test(ev.location)) bits.push(ev.location);
-            var more = ev.href ? '<a href="' + esc(ev.href) + '">Details</a>' : "";
+            var detailHref = ev.href || ("calendar.html?d=" + aKey);
+            var more = '<a href="' + esc(detailHref) + '">Details</a>';
             return '<span class="agenda-ev"><strong>' + esc(eventName(ev.label)) + "</strong>" + (bits.length ? "<small>" + esc(bits.join(" · ")) + "</small>" : "") + more + "</span>";
           }).join("");
           var rowFocus = aKey === focusDate ? " focus-day" : "";
@@ -963,7 +1001,7 @@
           '<button type="button" id="view-list" aria-pressed="' + (listView ? "true" : "false") + '">List</button>' +
           "</div>" +
           '<div class="cal" aria-label="' + monthName + '">' + cells + "</div>" +
-          '<div class="cal-agenda" aria-label="' + monthName + ' list">' + (agenda || "<p>Nothing is on this month.</p>") + "</div>" +
+          '<div class="cal-agenda" aria-label="' + monthName + ' list">' + (agenda || "<p>Nothing in this view for this month.</p>") + "</div>" +
           "</div>";
         var prev = document.getElementById("month-prev");
         var next = document.getElementById("month-next");
@@ -1001,17 +1039,47 @@
       function showEventDetail() {
         var box = document.getElementById("event-detail");
         if (!box) return;
-        var id = (location.hash || "").replace(/^#/, "");
+        function rows(pairs) {
+          return pairs.filter(function (pair) { return pair[1]; }).map(function (pair) {
+            return "<p><b>" + esc(pair[0]) + ".</b> " + esc(pair[1]) + "</p>";
+          }).join("");
+        }
+        var id = "";
+        try { id = decodeURIComponent((location.hash || "").replace(/^#/, "")); } catch (err) { id = ""; }
         var item = storyById(id);
-        if (!item) {
+        if (item) {
+          var past = happened(item);
+          var status = eventStatus({ label: (item.title || "") + " " + (item.calLabel || ""), note: item.calNote || "" });
+          var kicker = status || (past ? "This date has passed" : "Event");
+          var calendarLink = item.cal ? '<p class="more"><a href="calendar.html?d=' + esc(item.cal) + '">Show it on the calendar</a></p>' : "";
+          box.hidden = false;
+          box.innerHTML = '<p class="kicker' + (status ? " flag-bad" : "") + '">' + esc(kicker) + "</p><h2>" + esc(item.title) + "</h2>" +
+            rows([["When", item.when], ["Time", item.calTime], ["Where", item.calLocation]]) +
+            (item.calNote ? "<p>" + esc(item.calNote) + "</p>" : "") +
+            paragraphs(item.text) + (past ? "" : linkHtml(item)) + calendarLink +
+            '<p class="updated">Times are Central time.</p>';
+          return;
+        }
+        var day = "";
+        try { day = new URLSearchParams(location.search).get("d") || ""; } catch (err2) { day = ""; }
+        var mark = /^\d{4}-\d{2}-\d{2}$/.test(day) ? marked[day] : null;
+        if (!mark || !mark.events || !mark.events.length) {
           box.hidden = true;
           box.innerHTML = "";
           return;
         }
-        var past = happened(item);
-        var bits = [item.when, item.calTime, item.calLocation].filter(Boolean);
+        var parts = day.split("-");
+        var names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var when = names[new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])).getDay()] + ", " + MONTHS[Number(parts[1]) - 1] + " " + Number(parts[2]) + ", " + parts[0];
         box.hidden = false;
-        box.innerHTML = '<p class="kicker">' + (past ? "This date has passed" : "Event details") + "</p><h2>" + esc(item.title) + "</h2><p>" + esc(bits.join(" · ")) + "</p>" + (item.calNote ? "<p>" + esc(item.calNote) + "</p>" : "") + paragraphs(item.text) + (past ? "" : linkHtml(item));
+        box.innerHTML = "<h2>" + esc(when) + "</h2>" + mark.events.map(function (ev) {
+          var status = eventStatus(ev);
+          var writeup = ev.href ? '<p><a href="' + esc(ev.href) + '">Full write-up</a></p>' : "";
+          return '<article class="card">' + (status ? '<p class="kicker flag-bad">' + esc(status) + "</p>" : "") +
+            "<h3>" + esc(eventName(ev.label)) + "</h3>" +
+            rows([["Time", ev.time], ["Where", ev.location]]) +
+            (ev.note ? "<p>" + esc(ev.note) + "</p>" : "") + writeup + "</article>";
+        }).join("") + '<p class="updated">Times are Central time. Call time, what to wear, and bus notes show here only when a director has written them on that date.</p>';
       }
       window.addEventListener("hashchange", showEventDetail);
       showEventDetail();
@@ -1031,7 +1099,8 @@
           return '<section class="panel"><h2>' + esc(item.title) + '</h2><div id="this-month"></div></section>';
         }
         return '<section class="panel" id="' + esc(item.id) + '"><h2>' + esc(item.title) + "</h2>" +
-          paragraphs(item.text) + linkHtml(item) + "</section>";
+          paragraphs(item.text) + linkHtml(item) +
+          (item.id === "help" ? '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "") + "</section>";
       }).join("");
     }
     var storeSec = document.getElementById("store");
@@ -1123,6 +1192,25 @@
       });
     }
     window.__chsFunds = funds;
+    var helpPanel = (data.panels || []).filter(function (item) { return item.id === "help"; })[0] || {};
+    var signup = safeLink(data.helpUrl) || safeLink(helpPanel.link);
+    var volunteerBox = document.getElementById("volunteer-box");
+    if (volunteerBox) {
+      var body = helpPanel.text ? paragraphs(helpPanel.text) : "<p>No volunteer sign-up is open right now.</p>";
+      var button = signup ? '<p><a class="action solid" href="' + esc(signup) + '">Open the sign-up</a></p>' : "";
+      volunteerBox.innerHTML = body + button;
+    }
+    var urgent = document.getElementById("home-help");
+    if (urgent) {
+      if (signup) {
+        var line = String(helpPanel.text || "A volunteer sign-up is open.").split(/\n+/).filter(Boolean)[0];
+        urgent.hidden = false;
+        urgent.innerHTML = "<h2>Help needed</h2><p>" + esc(line) + '</p><p><a class="action solid" href="' + esc(signup) + '">Open the sign-up</a></p>';
+      } else {
+        urgent.hidden = true;
+        urgent.innerHTML = "";
+      }
+    }
     var updated = document.getElementById("last-public");
     if (updated) {
       fetch("last-edit.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (log) {
@@ -1219,9 +1307,22 @@
       else nav.appendChild(link);
     });
   }
+  function addVolunteerLink() {
+    document.querySelectorAll("header nav").forEach(function (nav) {
+      if (nav.querySelector('a[href="volunteers.html"]')) return;
+      var link = document.createElement("a");
+      link.href = "volunteers.html";
+      link.textContent = "Volunteer";
+      if (/volunteers\.html$/.test(location.pathname)) link.setAttribute("aria-current", "page");
+      var fund = nav.querySelector('a[href="fundraising.html"]');
+      if (fund) nav.insertBefore(link, fund);
+      else nav.appendChild(link);
+    });
+  }
   addBoostersLink();
+  addVolunteerLink();
 
-  fetch("updates.json?v=49", { cache: "no-store" })
+  fetch("updates.json?v=50", { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(paint)
     .catch(function () {});
