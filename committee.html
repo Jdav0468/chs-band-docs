@@ -825,9 +825,6 @@
       var names = [
         "Call to order",
         "Minutes from the last meeting",
-        "Officers' reports",
-        "Committee reports",
-        "Band director's report",
         "Old business",
         "New business",
         "Announcements",
@@ -924,9 +921,6 @@
         var sections = [
           ["Call to order", 1],
           ["Minutes from the last meeting", 1],
-          ["Officers' reports", 2],
-          ["Committee reports", 2],
-          ["Band director's report", 2],
           ["Old business", 2],
           ["New business", 2],
           ["Announcements", 1],
@@ -972,6 +966,19 @@
         "Each person signs on a name line.",
         "There is room for 20 people."
       ]);
+      var meetingLine = box.querySelector('#part-agenda [name="meeting"]');
+      if (meetingLine) {
+        var field = meetingLine.closest(".form-field") || meetingLine.closest("label") || meetingLine;
+        field.classList.add("minutes-skip");
+      }
+      ["Officers' reports", "Committee reports", "Band director's report"].forEach(function (name) {
+        box.querySelectorAll(".agenda-name").forEach(function (label) {
+          if (label.textContent === name) {
+            var row = label.closest("li");
+            if (row) row.remove();
+          }
+        });
+      });
     }
     function formatWriteSheets(box) {
       [
@@ -1860,7 +1867,7 @@
       if (!form) return;
       var date = needDate(form);
       if (!date) return;
-      var names = ["Call to order", "Minutes from the last meeting", "Officers' reports", "Committee reports", "Band director's report", "Old business", "New business", "Announcements", "Adjourn"];
+      var names = ["Call to order", "Minutes from the last meeting", "Old business", "New business", "Announcements", "Adjourn"];
       var agenda = [];
       form.querySelectorAll(".agenda-order input").forEach(function (input) { agenda.push(input.value.trim()); });
       var items = agenda.map(function (value, index) { return value ? names[index] + ": " + value : ""; }).filter(Boolean);
