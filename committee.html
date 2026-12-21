@@ -1379,7 +1379,7 @@
           voteSave.type = "button";
           voteSave.id = "save-votes";
           voteSave.className = "gold-btn";
-          voteSave.textContent = "Save these votes";
+          voteSave.textContent = "Save votes";
           voteActions.appendChild(voteSave);
         }
       }
@@ -1624,7 +1624,23 @@
       formatSignSheet(box);
       hidePrintedInstructions(box);
       offerPdfForms(box);
+      nameSaveLikeTab(box);
       setPaperTitle();
+    }
+    function nameSaveLikeTab(box) {
+      [
+        ["part-signin", "Meeting sign-in", "save-signin", "Save sign-in"],
+        ["part-agenda", "Agenda", "save-agenda", "Save agenda"],
+        ["part-minutes", "Meeting notes", "save-meeting", "Save meeting notes"],
+        ["part-treasurer", "Treasurer report", "save-treasurer", "Save treasurer report"],
+        ["part-fundraiser", "Fundraising report", "save-fundraiser", "Save fundraising report"],
+        ["part-votes", "Votes", "save-votes", "Save votes"]
+      ].forEach(function (item) {
+        var tab = box.querySelector('#sheet-meetings .folder-nav button[data-part="' + item[0] + '"]');
+        if (tab) tab.textContent = item[1];
+        var save = box.querySelector("#" + item[2]);
+        if (save && save.textContent.indexOf("correction") < 0) save.textContent = item[3];
+      });
     }
     function offerPdfForms(box) {
       [
@@ -2200,9 +2216,11 @@
     function setSaveLabel(formId, fixing) {
       var map = {
         "part-signin": ["save-signin", "Save sign-in"],
-        "part-agenda": ["save-agenda", "Save this agenda"],
-        "part-treasurer": ["save-treasurer", "Save this report"],
-        "part-fundraiser": ["save-fundraiser", "Save this report"]
+        "part-agenda": ["save-agenda", "Save agenda"],
+        "part-minutes": ["save-meeting", "Save meeting notes"],
+        "part-treasurer": ["save-treasurer", "Save treasurer report"],
+        "part-fundraiser": ["save-fundraiser", "Save fundraising report"],
+        "part-votes": ["save-votes", "Save votes"]
       };
       var item = map[formId];
       if (!item) return;
