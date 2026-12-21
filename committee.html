@@ -603,6 +603,108 @@
       var votes = form.querySelectorAll("[data-vote]");
       for (var j = 2; j < votes.length; j++) votes[j].remove();
     }
+    function blankVoteBlock() {
+      var block = document.createElement("div");
+      block.className = "money-block";
+      block.setAttribute("data-vote", "");
+      block.innerHTML = '<label class="form-field"><span class="form-label">What was voted</span><input class="fill-in" data-field="what" autocomplete="off"></label><div class="fill-row"><label class="form-field"><span class="form-label">For</span><input class="fill-in" data-field="yes" inputmode="numeric" autocomplete="off"></label><label class="form-field"><span class="form-label">Against</span><input class="fill-in" data-field="no" inputmode="numeric" autocomplete="off"></label><label class="form-field"><span class="form-label">Passed</span><input class="fill-in" data-field="passed" autocomplete="off"></label></div>';
+      return block;
+    }
+    function splitVotesSheet(box) {
+      if (box.querySelector("#part-votes")) return;
+      var minutes = box.querySelector("#part-minutes");
+      var meetings = box.querySelector("#sheet-meetings");
+      if (!minutes || !meetings) return;
+      minutes.querySelectorAll("li").forEach(function (li) {
+        if ((li.textContent || "").indexOf("If there was a vote") >= 0) {
+          li.textContent = "If there was a vote, use the Votes page. That sheet is separate.";
+        }
+      });
+      var heading = null;
+      minutes.querySelectorAll("h2").forEach(function (el) {
+        if (!heading && (el.textContent || "").toLowerCase().indexOf("vote") >= 0) heading = el;
+      });
+      var moved = [];
+      if (heading) {
+        var node = heading.nextElementSibling;
+        heading.remove();
+        while (node) {
+          var next = node.nextElementSibling;
+          if (node.querySelector && node.querySelector('[name="next"]')) break;
+          if (node.tagName === "H2") break;
+          if (node.hasAttribute("data-vote") || (node.querySelector && node.querySelector("[data-vote]"))) moved.push(node);
+          else node.remove();
+          node = next;
+        }
+      }
+      minutes.querySelectorAll("[data-vote]").forEach(function (el) {
+        if (moved.indexOf(el) < 0) moved.push(el);
+      });
+      var part = document.createElement("div");
+      part.id = "part-votes";
+      part.className = "folder-part sheet-form";
+      part.hidden = true;
+      ["doc-logo", "doc-org", "doc-addr"].forEach(function (cls) {
+        var el = minutes.querySelector("." + cls);
+        if (el) part.appendChild(el.cloneNode(true));
+      });
+      var title = document.createElement("h1");
+      title.textContent = "Votes";
+      part.appendChild(title);
+      var dateRow = document.createElement("div");
+      dateRow.className = "fill-row";
+      dateRow.innerHTML = '<label class="form-field"><span class="form-label">Date</span><input class="fill-in" name="date" autocomplete="off"></label>';
+      part.appendChild(dateRow);
+      var kind = document.createElement("p");
+      kind.className = "check-row";
+      kind.innerHTML = '<span class="form-label">Kind of meeting</span><label><input type="radio" name="kind" value="Regular meeting"> Regular meeting</label><label><input type="radio" name="kind" value="March meeting"> March meeting</label><label><input type="radio" name="kind" value="Special meeting"> Special meeting</label>';
+      part.appendChild(kind);
+      moved.forEach(function (el) { part.appendChild(el); });
+      var have = part.querySelectorAll("[data-vote]");
+      for (var i = have.length; i < 2; i++) part.appendChild(blankVoteBlock());
+      minutes.insertAdjacentElement("afterend", part);
+      var nav = meetings.querySelector(".folder-nav");
+      if (nav && !nav.querySelector('[data-part="part-votes"]')) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-part", "part-votes");
+        btn.textContent = "Votes";
+        var after = nav.querySelector('[data-part="part-minutes"]');
+        if (after) after.insertAdjacentElement("afterend", btn);
+        else nav.appendChild(btn);
+      }
+      var files = box.querySelector("#sheet-files");
+      if (files && !box.querySelector("#part-file-votes")) {
+        var fileNav = files.querySelector(".folder-nav");
+        if (fileNav && !fileNav.querySelector('[data-part="part-file-votes"]')) {
+          var fileBtn = document.createElement("button");
+          fileBtn.type = "button";
+          fileBtn.setAttribute("data-part", "part-file-votes");
+          fileBtn.textContent = "Votes";
+          var minBtn = fileNav.querySelector('[data-part="part-file-minutes"]');
+          if (minBtn) minBtn.insertAdjacentElement("afterend", fileBtn);
+          else fileNav.appendChild(fileBtn);
+        }
+        var filePart = document.createElement("div");
+        filePart.id = "part-file-votes";
+        filePart.className = "folder-part";
+        filePart.setAttribute("data-kind", "votes");
+        filePart.hidden = true;
+        filePart.innerHTML = '<h1>Votes</h1><p class="no-print">Print the vote sheet from Meetings, on Votes. Upload the scan here.</p><div class="file-list"></div>';
+        var minutesFile = box.querySelector("#part-file-minutes");
+        if (minutesFile) minutesFile.insertAdjacentElement("afterend", filePart);
+        else files.appendChild(filePart);
+      }
+      openWriteSheet(part, "How to use the votes page", "Votes", directionList([
+        "Use this page only when something was voted.",
+        "Write what was voted, how many were for, how many were against, and whether it passed."
+      ]));
+      var choice = document.createElement("div");
+      choice.className = "sheet-choice no-print";
+      choice.innerHTML = '<p><b>Votes.</b> This page is only for a vote. It does not print with the meeting notes.</p><p><button type="button" class="gold-btn upload-sheet" data-file="part-file-votes" data-where="Votes" data-kind="votes">Upload a handwritten sheet</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
+      var shown = part.querySelector(".minutes-sheet h1") || part.querySelector("h1");
+      if (shown) shown.insertAdjacentElement("afterend", choice);
+    }
     function openWriteSheet(form, guideTitle, sheetTitle, directionNode) {
       if (!form || form.querySelector(".minutes-directions")) return;
       var logo = form.querySelector(".doc-logo");
@@ -891,6 +993,8 @@
         if (!openTab && !button.hidden && button.getAttribute("data-parked") !== "later") openTab = button;
       });
       if (openTab) openTab.click();
+      trimMinutesRows(box);
+      splitVotesSheet(box);
       box.querySelectorAll(".folder-nav button").forEach(function (button) {
         button.addEventListener("click", function () {
           var folder = button.closest("article");
@@ -1302,9 +1406,9 @@
         });
         moneyTable += "</tbody></table>";
       }
-      var voteTable = "<p>Nothing was voted on.</p>";
+      var voteTable = "";
       if (votes.length) {
-        voteTable = "<table><thead><tr><th>What was voted</th><th>For</th><th>Against</th><th>Passed</th></tr></thead><tbody>";
+        voteTable = "<h2>Votes</h2><table><thead><tr><th>What was voted</th><th>For</th><th>Against</th><th>Passed</th></tr></thead><tbody>";
         votes.forEach(function (item) {
           voteTable += "<tr><td>" + escHtml(item.what || "") + "</td><td>" + escHtml(item.yes || "") + "</td><td>" + escHtml(item.no || "") + "</td><td>" + escHtml(item.passed || "") + "</td></tr>";
         });
@@ -1321,7 +1425,7 @@
         + line("Number present", fieldText(form, "present"))
         + "<h2>Treasurer</h2>" + moneyTable
         + "<h2>What was talked about</h2><p>" + (talked || "—") + "</p>"
-        + "<h2>Votes</h2>" + voteTable
+        + voteTable
         + line("Next meeting", fieldText(form, "next"))
         + "</body></html>";
     }
@@ -2087,7 +2191,8 @@
         "part-file-agenda": "part-agenda",
         "part-file-treasurer": "part-treasurer",
         "part-file-fund": "part-fundraiser",
-        "part-file-minutes": "part-minutes"
+        "part-file-minutes": "part-minutes",
+        "part-file-votes": "part-votes"
       };
       var form = document.getElementById(forms[folderId] || "");
       var date = form ? fieldText(form, "date") : "";
