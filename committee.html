@@ -750,8 +750,25 @@
       block.innerHTML = '<label class="form-field"><span class="form-label">What was voted</span><input class="fill-in" data-field="what" autocomplete="off"></label><div class="fill-row"><label class="form-field"><span class="form-label">For</span><input class="fill-in" data-field="yes" inputmode="numeric" autocomplete="off"></label><label class="form-field"><span class="form-label">Against</span><input class="fill-in" data-field="no" inputmode="numeric" autocomplete="off"></label><label class="form-field"><span class="form-label">Passed</span><input class="fill-in" data-field="passed" autocomplete="off"></label></div>';
       return block;
     }
+    function moveVotesToEnd(box) {
+      var meetings = box.querySelector("#sheet-meetings");
+      var nav = meetings && meetings.querySelector(".folder-nav");
+      var btn = nav && nav.querySelector('[data-part="part-votes"]');
+      if (btn) nav.appendChild(btn);
+      var part = box.querySelector("#part-votes");
+      if (part && meetings) meetings.appendChild(part);
+      var files = box.querySelector("#sheet-files");
+      var fileNav = files && files.querySelector(".folder-nav");
+      var fileBtn = fileNav && fileNav.querySelector('[data-part="part-file-votes"]');
+      if (fileBtn) fileNav.appendChild(fileBtn);
+      var filePart = box.querySelector("#part-file-votes");
+      if (filePart && files) files.appendChild(filePart);
+    }
     function splitVotesSheet(box) {
-      if (box.querySelector("#part-votes")) return;
+      if (box.querySelector("#part-votes")) {
+        moveVotesToEnd(box);
+        return;
+      }
       var minutes = box.querySelector("#part-minutes");
       var meetings = box.querySelector("#sheet-meetings");
       if (!minutes || !meetings) return;
@@ -809,9 +826,7 @@
         btn.type = "button";
         btn.setAttribute("data-part", "part-votes");
         btn.textContent = "Votes";
-        var after = nav.querySelector('[data-part="part-minutes"]');
-        if (after) after.insertAdjacentElement("afterend", btn);
-        else nav.appendChild(btn);
+        nav.appendChild(btn);
       }
       var files = box.querySelector("#sheet-files");
       if (files && !box.querySelector("#part-file-votes")) {
@@ -824,6 +839,7 @@
           var minBtn = fileNav.querySelector('[data-part="part-file-minutes"]');
           if (minBtn) minBtn.insertAdjacentElement("afterend", fileBtn);
           else fileNav.appendChild(fileBtn);
+          moveVotesToEnd(box);
         }
         var filePart = document.createElement("div");
         filePart.id = "part-file-votes";
@@ -844,6 +860,7 @@
       choice.innerHTML = '<p><b>Votes.</b> This page is only for a vote. It does not print with the meeting notes.</p><p><button type="button" class="gold-btn upload-sheet" data-file="part-file-votes" data-where="Votes" data-kind="votes">Upload a handwritten sheet</button></p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
       var shown = part.querySelector(".minutes-sheet h1") || part.querySelector("h1");
       if (shown) shown.insertAdjacentElement("afterend", choice);
+      moveVotesToEnd(box);
     }
     function openWriteSheet(form, guideTitle, sheetTitle, directionNode) {
       if (!form || form.querySelector(".minutes-directions")) return;
