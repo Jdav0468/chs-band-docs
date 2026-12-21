@@ -89,6 +89,13 @@
     #papers .agenda-order { list-style: none; margin: 8px 0 0; padding: 0; }
     #papers .agenda-order li { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
     #papers .agenda-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
+    #papers .minutes-order { list-style: none; margin: 8px 0 0; padding: 0; }
+    #papers .minutes-row { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 4px; }
+    #papers .minutes-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
+    #papers .minutes-extra { display: block; width: 100%; margin: 0 0 8px; }
+    #papers .minutes-skip { display: none !important; }
+    #papers .report-sign { display: flex; align-items: flex-end; gap: 8px; width: 16rem; margin: 12px 0 0; font-weight: 700; }
+    #papers .report-sign .sign-blank { flex: 1; border-bottom: 1px solid #111; height: 28px; }
     #papers .sign-print { display: none; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
@@ -160,6 +167,10 @@
       #papers .sign-kind { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin: 0 0 8px; }
       #papers .sign-kind b { margin-right: 4px; }
       #papers .sign-kind .box { display: inline-block; width: 13px; height: 13px; border: 1.5px solid #111; margin-right: 4px; vertical-align: -1px; }
+      #papers #part-treasurer [data-line] { display: flex !important; gap: 16px; align-items: flex-end; }
+      #papers #part-treasurer [data-line] .form-field { width: auto; flex: 1; margin: 0 0 6px; }
+      #papers #part-treasurer [data-line] .form-field:last-child { flex: 0 0 7.5rem; }
+      #papers .sign-name { font-weight: 700; margin: 2px 0 2px; }
       #papers .sign-lines { margin: 0; padding-left: 1.6rem; }
       #papers .sign-lines li { border-bottom: 1px solid #111; height: 31px; margin: 0; }
       #papers #part-signin .doc-logo { width: 70px; margin-bottom: 0; }
@@ -857,6 +868,111 @@
         guide.setAttribute("data-agenda-order", "1");
       }
     }
+    function setGuide(form, lines) {
+      var guide = form && form.querySelector(".minutes-directions ul");
+      if (!guide || guide.getAttribute("data-set") === "1") return;
+      guide.innerHTML = "";
+      lines.forEach(function (text) {
+        var li = document.createElement("li");
+        li.textContent = text;
+        guide.appendChild(li);
+      });
+      guide.setAttribute("data-set", "1");
+    }
+    function addSignLine(form, label) {
+      if (!form || form.querySelector(".report-sign")) return;
+      var p = document.createElement("p");
+      p.className = "report-sign";
+      p.innerHTML = "<span>" + label + "</span><span class=\"sign-blank\"></span>";
+      var sheet = form.querySelector(".minutes-sheet") || form;
+      var button = sheet.querySelector("button");
+      if (button && button.parentNode) button.parentNode.insertBefore(p, button);
+      else sheet.appendChild(p);
+    }
+    function skipMinutesExtras(form) {
+      var start = null;
+      form.querySelectorAll("h2").forEach(function (el) {
+        if (!start && (el.textContent || "").toLowerCase().indexOf("treasurer") >= 0) start = el;
+      });
+      if (start) {
+        var node = start;
+        while (node) {
+          var next = node.nextElementSibling;
+          if (node !== start && node.tagName === "H2") {
+            var heading = (node.textContent || "").toLowerCase();
+            if (heading.indexOf("talked") < 0 && heading.indexOf("note") < 0) break;
+          }
+          if (node.querySelector && node.querySelector('[name="next"]')) break;
+          node.classList.add("minutes-skip");
+          node = next;
+        }
+      }
+      var talked = form.querySelector('[name="talked"]');
+      if (talked) {
+        var label = talked.closest("label") || talked;
+        label.classList.add("minutes-skip");
+        if (talked.nextElementSibling && talked.nextElementSibling.classList.contains("hand-lines")) {
+          talked.nextElementSibling.classList.add("minutes-skip");
+        }
+      }
+      form.querySelectorAll("[data-money]").forEach(function (el) { el.classList.add("minutes-skip"); });
+    }
+    function formatMinutesOrder(form) {
+      if (!form) return;
+      skipMinutesExtras(form);
+      if (!form.querySelector(".minutes-order")) {
+        var sections = [
+          ["Call to order", 1],
+          ["Minutes from the last meeting", 1],
+          ["Officers' reports", 2],
+          ["Committee reports", 2],
+          ["Band director's report", 2],
+          ["Old business", 2],
+          ["New business", 2],
+          ["Announcements", 1],
+          ["Adjourn", 1]
+        ];
+        var list = document.createElement("ol");
+        list.className = "minutes-order";
+        sections.forEach(function (item, index) {
+          var li = document.createElement("li");
+          var html = '<div class="minutes-row"><span class="agenda-name">' + item[0] + '</span><input class="fill-in" name="note-' + (index + 1) + '" autocomplete="off"></div>';
+          if (item[1] > 1) html += '<input class="fill-in minutes-extra" name="note-' + (index + 1) + 'b" autocomplete="off">';
+          li.innerHTML = html;
+          list.appendChild(li);
+        });
+        var next = form.querySelector('[name="next"]');
+        var anchor = next ? (next.closest(".fill-row") || next.closest("label") || next) : null;
+        if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(list, anchor);
+        else (form.querySelector(".minutes-sheet") || form).appendChild(list);
+      }
+      setGuide(form, [
+        "Use the same order as the agenda.",
+        "Write what happened on that line.",
+        "The treasurer's numbers go on the treasurer report.",
+        "A vote goes on the Votes page."
+      ]);
+    }
+    function formatMeetingPapers(box) {
+      formatMinutesOrder(box.querySelector("#part-minutes"));
+      addSignLine(box.querySelector("#part-treasurer"), "Signed");
+      addSignLine(box.querySelector("#part-fundraiser"), "Signed");
+      setGuide(box.querySelector("#part-treasurer"), [
+        "Write the date and which account.",
+        "Money in is what came in. Money out is what was spent.",
+        "Sign the report at the bottom."
+      ]);
+      setGuide(box.querySelector("#part-fundraiser"), [
+        "Fill this in when a fundraiser is done.",
+        "Write what came in, what it cost, and where the money goes.",
+        "Sign the report at the bottom."
+      ]);
+      setGuide(box.querySelector("#part-signin"), [
+        "Write the date and check the kind of meeting.",
+        "Each person signs on a name line.",
+        "There is room for 20 people."
+      ]);
+    }
     function formatWriteSheets(box) {
       [
         ["part-signin", "How to use the meeting sign-in", "Meeting sign-in", [
@@ -901,6 +1017,10 @@
       kind.className = "sign-kind";
       kind.innerHTML = "<b>Kind of meeting</b><span><span class=\"box\"></span>Regular meeting</span><span><span class=\"box\"></span>March meeting</span><span><span class=\"box\"></span>Special meeting</span>";
       block.appendChild(kind);
+      var who = document.createElement("p");
+      who.className = "sign-name";
+      who.textContent = "Name";
+      block.appendChild(who);
       var list = document.createElement("ol");
       list.className = "sign-lines";
       for (var i = 0; i < 20; i++) list.appendChild(document.createElement("li"));
@@ -936,6 +1056,7 @@
       dropMinutesSaveLine(box.querySelector("#part-minutes"));
       addAgendaKind(box.querySelector("#part-agenda"));
       formatAgendaOrder(box.querySelector("#part-agenda"));
+      formatMeetingPapers(box);
     }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
@@ -1467,7 +1588,18 @@
         });
         voteTable += "</tbody></table>";
       }
-      var talked = escHtml(fieldText(form, "talked")).replace(/\n/g, "<br>");
+      var moneyHtml = money.length ? "<h2>Treasurer</h2>" + moneyTable : "";
+      var sectionNotes = "";
+      form.querySelectorAll(".minutes-order li").forEach(function (li) {
+        var title = li.querySelector(".agenda-name");
+        var bits = [];
+        li.querySelectorAll("input").forEach(function (input) {
+          if (input.value.trim()) bits.push(input.value.trim());
+        });
+        if (title && bits.length) sectionNotes += "<p><strong>" + escHtml(title.textContent) + ".</strong> " + escHtml(bits.join(" ")) + "</p>";
+      });
+      var talked = fieldText(form, "talked");
+      var talkedBlock = talked ? "<h2>What was talked about</h2><p>" + escHtml(talked).replace(/\n/g, "<br>") + "</p>" : "";
       return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Minutes " + escHtml(date) + "</title><style>body{font-family:Georgia,serif;color:#111;max-width:760px;margin:24px auto;padding:0 16px;line-height:1.45}h1{font-size:22px;text-align:center}h2{font-size:18px}table{width:100%;border-collapse:collapse;margin:8px 0 16px}td,th{border:1px solid #c5d0e4;padding:6px 8px;text-align:left;vertical-align:top}p{margin:0 0 8px}.org{text-align:center;font-weight:700}</style></head><body><p class=\"org\">CHS Band Boosters</p><h1>Meeting minutes</h1>"
         + line("Date", date)
         + line("Started", fieldText(form, "started"))
@@ -1476,8 +1608,9 @@
         + line("Led by", fieldText(form, "led"))
         + line("Secretary", fieldText(form, "secretary"))
         + line("Number present", fieldText(form, "present"))
-        + "<h2>Treasurer</h2>" + moneyTable
-        + "<h2>What was talked about</h2><p>" + (talked || "—") + "</p>"
+        + moneyHtml
+        + sectionNotes
+        + talkedBlock
         + voteTable
         + line("Next meeting", fieldText(form, "next"))
         + "</body></html>";
