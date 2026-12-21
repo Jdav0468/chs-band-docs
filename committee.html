@@ -86,7 +86,9 @@
     #papers .total-line { margin: 0 0 4px; font-size: 18px; }
     #papers .total-line strong { font-size: 22px; }
     #papers textarea.names { min-height: 14rem; }
-    #papers .hand-lines { display: none; }
+    #papers .agenda-order { list-style: none; margin: 8px 0 0; padding: 0; }
+    #papers .agenda-order li { display: flex; align-items: flex-end; gap: 8px; margin: 0 0 6px; }
+    #papers .agenda-order .agenda-name { font-weight: 700; width: 14rem; flex: none; }
     #papers .sign-print { display: none; }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
@@ -747,7 +749,8 @@
       });
     }
     function addHandLines(box) {
-      if (!box || (box.nextElementSibling && box.nextElementSibling.classList.contains("hand-lines"))) return;
+      if (!box || box.getAttribute("name") === "items") return;
+      if (box.nextElementSibling && box.nextElementSibling.classList.contains("hand-lines")) return;
       var count = parseInt(box.getAttribute("rows"), 10);
       var name = box.getAttribute("name") || "";
       if (name === "items") count = 12;
@@ -806,6 +809,54 @@
       if (dateRow) dateRow.insertAdjacentElement("afterend", row);
       else form.appendChild(row);
     }
+    function formatAgendaOrder(form) {
+      if (!form) return;
+      var names = [
+        "Call to order",
+        "Minutes from the last meeting",
+        "Officers' reports",
+        "Committee reports",
+        "Band director's report",
+        "Old business",
+        "New business",
+        "Announcements",
+        "Adjourn"
+      ];
+      if (!form.querySelector(".agenda-order")) {
+        var list = document.createElement("ol");
+        list.className = "agenda-order";
+        names.forEach(function (name, index) {
+          var li = document.createElement("li");
+          li.innerHTML = '<span class="agenda-name">' + name + '</span><input class="fill-in" name="agenda-' + (index + 1) + '" autocomplete="off">';
+          list.appendChild(li);
+        });
+        var items = form.querySelector('[name="items"]');
+        var anchor = items;
+        if (items) {
+          var label = items.closest("label");
+          if (label && label.contains(items)) {
+            label.classList.add("no-print");
+            anchor = label;
+          } else {
+            items.classList.add("no-print");
+          }
+          var lines = items.nextElementSibling;
+          if (lines && lines.classList.contains("hand-lines")) lines.classList.add("no-print");
+        }
+        if (anchor && anchor.parentNode) anchor.insertAdjacentElement("afterend", list);
+        else form.appendChild(list);
+      }
+      var guide = form.querySelector(".minutes-directions ul");
+      if (guide && guide.getAttribute("data-agenda-order") !== "1") {
+        guide.innerHTML = "";
+        ["The order is already on the page.", "Write the topic on that line.", "Leave a line blank if it does not come up."].forEach(function (text) {
+          var li = document.createElement("li");
+          li.textContent = text;
+          guide.appendChild(li);
+        });
+        guide.setAttribute("data-agenda-order", "1");
+      }
+    }
     function formatWriteSheets(box) {
       [
         ["part-signin", "How to use the meeting sign-in", "Meeting sign-in", [
@@ -814,8 +865,9 @@
           "Use this page at the door."
         ]],
         ["part-agenda", "How to write the agenda", "Agenda", [
-          "Write this before the meeting.",
-          "Put one item on each line, in the order it will be talked about."
+          "The order is already on the page.",
+          "Write the topic on that line.",
+          "Leave a line blank if it does not come up."
         ]],
         ["part-treasurer", "How to write the treasurer report", "Treasurer report", [
           "This is the account, not the money lines on the meeting notes.",
@@ -883,6 +935,7 @@
       });
       dropMinutesSaveLine(box.querySelector("#part-minutes"));
       addAgendaKind(box.querySelector("#part-agenda"));
+      formatAgendaOrder(box.querySelector("#part-agenda"));
     }
     function show(html) {
       html = notACharityYet(renameFindTab(meetingSignInWords(labelTripHtml(tripSavedWords(html)))));
@@ -1674,10 +1727,16 @@
       if (!form) return;
       var date = needDate(form);
       if (!date) return;
-      var items = fieldText(form, "items").split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      var names = ["Call to order", "Minutes from the last meeting", "Officers' reports", "Committee reports", "Band director's report", "Old business", "New business", "Announcements", "Adjourn"];
+      var agenda = [];
+      form.querySelectorAll(".agenda-order input").forEach(function (input) { agenda.push(input.value.trim()); });
+      var items = agenda.map(function (value, index) { return value ? names[index] + ": " + value : ""; }).filter(Boolean);
+      if (!items.length) {
+        items = fieldText(form, "items").split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      }
       if (!items.length) {
         sayPaper("Type at least one agenda item.", true);
-        var box = form.querySelector('[name="items"]');
+        var box = form.querySelector(".agenda-order input") || form.querySelector('[name="items"]');
         if (box) box.focus();
         return;
       }
@@ -1688,12 +1747,17 @@
       items.forEach(function (item) { list += "<li>" + escHtml(item) + "</li>"; });
       list += "</ol>";
       var typed = fieldText(form, "items");
-      var page = embedSheet(sheetPage(date + " agenda", labeled("Date", date) + labeled("Meeting", meeting) + labeled("Kind of meeting", kind) + "<h2>Items</h2>" + list), { sheet: "agenda", date: date, meeting: meeting, kind: kind, items: typed });
+      var page = embedSheet(sheetPage(date + " agenda", labeled("Date", date) + labeled("Meeting", meeting) + labeled("Kind of meeting", kind) + "<h2>Agenda</h2>" + list), { sheet: "agenda", date: date, meeting: meeting, kind: kind, items: typed, agenda: agenda });
       var result = await saveFilledSheet("part-file-agenda", "part-file-agenda", date + " agenda", page, function () { clearFields(form); }, "part-agenda");
       if (result === "restore") {
         form.querySelector('[name="date"]').value = date;
         form.querySelector('[name="meeting"]').value = meeting;
         form.querySelector('[name="items"]').value = typed;
+        if (agenda.length) {
+          form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
+            input.value = agenda[index] || "";
+          });
+        }
         if (kind) {
           var radio = form.querySelector('input[name="kind"][value="' + kind + '"]');
           if (radio) radio.checked = true;
@@ -2110,6 +2174,11 @@
         form.querySelector('[name="date"]').value = data.date || "";
         form.querySelector('[name="meeting"]').value = data.meeting || "";
         form.querySelector('[name="items"]').value = data.items || "";
+        if (data.agenda) {
+          form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
+            input.value = data.agenda[index] || "";
+          });
+        }
       } else if (sheet === "treasurer") {
         form.querySelector('[name="date"]').value = data.date || "";
         form.querySelector('[name="which"]').value = data.which || "";
