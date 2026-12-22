@@ -266,7 +266,31 @@
     if (pw && window.EditorLog) EditorLog.setPassword(pw);
     localStorage.setItem("chsband-director-ok", "1");
     localStorage.setItem("chsband-edit-ok", "1");
-    location.href = "update.html#calendar";
+    document.getElementById("gate").hidden = true;
+    document.getElementById("ready").hidden = false;
+    if (window.EditorLog) {
+      EditorLog.fillBox();
+      EditorLog.show();
+    }
+    if (data && data.dates) draw();
+  }
+  function lockDirector() {
+    try {
+      localStorage.removeItem("chsband-director-ok");
+      localStorage.removeItem("chsband-edit-ok");
+      sessionStorage.removeItem("chsband-edit-pw");
+    } catch (err) {}
+    if (window.EditorLog) EditorLog.setPassword("");
+    document.getElementById("ready").hidden = true;
+    document.getElementById("gate").hidden = false;
+    var pw = document.getElementById("gate-pw");
+    if (pw) pw.value = "";
+    var el = document.getElementById("gate-status");
+    if (el) {
+      el.textContent = "Signed out.";
+      el.className = "status";
+    }
+    window.scrollTo(0, 0);
   }
   function hex(buf) {
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
@@ -629,11 +653,46 @@
   document.getElementById("gate-pw").addEventListener("keydown", function (event) {
     if (event.key === "Enter") document.getElementById("gate-go").click();
   });
+  var logout = document.getElementById("director-logout");
+  if (logout) logout.addEventListener("click", lockDirector);
+  var askAdd = document.getElementById("ask-add");
+  if (askAdd) askAdd.addEventListener("click", function () {
+    var title = (document.getElementById("ask-title").value || "").trim();
+    if (!title) { say("Type what you are asking for.", true); return; }
+    var item = {
+      id: "req-" + Date.now(),
+      kind: (document.getElementById("ask-kind").value || "Volunteers"),
+      title: title,
+      date: (document.getElementById("ask-date").value || "").trim(),
+      qty: (document.getElementById("ask-qty").value || "").trim(),
+      deadline: (document.getElementById("ask-due").value || "").trim(),
+      who: "",
+      status: "Open",
+      notes: (document.getElementById("ask-notes").value || "").trim()
+    };
+    data.requests = data.requests || [];
+    data.requests.push(item);
+    save().then(function (ok) {
+      if (!ok) {
+        data.requests = data.requests.filter(function (row) { return row.id !== item.id; });
+        return;
+      }
+      ["ask-title", "ask-date", "ask-qty", "ask-due", "ask-notes"].forEach(function (id) {
+        var field = document.getElementById(id);
+        if (field) field.value = "";
+      });
+      say("Sent. It is on the committee dashboard, not on the public site.");
+    }).catch(function () {
+      data.requests = data.requests.filter(function (row) { return row.id !== item.id; });
+      say("It did not save. Wait a minute and try again.", true);
+    });
+  });
   if (localStorage.getItem("chsband-director-ok")) unlock();
   fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     data = JSON.parse(text);
     if (!data.dates) data.dates = [];
+    if (!data.requests) data.requests = [];
     if (!document.getElementById("ready").hidden) draw();
   });
 })();

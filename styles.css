@@ -1002,7 +1002,11 @@ body.easy input[data-copy] {
 .fallback-list { display: block; }
 .fallback-list .agenda-row { grid-template-columns: 11rem 1fr; }
 body.home main.page { display: flex; flex-direction: column; }
+body.home .quick { order: -3; }
+body.home #last-public { order: -2; }
 body.home #home-announce { order: -1; }
+.director-jobs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
+body.easy .director-jobs .gold-btn { margin: 0; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .event-facts { margin: 0 0 6px; font-weight: 650; }
 @media (max-width: 700px) {
   .cal { grid-template-columns: repeat(7, minmax(0, 1fr)); }
