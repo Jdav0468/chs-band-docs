@@ -28,8 +28,14 @@
     el.className = bad ? "status bad" : "status";
   }
   function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+    var y = 2026, m = 12, d = 1;
+    parts.forEach(function (part) {
+      if (part.type === "year") y = Number(part.value);
+      if (part.type === "month") m = Number(part.value);
+      if (part.type === "day") d = Number(part.value);
+    });
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
   }
   function pretty(date) {
     var parts = String(date || "").split("-");
@@ -87,6 +93,21 @@
   }
   var pickedDay = "";
   var shownMonth = -1;
+  var monthChosen = false;
+  function pickMonth(months, year, month) {
+    var exact = -1;
+    var prev = -1;
+    var next = -1;
+    months.forEach(function (pair, index) {
+      if (pair[0] === year && pair[1] === month) exact = index;
+      if (pair[0] < year || (pair[0] === year && pair[1] < month)) prev = index;
+      if (next < 0 && (pair[0] > year || (pair[0] === year && pair[1] > month))) next = index;
+    });
+    if (exact >= 0) return exact;
+    if (next >= 0) return next;
+    if (prev >= 0) return prev;
+    return 0;
+  }
   function chicagoKey() {
     var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "numeric" }).formatToParts(new Date());
     var year = 2026;
@@ -197,13 +218,7 @@
     var months = monthList();
     if (shownMonth < 0 || shownMonth >= months.length) {
       var now = chicagoKey();
-      var exact = -1;
-      shownMonth = 0;
-      months.forEach(function (pair, index) {
-        if (pair[0] === now[0] && pair[1] === now[1]) exact = index;
-        else if (exact < 0 && (pair[0] < now[0] || (pair[0] === now[0] && pair[1] < now[1]))) shownMonth = index;
-      });
-      if (exact >= 0) shownMonth = exact;
+      shownMonth = pickMonth(months, now[0], now[1]);
     }
     var pair = months[shownMonth] || chicagoKey();
     var board = '<div class="cal-board" id="edit-cal"><div class="cal-head">' +
@@ -273,6 +288,7 @@
       EditorLog.show();
     }
     if (data && data.dates) draw();
+    loadDirectorRequests();
   }
   function lockDirector() {
     try {
@@ -567,9 +583,9 @@
   }
   document.getElementById("date-list").addEventListener("click", function (event) {
     if (event.target.id === "month-prev" || event.target.id === "month-next" || event.target.id === "month-today") {
-      if (event.target.id === "month-prev" && shownMonth > 0) shownMonth -= 1;
-      if (event.target.id === "month-next") shownMonth += 1;
-      if (event.target.id === "month-today") shownMonth = -1;
+      if (event.target.id === "month-prev" && shownMonth > 0) { shownMonth -= 1; monthChosen = true; }
+      if (event.target.id === "month-next") { shownMonth += 1; monthChosen = true; }
+      if (event.target.id === "month-today") { monthChosen = false; shownMonth = -1; }
       draw();
       return;
     }
@@ -655,44 +671,201 @@
   });
   var logout = document.getElementById("director-logout");
   if (logout) logout.addEventListener("click", lockDirector);
-  var askAdd = document.getElementById("ask-add");
-  if (askAdd) askAdd.addEventListener("click", function () {
+  function b64Bytes(s) {
+    var bin = atob(String(s || "").replace(/\s/g, ""));
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function deriveKey(pw, saltBytes) {
+    var base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    return crypto.subtle.deriveKey(
+      { name: "PBKDF2", salt: saltBytes, iterations: 120000, hash: "SHA-256" },
+      base,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+  async function committeeSource() {
+    var res = await fetch("https://raw.githubusercontent.com/chsbandboosters/chs-band-boosters/main/committee.html?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("load");
+    return await res.text();
+  }
+  async function decryptCommittee(remote, pw) {
+    var start = remote.indexOf("var PACK = ");
+    if (start < 0) throw new Error("pack");
+    var end = remote.indexOf("};", start);
+    if (end < 0) throw new Error("pack");
+    var pack = JSON.parse(remote.slice(start + "var PACK = ".length, end + 1));
+    if (!pack.keys) throw new Error("pack");
+    var raw = null;
+    for (var i = 0; i < pack.keys.length; i++) {
+      try {
+        var wrap = pack.keys[i];
+        var wkey = await deriveKey(pw, b64Bytes(wrap.salt));
+        raw = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Bytes(wrap.iv) }, wkey, b64Bytes(wrap.key)));
+        break;
+      } catch (err) {}
+    }
+    if (!raw) throw new Error("bad");
+    var contentKey = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
+    var plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64Bytes(pack.iv) }, contentKey, b64Bytes(pack.data));
+    return { remote: remote, pack: pack, contentKey: contentKey, plain: new TextDecoder().decode(plainBuf) };
+  }
+  function requestStatus(value) {
+    var status = String(value || "Submitted");
+    if (status === "Open") return "Submitted";
+    if (status === "Working") return "In Progress";
+    if (status === "Done") return "Completed";
+    return status;
+  }
+  function readDeskFromPlain(plain) {
+    var book = { requests: [], tasks: [] };
+    var match = String(plain || "").match(/<script type="application\/json" id="desk-book">([\s\S]*?)<\/script>/);
+    if (!match) return book;
+    try {
+      var parsed = JSON.parse(match[1]);
+      if (parsed && typeof parsed === "object") {
+        book.requests = Array.isArray(parsed.requests) ? parsed.requests : [];
+        book.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+      }
+    } catch (err) {}
+    return book;
+  }
+  function writeDeskToPlain(plain, book) {
+    var json = JSON.stringify(book).replace(/</g, "\\u003c");
+    var script = '<script type="application/json" id="desk-book">' + json + "</script>";
+    var re = /<script type="application\/json" id="desk-book">[\s\S]*?<\/script>/;
+    if (re.test(plain)) return plain.replace(re, script);
+    return plain + script;
+  }
+  async function encryptCommittee(opened, plain) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, opened.contentKey, new TextEncoder().encode(plain)));
+    var packObj = { keys: opened.pack.keys, iv: bytesToB64(iv), data: bytesToB64(cipher) };
+    var pack = JSON.stringify(packObj);
+    var next = opened.remote.replace(/var PACK = \{[\s\S]*?\};/, "var PACK = " + pack + ";");
+    if (next === opened.remote || next.indexOf(pack) < 0) throw new Error("pack");
+    return next;
+  }
+  function requestLine(label, value) {
+    if (!value) return "";
+    var shown = /^\d{4}-\d{2}-\d{2}$/.test(value) ? pretty(value) : value;
+    return "<p><b>" + esc(label) + ":</b> " + esc(shown) + "</p>";
+  }
+  function renderRequests(list) {
+    var box = document.getElementById("request-list");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = "<p>No request has been sent yet.</p>";
+      return;
+    }
+    box.innerHTML = list.map(function (item) {
+      return '<article class="key-box"><h3>' + esc(item.title || item.kind || "Request") + "</h3>"
+        + requestLine("Status", requestStatus(item.status))
+        + requestLine("Submitted", item.submitted)
+        + requestLine("Event date", item.date)
+        + requestLine("Needed by", item.deadline)
+        + requestLine("Assigned committee member", item.who)
+        + requestLine("Committee response", item.response)
+        + requestLine("Completed", item.completed)
+        + requestLine("Note", item.notes)
+        + requestLine("Quantity", item.qty)
+        + "</article>";
+    }).join("");
+  }
+  function mergeRequests(book) {
+    var list = (book.requests || []).slice();
+    var seen = {};
+    list.forEach(function (item) { if (item && item.id) seen[item.id] = true; });
+    (data.requests || []).forEach(function (item) {
+      if (!item || (item.id && seen[item.id])) return;
+      list.push(item);
+    });
+    return list;
+  }
+  async function loadDirectorRequests() {
+    var box = document.getElementById("request-list");
+    var pw = window.EditorLog ? EditorLog.readPassword() : "";
+    if (!pw) {
+      if (box) box.innerHTML = "<p>Log out and log in again to see request status. The calendar below still works.</p>";
+      return;
+    }
+    try {
+      var opened = await decryptCommittee(await committeeSource(), pw);
+      renderRequests(mergeRequests(readDeskFromPlain(opened.plain)));
+    } catch (err) {
+      if (box) box.innerHTML = "<p>The request list did not open. Log out and log in again.</p>";
+    }
+  }
+  async function sendDirectorRequest() {
     var title = (document.getElementById("ask-title").value || "").trim();
     if (!title) { say("Type what you are asking for.", true); return; }
-    var item = {
-      id: "req-" + Date.now(),
-      kind: (document.getElementById("ask-kind").value || "Volunteers"),
-      title: title,
-      date: (document.getElementById("ask-date").value || "").trim(),
-      qty: (document.getElementById("ask-qty").value || "").trim(),
-      deadline: (document.getElementById("ask-due").value || "").trim(),
-      who: "",
-      status: "Open",
-      notes: (document.getElementById("ask-notes").value || "").trim()
-    };
-    data.requests = data.requests || [];
-    data.requests.push(item);
-    save().then(function (ok) {
-      if (!ok) {
-        data.requests = data.requests.filter(function (row) { return row.id !== item.id; });
+    var who = window.EditorLog ? EditorLog.readBox() : "";
+    if (!who) { say("Type your name so we know who sent this.", true); return; }
+    var pw = window.EditorLog ? EditorLog.readPassword() : "";
+    if (!pw) { say("Log out and log in again, then send the request.", true); return; }
+    var button = document.getElementById("ask-add");
+    if (button) button.disabled = true;
+    say("Saving. Please wait.");
+    try {
+      var opened = await decryptCommittee(await committeeSource(), pw);
+      var book = readDeskFromPlain(opened.plain);
+      book.requests = book.requests || [];
+      book.tasks = book.tasks || [];
+      var item = {
+        id: "req-" + Date.now(),
+        kind: (document.getElementById("ask-kind").value || "Volunteers"),
+        title: title,
+        submitted: todayKey(),
+        date: (document.getElementById("ask-date").value || "").trim(),
+        qty: (document.getElementById("ask-qty").value || "").trim(),
+        deadline: (document.getElementById("ask-due").value || "").trim(),
+        who: "",
+        status: "Submitted",
+        notes: (document.getElementById("ask-notes").value || "").trim(),
+        response: "",
+        completed: ""
+      };
+      book.requests.push(item);
+      var next = await encryptCommittee(opened, writeDeskToPlain(opened.plain, book));
+      var saved = window.EditorLog
+        ? await EditorLog.saveFiles(pw, "", "Save a director request (" + who + ")", [{ path: "committee.html", content: next }], { who: who, kind: "papers" })
+        : { ok: false };
+      if (!saved.ok) {
+        say(saved.status === 401 ? "That password is not right. Log in again, then send the request." : "It did not save. The public website was not changed.", true);
         return;
       }
       ["ask-title", "ask-date", "ask-qty", "ask-due", "ask-notes"].forEach(function (id) {
         var field = document.getElementById(id);
         if (field) field.value = "";
       });
-      say("Sent. It is on the committee dashboard, not on the public site.");
-    }).catch(function () {
-      data.requests = data.requests.filter(function (row) { return row.id !== item.id; });
-      say("It did not save. Wait a minute and try again.", true);
-    });
-  });
+      renderRequests(mergeRequests(book));
+      say("Saved. The committee can see this. The public website was not changed.");
+    } catch (err) {
+      say("It did not save. The public website was not changed.", true);
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+  var askAdd = document.getElementById("ask-add");
+  if (askAdd) askAdd.addEventListener("click", function () { sendDirectorRequest(); });
   if (localStorage.getItem("chsband-director-ok")) unlock();
   fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     data = JSON.parse(text);
     if (!data.dates) data.dates = [];
     if (!data.requests) data.requests = [];
-    if (!document.getElementById("ready").hidden) draw();
+    if (!monthChosen) shownMonth = -1;
+    if (!document.getElementById("ready").hidden) {
+      draw();
+      loadDirectorRequests();
+    }
   });
 })();

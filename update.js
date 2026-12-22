@@ -29,6 +29,7 @@
   }
   var pickedDay = "";
   var shownMonth = -1;
+  var monthChosen = false;
   var keepMonthOpen = window.matchMedia("(min-width: 761px)").matches;
 
   function esc(s) {
@@ -836,18 +837,9 @@
     return '<section class="key-box"><h2>Change a date</h2><p class="preview-note">Tap the date. Change the words, then tap Save and publish. School days are on the month below.</p><div class="upcoming-list">' + buttons + "</div></section>";
   }
   function askBox() {
-    var kinds = ["Meals", "Water", "Volunteers", "Equipment", "Uniforms", "Transportation", "Funding", "Competition", "Hospitality"];
     return '<section class="key-box" id="ask-boosters"><h2>Ask the boosters</h2>' +
-      '<label>What is needed<select id="ask-kind">' + kinds.map(function (name) {
-        return "<option>" + name + "</option>";
-      }).join("") + "</select></label>" +
-      '<label>Request<input id="ask-title" placeholder="Meals for the contest"></label>' +
-      '<label>Calendar date<input id="ask-date" type="date"></label>' +
-      '<label>Quantity<input id="ask-qty"></label>' +
-      '<label>Needed by<input id="ask-due" type="date"></label>' +
-      '<label>Notes<textarea id="ask-notes"></textarea></label>' +
-      '<p><button type="button" class="gold-btn" id="ask-add">Add this request</button></p>' +
-      '<p class="preview-note">This stays off the public site. The committee sees it on the dashboard after you tap Save and publish. They can assign someone and update the status under Volunteers and requests.</p></section>';
+      '<p>Directors send a request from the Directors page. The committee updates the status on the dashboard. That save does not publish the public website.</p>' +
+      '<p><a class="gold-btn" href="director.html">Open the Directors page</a></p></section>';
   }
   function quickAddBox() {
     return '<section class="key-box" id="quick-add"><h2>Add an event</h2>' +
@@ -923,6 +915,20 @@
     pairs.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     return pairs;
   }
+  function pickMonth(months, year, month) {
+    var exact = -1;
+    var prev = -1;
+    var next = -1;
+    months.forEach(function (pair, index) {
+      if (pair[0] === year && pair[1] === month) exact = index;
+      if (pair[0] < year || (pair[0] === year && pair[1] < month)) prev = index;
+      if (next < 0 && (pair[0] > year || (pair[0] === year && pair[1] > month))) next = index;
+    });
+    if (exact >= 0) return exact;
+    if (next >= 0) return next;
+    if (prev >= 0) return prev;
+    return 0;
+  }
   function showMonthOf(date) {
     if (!/^\d{4}-\d{2}/.test(date || "")) return;
     var y = Number(date.slice(0, 4));
@@ -936,15 +942,7 @@
     if (!months.length) return "";
     if (shownMonth < 0 || shownMonth >= months.length) {
       var today = todayKey();
-      var y = Number(today.slice(0, 4));
-      var m = Number(today.slice(5, 7));
-      var exact = -1;
-      shownMonth = 0;
-      months.forEach(function (pair, index) {
-        if (pair[0] === y && pair[1] === m) exact = index;
-        else if (exact < 0 && (pair[0] < y || (pair[0] === y && pair[1] < m))) shownMonth = index;
-      });
-      if (exact >= 0) shownMonth = exact;
+      shownMonth = pickMonth(months, Number(today.slice(0, 4)), Number(today.slice(5, 7)));
     }
     var pair = months[shownMonth];
     return '<div class="cal-board" id="edit-cal"><div class="cal-head">' +
@@ -1020,36 +1018,10 @@
         (item.expires && item.expires < todayKey() ? '<p class="preview-note">This date has passed, so it is off the public volunteer page.</p>' : "") +
         '<label>Instructions<textarea class="w-notes">' + esc(item.instructions || "") + "</textarea></label>");
     }).join("");
-    var requests = data.requests.map(function (item) {
-      return row("request", item,
-        '<label>What is needed<select class="w-kind">' + ["Meals", "Water", "Volunteers", "Equipment", "Uniforms", "Transportation", "Funding", "Competition", "Hospitality"].map(function (name) {
-          return '<option' + (item.kind === name ? " selected" : "") + ">" + name + "</option>";
-        }).join("") + "</select></label>" +
-        '<label>Request<input class="w-event" value="' + esc(item.title || "") + '"></label>' +
-        '<label>Calendar date<input class="w-date" type="date" value="' + esc(item.date || "") + '"></label>' +
-        '<label>Quantity<input class="w-needed" value="' + esc(item.qty || "") + '"></label>' +
-        '<label>Deadline<input class="w-expires" type="date" value="' + esc(item.deadline || "") + '"></label>' +
-        '<label>Committee member<input class="w-shift" value="' + esc(item.who || "") + '"></label>' +
-        '<label>Status<select class="w-status">' + ["Open", "Working", "Done"].map(function (name) {
-          return '<option' + (item.status === name ? " selected" : "") + ">" + name + "</option>";
-        }).join("") + "</select></label>" +
-        '<label>Notes and response<textarea class="w-notes">' + esc(item.notes || "") + "</textarea></label>");
-    }).join("");
-    var tasks = data.tasks.map(function (item) {
-      return row("task", item,
-        '<label>Task<input class="w-event" value="' + esc(item.title || "") + '"></label>' +
-        '<label>Deadline<input class="w-date" type="date" value="' + esc(item.due || "") + '"></label>' +
-        '<label>Who<input class="w-shift" value="' + esc(item.who || "") + '"></label>' +
-        '<label class="check"><input class="w-done" type="checkbox"' + (item.done ? " checked" : "") + "> Done</label>" +
-        '<label>Notes<textarea class="w-notes">' + esc(item.notes || "") + "</textarea></label>");
-    }).join("");
-    return '<p class="preview-note">These lists show on the committee dashboard. Volunteer sign-ups that have not expired also show on the public Volunteer page. Dollar amounts do not go here.</p>' +
+    return '<p class="preview-note">Volunteer sign-ups that have not expired show on the public Volunteer page after you tap Save and publish. Director requests and committee tasks are saved on the committee dashboard. They are not part of this publish. Dollar amounts do not go here.</p>' +
       '<section class="key-box"><h2>Volunteer opportunities</h2><div class="grid cards" id="work-volunteers">' + volunteers + "</div>" +
       '<p><button type="button" class="gold-btn" id="add-volunteer">Add a volunteer opportunity</button></p></section>' +
-      '<section class="key-box"><h2>Director requests</h2><div class="grid cards" id="work-requests">' + requests + "</div>" +
-      '<p><button type="button" class="gold-btn" id="add-request">Add a request</button></p></section>' +
-      '<section class="key-box"><h2>Committee tasks</h2><div class="grid cards" id="work-tasks">' + tasks + "</div>" +
-      '<p><button type="button" class="gold-btn" id="add-task">Add a task</button></p></section>';
+      '<section class="key-box"><h2>Director requests and committee tasks</h2><p>Use the committee dashboard. Save changes there stays off the public website. A director sends a request from the Directors page and sees the status there.</p><p><a href="committee.html">Open the committee dashboard</a></p></section>';
   }
   function readWork() {
     if (!document.getElementById("work-volunteers") && !document.getElementById("work-requests") && !document.getElementById("work-tasks")) return;
@@ -1073,18 +1045,22 @@
       if (!eventName && !notes) return null;
       return { id: card.getAttribute("data-id"), event: eventName, date: val(".w-date"), kind: val(".w-kind"), needed: val(".w-needed"), shift: val(".w-shift"), link: val(".w-link"), expires: val(".w-expires"), status: val(".w-status") || "Open", instructions: notes };
     });
-    data.requests = take("work-requests", function (val, card) {
-      var title = val(".w-event");
-      var notes = val(".w-notes");
-      if (!title && !notes) return null;
-      return { id: card.getAttribute("data-id"), kind: val(".w-kind"), title: title, date: val(".w-date"), qty: val(".w-needed"), deadline: val(".w-expires"), who: val(".w-shift"), status: val(".w-status") || "Open", notes: notes };
-    });
-    data.tasks = take("work-tasks", function (val, card) {
-      var title = val(".w-event");
-      if (!title) return null;
-      var done = card.querySelector(".w-done");
-      return { id: card.getAttribute("data-id"), title: title, due: val(".w-date"), who: val(".w-shift"), done: !!(done && done.checked), notes: val(".w-notes") };
-    });
+    if (document.getElementById("work-requests")) {
+      data.requests = take("work-requests", function (val, card) {
+        var title = val(".w-event");
+        var notes = val(".w-notes");
+        if (!title && !notes) return null;
+        return { id: card.getAttribute("data-id"), kind: val(".w-kind"), title: title, date: val(".w-date"), qty: val(".w-needed"), deadline: val(".w-expires"), who: val(".w-shift"), status: val(".w-status") || "Open", notes: notes };
+      });
+    }
+    if (document.getElementById("work-tasks")) {
+      data.tasks = take("work-tasks", function (val, card) {
+        var title = val(".w-event");
+        if (!title) return null;
+        var done = card.querySelector(".w-done");
+        return { id: card.getAttribute("data-id"), title: title, due: val(".w-date"), who: val(".w-shift"), done: !!(done && done.checked), notes: val(".w-notes") };
+      });
+    }
   }
   function draw() {
     if (view === "news") view = "home";
@@ -1688,13 +1664,11 @@
     var monthMove = event.target.closest("#edit-prev, #edit-next, #edit-today");
     if (monthMove && !monthMove.disabled) {
       readDayEditor();
-      if (monthMove.id === "edit-prev" && shownMonth > 0) shownMonth -= 1;
-      if (monthMove.id === "edit-next" && shownMonth < monthList().length - 1) shownMonth += 1;
+      if (monthMove.id === "edit-prev" && shownMonth > 0) { shownMonth -= 1; monthChosen = true; }
+      if (monthMove.id === "edit-next" && shownMonth < monthList().length - 1) { shownMonth += 1; monthChosen = true; }
       if (monthMove.id === "edit-today") {
-        var today = todayKey();
+        monthChosen = false;
         shownMonth = -1;
-        showMonthOf(today);
-        if (shownMonth < 0) shownMonth = 0;
       }
       pickedDay = "";
       draw();
@@ -1724,35 +1698,14 @@
       if (addedName) addedName.focus();
       return;
     }
-    if (event.target.id === "ask-add") {
-      readDayEditor();
-      var askTitle = (document.getElementById("ask-title").value || "").trim();
-      if (!askTitle) { say("Type what you are asking for.", true); return; }
-      data.requests = data.requests || [];
-      data.requests.push({
-        id: "req-" + Date.now(),
-        kind: (document.getElementById("ask-kind").value || "Volunteers"),
-        title: askTitle,
-        date: (document.getElementById("ask-date").value || "").trim(),
-        qty: (document.getElementById("ask-qty").value || "").trim(),
-        deadline: (document.getElementById("ask-due").value || "").trim(),
-        who: "",
-        status: "Open",
-        notes: (document.getElementById("ask-notes").value || "").trim()
-      });
-      draw();
-      markDirty();
-      say("Request added. Tap Save and publish so the committee dashboard shows it.");
+    if (event.target.id === "ask-add" || event.target.id === "add-request" || event.target.id === "add-task") {
+      say("Director requests and committee tasks are saved on the committee dashboard. They are not published with the public site.");
       return;
     }
-    if (event.target.id === "add-volunteer" || event.target.id === "add-request" || event.target.id === "add-task") {
+    if (event.target.id === "add-volunteer") {
       readWork();
-      var key = event.target.id === "add-volunteer" ? "volunteers" : event.target.id === "add-request" ? "requests" : "tasks";
-      data[key] = data[key] || [];
-      var blank = { id: key.slice(0, 3) + "-" + Date.now() };
-      if (key === "requests") { blank.kind = "Volunteers"; blank.status = "Open"; }
-      if (key === "tasks") blank.done = false;
-      data[key].push(blank);
+      data.volunteers = data.volunteers || [];
+      data.volunteers.push({ id: "vol-" + Date.now(), status: "Open" });
       draw();
       markDirty();
       return;
@@ -2037,6 +1990,7 @@
     if (!data.tasks) data.tasks = [];
     if (!data.storeUrl) data.storeUrl = "https://www.zeffy.com/en-US/ticketing/chs-band-store";
     showStoreSwitch();
+    if (!monthChosen) shownMonth = -1;
     if (!document.getElementById("ready").hidden) draw();
   }).catch(function () { say("The page did not load. Refresh and try again.", true); });
 })();
