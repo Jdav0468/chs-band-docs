@@ -38,6 +38,7 @@
     #papers .folder-nav button { min-height: 40px; border: 1px solid var(--navy); background: #eef3fb; color: var(--navy); border-radius: 8px; padding: 6px 12px; font-weight: 700; }
     #papers .folder-nav button[aria-current="true"] { background: var(--navy); color: #fff; }
     #papers .folder-part[hidden] { display: none !important; }
+    #papers article[hidden] { display: none !important; }
     #papers [contenteditable="true"] { outline: 1px dashed #002892; outline-offset: 2px; background: #f4f7fc; min-height: 1.2em; }
     #papers .doc-logo { display: block; width: 140px; height: auto; margin: 0 auto 4px; }
     #papers .sign-table td { height: 22px; }
@@ -802,18 +803,18 @@
       });
     }
     function showSaveSteps(box) {
+      if (!box) return;
       var hand = box.querySelector("#sheet-handoff");
       if (hand) {
         var oldOnHandoff = hand.querySelector("#how-to-save");
         if (oldOnHandoff) oldOnHandoff.remove();
       }
-      var nav = box.querySelector(".sheet-nav");
+      var nav = box.querySelector(":scope > .sheet-nav") || box.querySelector(".sheet-nav");
       var sheet = box.querySelector("#sheet-website");
-      if (!sheet) {
+      if (!sheet || sheet.closest("#sheet-website") !== sheet) {
         sheet = document.createElement("article");
         sheet.id = "sheet-website";
         sheet.hidden = true;
-        sheet.innerHTML = "<h1>How to update</h1>";
         box.appendChild(sheet);
       }
       if (nav && !nav.querySelector('[data-sheet="website"]')) {
@@ -830,19 +831,9 @@
           button.textContent = "How to update";
         });
       }
-      var title = sheet.querySelector("h1");
-      if (!title) {
-        title = document.createElement("h1");
-        title.textContent = "How to update";
-        sheet.insertBefore(title, sheet.firstChild);
-      }
-      if ((title.textContent || "").replace(/\s+/g, " ").trim() === "Website") title.textContent = "How to update";
-      Array.from(sheet.children).forEach(function (el) {
-        if (el !== title) el.remove();
-      });
-      var block = document.createElement("section");
-      block.id = "how-to-save";
-      block.innerHTML = "<h2>How this site works now</h2>"
+      sheet.className = "doc-sheet";
+      sheet.removeAttribute("data-parked");
+      sheet.innerHTML = "<h1>How to update</h1><section id=\"how-to-save\">" + "<h2>How this site works now</h2>"
         + "<p>Committee members start on the committee dashboard. Directors start on the Directors page. They do not land on the same editing page. The public page editor is a separate page, and it changes only what parents see.</p>"
         + "<h2>Committee dashboard</h2>"
         + "<p>Overview shows meetings, events, fundraising, volunteers, director requests, tasks, and treasurer reports. Use the button named on that card. Committee forms open here. You do not go through the public page editor to open one.</p>"
@@ -862,9 +853,32 @@
         + "<p>Add Event and Manage Calendar open the public calendar editor on the current month. Today returns to that month. Type the event name only. Put the time in Starts and Ends. Do not put the time in the event name. Leave the times empty for an all-day date. Repeat every week uses the last day you pick. Open Call times, uniform, bus, and files for call times, the uniform, transportation, and the return time. Monthly booster meetings use the first meeting day, the time, the place, and the last month. Nothing is added until those are typed. Save and publish is the separate step that shows a date to parents. It does not save committee tasks or director requests.</p>"
         + "<h2>Public website</h2>"
         + "<p>Update public website and Preview public pages open the public page editor. Desktop preview and Phone preview show the parent page before you publish. Draft only keeps that story or fundraiser off the public site. Other edits stay in the editor until Save and publish. That is the only step that changes what parents see. Saving a task, a director request, a treasurer report, or a fundraising report does not publish the public website.</p>"
-        + "<p>To change a password, use Change password. Tell the other officers in person. Do not email a password.</p>";
-      title.insertAdjacentElement("afterend", block);
+        + "<p>To change a password, use Change password. Tell the other officers in person. Do not email a password.</p>" + "</section>";
     }
+    function openWebsiteSheet() {
+      var box = document.getElementById("papers");
+      if (!box) return;
+      showSaveSteps(box);
+      var sheet = document.getElementById("sheet-website");
+      box.querySelectorAll("article").forEach(function (article) {
+        article.hidden = !sheet || article !== sheet;
+      });
+      if (!sheet) return;
+      sheet.hidden = false;
+      var nav = box.querySelector(":scope > .sheet-nav") || box.querySelector(".sheet-nav");
+      if (nav) {
+        nav.querySelectorAll("button").forEach(function (button) {
+          button.setAttribute("aria-current", button.getAttribute("data-sheet") === "website" ? "true" : "false");
+        });
+      }
+      var pwBox = document.getElementById("change-pw");
+      if (pwBox) pwBox.hidden = true;
+      var tools = document.getElementById("print-row");
+      if (tools) tools.hidden = false;
+      markSide("website", "");
+      if (sheet.scrollIntoView) sheet.scrollIntoView({ block: "start" });
+    }
+
     function clarifyFirstSave(box) {
       box.querySelectorAll("li").forEach(function (li) {
         if (li.closest("#how-to-save")) return;
@@ -1753,6 +1767,10 @@
       var buttons = box.querySelectorAll(".sheet-nav button");
       buttons.forEach(function (button) {
         button.addEventListener("click", function () {
+          if (button.getAttribute("data-sheet") === "website" || (button.textContent || "").replace(/\s+/g, " ").trim() === "How to update") {
+            openWebsiteSheet();
+            return;
+          }
           var passwordTab = button.getAttribute("data-sheet") === "password";
           buttons.forEach(function (item) { item.setAttribute("aria-current", item === button ? "true" : "false"); });
           box.querySelectorAll("article").forEach(function (article) {
@@ -1829,6 +1847,7 @@
       offerPdfForms(box);
       nameSaveLikeTab(box);
       stampEmptyDates(box);
+      showSaveSteps(box);
       setPaperTitle();
     }
     function nameSaveLikeTab(box) {
@@ -3860,6 +3879,11 @@
           window.location.href = "update.html" + hash;
           return;
         }
+        if (sheet === "website" || (button.textContent || "").replace(/\s+/g, " ").trim() === "How to update") {
+          openWebsiteSheet();
+          setMenu(false);
+          return;
+        }
         openCommitteePart(sheet, part);
         setMenu(false);
         var shown = document.querySelector("#papers article:not([hidden])");
@@ -3978,10 +4002,15 @@
       side.innerHTML = html;
     }
     function openCommitteePart(sheet, part) {
+      if (sheet === "website") {
+        openWebsiteSheet();
+        return;
+      }
       var tab = sheet && document.querySelector('#papers .sheet-nav button[data-sheet="' + sheet + '"]');
       if (tab) tab.click();
       if (part) {
-        var folder = document.querySelector('#papers .folder-nav button[data-part="' + part + '"]');
+        var home = document.getElementById("sheet-" + sheet);
+        var folder = home && home.querySelector('.folder-nav button[data-part="' + part + '"]');
         if (folder) folder.click();
       }
     }
