@@ -1,4 +1,5 @@
 (function () {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var REPO = "chsbandboosters/chs-band-boosters";
   var KEY = "chsband-site-key";
   var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
@@ -641,6 +642,10 @@
     });
     var back = root.querySelector(".x-return");
     if (back) item.returnTime = back.value.trim();
+    var required = root.querySelector(".x-required");
+    var optional = root.querySelector(".x-optional");
+    if (required) item.required = !!required.checked;
+    if (optional) item.optional = !!optional.checked;
   }
   function extraFields(item, prefix) {
     item = item || {};
@@ -653,7 +658,29 @@
       '<label>Departure<input class="' + prefix + '-depart" value="' + esc(item.depart || "") + '"></label>' +
       '<label>Return<input class="' + prefix + '-return" value="' + esc(item.returnTime || "") + '"></label>' +
       '<label>Itinerary<textarea class="' + prefix + '-itinerary">' + esc(item.itinerary || "") + "</textarea></label>" +
-      '<label>Attachment link<input class="' + prefix + '-attachment" value="' + esc(item.attachment || "") + '" placeholder="https://"></label></details>';
+      '<label>Attachment link<input class="' + prefix + '-attachment" value="' + esc(item.attachment || "") + '" placeholder="https://"></label>' +
+      '<label class="check"><input class="' + prefix + '-required" type="checkbox"' + (item.required ? " checked" : "") + "> Required for the students who are called</label>" +
+      '<label class="check"><input class="' + prefix + '-optional" type="checkbox"' + (item.optional ? " checked" : "") + "> Optional</label></details>";
+  }
+  function addMonths(iso, count) {
+    var parts = iso.split("-");
+    var year = Number(parts[0]);
+    var month = Number(parts[1]) + count;
+    var day = Number(parts[2]);
+    while (month > 12) { month -= 12; year += 1; }
+    while (month < 1) { month += 12; year -= 1; }
+    var last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    if (day > last) day = last;
+    return year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  }
+  function meetingBox() {
+    return '<section class="key-box" id="meeting-add"><h2>Monthly booster meetings</h2>' +
+      '<p class="preview-note">Type the first meeting day, the time, and the place. The same day is added each month through the last date you pick. Nothing is added until you do that and tap Save and publish.</p>' +
+      '<label>First meeting<input id="meet-date" type="date"></label>' +
+      '<label>Time<input id="meet-time" placeholder="5:30 PM"></label>' +
+      '<label>Place<input id="meet-where" placeholder="Band room"></label>' +
+      '<label>Add that day each month through<input id="meet-until" type="date"></label>' +
+      '<p><button type="button" class="gold-btn" id="meet-add">Add these meetings</button></p></section>';
   }
   function addDays(iso, days) {
     var parts = iso.split("-");
@@ -987,6 +1014,9 @@
         '<label>Shift<input class="w-shift" value="' + esc(item.shift || "") + '"></label>' +
         '<label>Sign-up link<input class="w-link" value="' + esc(item.link || "") + '" placeholder="https://"></label>' +
         '<label>Take it off the public page after<input class="w-expires" type="date" value="' + esc(item.expires || "") + '"></label>' +
+        '<label>Status<select class="w-status">' + ["Open", "Filled"].map(function (name) {
+          return '<option' + ((item.status || "Open") === name ? " selected" : "") + ">" + name + "</option>";
+        }).join("") + "</select></label>" +
         (item.expires && item.expires < todayKey() ? '<p class="preview-note">This date has passed, so it is off the public volunteer page.</p>' : "") +
         '<label>Instructions<textarea class="w-notes">' + esc(item.instructions || "") + "</textarea></label>");
     }).join("");
@@ -1041,7 +1071,7 @@
       var eventName = val(".w-event");
       var notes = val(".w-notes");
       if (!eventName && !notes) return null;
-      return { id: card.getAttribute("data-id"), event: eventName, date: val(".w-date"), kind: val(".w-kind"), needed: val(".w-needed"), shift: val(".w-shift"), link: val(".w-link"), expires: val(".w-expires"), instructions: notes };
+      return { id: card.getAttribute("data-id"), event: eventName, date: val(".w-date"), kind: val(".w-kind"), needed: val(".w-needed"), shift: val(".w-shift"), link: val(".w-link"), expires: val(".w-expires"), status: val(".w-status") || "Open", instructions: notes };
     });
     data.requests = take("work-requests", function (val, card) {
       var title = val(".w-event");
@@ -1125,8 +1155,7 @@
         '<article class="card live add-card" data-kind="director" data-id="new"><p class="preview-note">Add a director. Keep the lead director first.</p><label>Name<h3 contenteditable="true">Type the name</h3></label><label>Title. Leave this blank unless you need one.<p class="body" contenteditable="true"></p></label><label>School email<input class="f-link" value=""></label></article>' +
         (data.directors || []).map(function (item) { return liveCard(item, "director"); }).join("") + "</div>";
     } else {
-      body = askBox() + quickAddBox() + '<p class="preview-note">Add an event here, or tap a date in the list. You do not have to put them in order. The site sorts them. On a phone, tap Show the month if you need the calendar grid.</p>' + comingUpBox() + dayBox() +
-        '<details class="month-fold" id="month-fold"' + (keepMonthOpen ? " open" : "") + '><summary>Show the month</summary>' + calendarBoard() + laterBox() + "</details>";
+      body = '<div id="month-fold">' + calendarBoard() + laterBox() + "</div>" + meetingBox() + askBox() + quickAddBox() + '<p class="preview-note">Add an event here, or tap a date. You do not have to put them in order. The site sorts them.</p>' + comingUpBox() + dayBox();
     }
     var storeBox = document.getElementById("store-switch");
     var lastChange = document.getElementById("last-change");
@@ -1611,10 +1640,38 @@
     var pick = event.target.closest(".pick");
     if (pick) {
       harvest();
-      view = pick.getAttribute("data-view");
+      var nextView = pick.getAttribute("data-view");
+      if (nextView === "calendar" && view !== "calendar") shownMonth = -1;
+      view = nextView;
       var nextHash = view === "calendar" ? "#calendar" : view === "tabs" ? "#tabs" : view === "store" ? "#store" : view === "facebook" ? "#facebook" : view === "work" ? "#work" : "";
       history.replaceState(null, "", location.pathname + location.search + nextHash);
       draw();
+      return;
+    }
+    if (event.target.id === "meet-add") {
+      var start = (document.getElementById("meet-date").value || "").trim();
+      var until = (document.getElementById("meet-until").value || "").trim() || start;
+      var time = (document.getElementById("meet-time").value || "").trim();
+      var where = (document.getElementById("meet-where").value || "").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) { say("Type the first meeting day.", true); return; }
+      if (until < start) { say("The last month has to be the first meeting day or later.", true); return; }
+      var added = 0;
+      var cursor = start;
+      var guard = 0;
+      data.dates = data.dates || [];
+      while (cursor <= until && guard < 18) {
+        var taken = data.dates.some(function (item) { return item.date === cursor && /booster meeting/i.test(item.label || ""); });
+        if (!taken) {
+          data.dates.push({ date: cursor, label: "Booster meeting", time: time, location: where, note: "", school: false });
+          added += 1;
+        }
+        cursor = addMonths(cursor, 1);
+        guard += 1;
+      }
+      if (!added) { say("Those meeting dates are already on the calendar."); return; }
+      markDirty();
+      draw();
+      say(added + (added === 1 ? " meeting added. Tap Save and publish." : " meetings added. Tap Save and publish."));
       return;
     }
     if (event.target.id === "add-month" || event.target.id === "add-year") {
@@ -1915,8 +1972,27 @@
   });
   var deskBtn = document.getElementById("view-desk");
   var phoneBtn = document.getElementById("view-phone");
-  if (deskBtn) deskBtn.addEventListener("click", function () { document.body.classList.remove("editor-phone"); });
-  if (phoneBtn) phoneBtn.addEventListener("click", function () { document.body.classList.add("editor-phone"); });
+  function previewPage() {
+    if (view === "calendar") return "calendar.html";
+    if (view === "parents") return "parents.html";
+    if (view === "fund") return "fundraising.html";
+    if (view === "contact") return "contact.html";
+    if (view === "store") return "store.html";
+    return "index.html";
+  }
+  function showPublicPreview(mode) {
+    harvest();
+    try { sessionStorage.setItem("chs-site-preview", JSON.stringify(data)); } catch (err) {}
+    var box = document.getElementById("public-preview");
+    var frame = document.getElementById("public-frame");
+    if (!box || !frame) return;
+    box.hidden = false;
+    box.className = mode === "phone" ? "phone" : "desk";
+    frame.src = previewPage() + "?preview=" + Date.now();
+    say("This preview is only on this computer. Parents do not see it until you tap Save and publish.");
+  }
+  if (deskBtn) deskBtn.addEventListener("click", function () { showPublicPreview("desk"); });
+  if (phoneBtn) phoneBtn.addEventListener("click", function () { showPublicPreview("phone"); });
   var previewBtn = document.getElementById("preview-public");
   if (previewBtn) previewBtn.addEventListener("click", function () {
     harvest();

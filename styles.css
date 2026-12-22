@@ -285,6 +285,20 @@ article.card { border-top: 4px solid var(--navy); }
   font-weight: 700;
   margin: 0 0 4px;
 }
+.kicker .kicker, .kicker span.kicker { margin: 0 8px 0 0; }
+.phase-upcoming { color: var(--navy); }
+.phase-in-progress { color: #8a6410; }
+.phase-completed { color: #5c6b82; }
+.attend { display: inline-block; margin: 6px 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; }
+.attend.required { background: var(--navy); color: #fff; }
+.attend.optional { background: #f6e7c1; color: #102033; }
+.meet-link { color: inherit; text-decoration: none; display: block; }
+.meet-link:hover, .meet-link:focus { text-decoration: underline; }
+#public-preview { margin: 12px 0 16px; }
+#public-preview.desk iframe, #public-preview.phone iframe { display: block; background: #fff; border: 1px solid #c5d0e4; }
+#public-preview.desk iframe { width: 100%; height: 820px; border-radius: 8px; }
+#public-preview.phone { display: flex; justify-content: center; }
+#public-preview.phone iframe { width: 390px; max-width: 100%; height: 780px; border: 10px solid #102033; border-radius: 28px; }
 h3 { margin: 0; font-size: 18px; font-weight: 750; }
 h3 a { text-decoration: none; }
 .card p, .panel p { margin: 6px 0 0; font-size: 15px; }

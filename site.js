@@ -52,10 +52,15 @@
   function normWords(text) {
     return String(text || "").toLowerCase().replace(/[^a-z0-9:]+/g, " ").replace(/\s+/g, " ").trim();
   }
+  function splitSentences(para) {
+    return String(para || "").replace(/\b(St|Mr|Mrs|Ms|Dr|Jr|Sr|Ave|Hwy|Rd|Blvd|Mt|No)\./gi, "$1\u0001").split(/(?<=[.!?])\s+/).map(function (sentence) {
+      return sentence.replace(/\u0001/g, ".");
+    });
+  }
   function trimKnown(text, known) {
     var needles = (known || []).map(normWords).filter(function (item) { return item.length > 3; });
     return String(text || "").split(/\n\n+/).map(function (para) {
-      return para.split(/(?<=[.!?])\s+/).filter(function (sentence) {
+      return splitSentences(para).filter(function (sentence) {
         var plain = normWords(sentence);
         if (!plain) return false;
         var hit = needles.some(function (needle) { return plain.indexOf(needle) >= 0 || needle.indexOf(plain) >= 0; });
@@ -94,9 +99,63 @@
   }
 
   function happened(item) {
-    if (item.past) return true;
-    var d = dateOf(item);
-    return Boolean(d) && d < todayKey();
+    if (item && item.past) return true;
+    var range = rangeOf(item);
+    return Boolean(range.end) && range.end < todayKey();
+  }
+  function monthNumber(name) {
+    var names = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+    var index = names.indexOf(String(name || "").toLowerCase());
+    return index < 0 ? 0 : index + 1;
+  }
+  function isoDate(year, month, day) {
+    return String(year) + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+  }
+  function endFromWhen(when) {
+    var text = String(when || "");
+    var month = "(January|February|March|April|May|June|July|August|September|October|November|December)";
+    var full = new RegExp(month + "\\s+(\\d{1,2}),?\\s+(\\d{4})\\s*(?:through|to|–|—|-)\\s*" + month + "\\s+(\\d{1,2}),?\\s+(\\d{4})", "i");
+    var match = text.match(full);
+    if (match) return isoDate(match[6], monthNumber(match[4]), match[5]);
+    var across = new RegExp(month + "\\s+(\\d{1,2})\\s*(?:through|to|–|—|-)\\s*" + month + "\\s+(\\d{1,2}),?\\s+(\\d{4})", "i");
+    match = text.match(across);
+    if (match) return isoDate(match[5], monthNumber(match[3]), match[4]);
+    var same = new RegExp(month + "\\s+(\\d{1,2})\\s*(?:through|to|–|—|-)\\s*(\\d{1,2}),?\\s+(\\d{4})", "i");
+    match = text.match(same);
+    if (match) return isoDate(match[4], monthNumber(match[1]), match[3]);
+    return "";
+  }
+  function rangeOf(item) {
+    item = item || {};
+    var start = /^\d{4}-\d{2}-\d{2}$/.test(item.cal || "") ? item.cal : dateOf(item);
+    var end = /^\d{4}-\d{2}-\d{2}$/.test(item.calEnd || "") ? item.calEnd : endFromWhen(item.when);
+    if (!end) end = start;
+    if (start && end && end < start) end = start;
+    return { start: start || "", end: end || "" };
+  }
+  function phaseFromKeys(start, end) {
+    if (!start) return "";
+    end = end || start;
+    var today = todayKey();
+    if (today < start) return "Upcoming";
+    if (today > end) return "Completed";
+    return "In Progress";
+  }
+  function phaseOf(item) {
+    if (item && item.past) return "Completed";
+    var range = rangeOf(item);
+    return phaseFromKeys(range.start, range.end);
+  }
+  function phaseClass(name) {
+    return "phase-" + String(name || "").toLowerCase().replace(/\s+/g, "-");
+  }
+  function attendanceOf(ev, story) {
+    if (ev && ev.required) return "Required";
+    if (ev && ev.optional) return "Optional";
+    var text = [(ev && ev.label) || "", (ev && ev.note) || "", (story && story.title) || "", (story && story.text) || "", (story && story.homeText) || ""].join(" ");
+    if (/\boptional\b/i.test(text)) return "Optional";
+    if (/\brequired\b/i.test(text) && !/\bnot required\b/i.test(text)) return "Required";
+    return "";
   }
 
   function current(item) {
@@ -160,7 +219,10 @@
     var shareBtn = share
       ? '<p><button type="button" class="share-fund" data-share="' + esc(item.id) + '">Share this fundraiser</button></p>'
       : "";
+    var phase = phaseOf(item);
+    var phaseHtml = phase ? '<p class="kicker ' + phaseClass(phase) + '">' + esc(phase) + "</p>" : "";
     return '<article class="card" id="' + esc(item.id) + '">' +
+      phaseHtml +
       '<p class="kicker">' + esc(item.when) + "</p>" + title +
       pic + paragraphs(item.text) + linkHtml(item) + shareBtn + (foot || "") + "</article>";
   }
@@ -284,7 +346,9 @@
         depart: String(extra.depart || "").trim(),
         returnTime: String(extra.returnTime || "").trim(),
         itinerary: String(extra.itinerary || "").trim(),
-        attachment: String(extra.attachment || "").trim()
+        attachment: String(extra.attachment || "").trim(),
+        required: !!extra.required,
+        optional: !!extra.optional
       };
       var prev = out[date];
       if (!prev) {
@@ -320,6 +384,8 @@
         if (!old.returnTime && ev.returnTime) old.returnTime = ev.returnTime;
         if (!old.itinerary && ev.itinerary) old.itinerary = ev.itinerary;
         if (!old.attachment && ev.attachment) old.attachment = ev.attachment;
+        if (ev.required) old.required = true;
+        if (ev.optional) old.optional = true;
         if ((!old.calls || !old.calls.length) && ev.calls && ev.calls.length) old.calls = ev.calls;
         if (ev.href) old.href = ev.href;
         if (ev.school) old.school = true;
@@ -343,7 +409,9 @@
         depart: item.depart,
         returnTime: item.returnTime,
         itinerary: item.itinerary,
-        attachment: item.attachment
+        attachment: item.attachment,
+        required: !!item.required,
+        optional: !!item.optional
       });
     });
     function add(item, page) {
@@ -361,7 +429,9 @@
         depart: item.depart,
         returnTime: item.returnTime,
         itinerary: item.itinerary,
-        attachment: item.attachment
+        attachment: item.attachment,
+        required: !!item.required,
+        optional: !!item.optional
       });
       if (!item.calEnd || item.calEnd <= item.cal) return;
       var href = page + ".html#" + item.id;
@@ -597,7 +667,11 @@
       return fee + member + (open ? opened : closed);
     }
     var homeMember = document.getElementById("home-member");
-    if (homeMember) homeMember.textContent = feeCopy(storeOpen);
+    if (homeMember) {
+      var bandHome = moneyAmount(data.bandFee, "35");
+      var memberHome = moneyAmount(data.membershipFee, "15");
+      homeMember.innerHTML = "The student band fee is $" + esc(bandHome) + " for each student. The $" + esc(memberHome) + " family membership is optional. <a href=\"parents.html#faq\">How the fees work</a>.";
+    }
     var homeBoard = document.getElementById("home-board");
     if (homeBoard && data.people && data.people.length) {
       homeBoard.innerHTML = data.people.map(function (item) {
@@ -845,31 +919,40 @@
             if (ev.school) return;
             var story = storyForHome(ev.href || "");
             var title = story ? story.title : eventName(ev.label || mark.label);
+            if (/booster meeting/i.test(title)) return;
             var href = ev.href || ("calendar.html?d=" + key);
             if (String(href).indexOf("news.html") === 0) href = "";
             var featured = cards.length === 0 ? " next-event" : "";
+            var fundPage = String(href).indexOf("fundraising.html") === 0;
             var bits = [];
-            if (ev.time && !/^(all day|tbd|time not set)$/i.test(ev.time)) bits.push(ev.time);
-            if (ev.location) bits.push(ev.location);
+            if (!fundPage && ev.time && !/^(all day|tbd|time not set)$/i.test(ev.time)) bits.push(ev.time);
+            if (!fundPage && ev.location) bits.push(ev.location);
             var facts = bits.length ? "<p class=\"event-facts\">" + esc(bits.join(" · ")) + "</p>" : "";
             if (story && safeLink(story.link)) facts += '<p><a href="' + esc(safeLink(story.link)) + '">' + esc(story.linkLabel || "Open the link") + "</a></p>";
-            var known = [title, when, ev.time, ev.location, ev.note];
+            var need = attendanceOf(ev, story);
+            var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
+            var spanPhase = phaseFromKeys(group.start, group.end);
+            var phaseHtml = spanPhase ? '<span class="kicker ' + phaseClass(spanPhase) + '">' + esc(spanPhase) + "</span> " : "";
             var body = "";
-            var blurb = trimKnown(story && story.homeText ? story.homeText : "", known);
-            if (featured && story && story.text) {
-              var chunks = trimKnown(story.text, known).split(/\n\n+/).filter(Boolean);
-              if (chunks.length) {
-                body = "<p>" + esc(chunks[0]) + "</p>";
-                if (chunks.length > 1) {
-                  body += '<details class="more-details"><summary>Show the details</summary>' +
-                    chunks.slice(1).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("") +
-                    "</details>";
+            if (fundPage && story && story.text) {
+              body = String(story.text).split(/\n\n+/).filter(Boolean).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("");
+            } else {
+              var known = [title, when, ev.time, ev.location, ev.note];
+              var blurb = trimKnown(story && story.homeText ? story.homeText : "", known);
+              if (featured && story && story.text) {
+                var chunks = trimKnown(story.text, known).split(/\n\n+/).filter(Boolean);
+                if (chunks.length) {
+                  body = "<p>" + esc(chunks[0]) + "</p>";
+                  if (chunks.length > 1) {
+                    body += '<details class="more-details"><summary>Show the details</summary>' +
+                      chunks.slice(1).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("") +
+                      "</details>";
+                  }
                 }
-              }
-            } else if (blurb) body = "<p>" + esc(blurb) + "</p>";
-            var meetingCard = /booster meeting/i.test(title);
-            var titleHtml = !href || meetingCard ? esc(title) : '<a href="' + esc(href) + '">' + esc(title) + "</a>";
-            cards.push('<article class="card' + featured + '"><p class="kicker">' + esc(when) + '</p><h3>' + titleHtml + "</h3>" + facts + body + "</article>");
+              } else if (blurb) body = "<p>" + esc(blurb) + "</p>";
+            }
+            var titleHtml = !href ? esc(title) : '<a href="' + esc(href) + '">' + esc(title) + "</a>";
+            cards.push('<article class="card' + featured + '"><p class="kicker">' + phaseHtml + esc(when) + "</p><h3>" + titleHtml + "</h3>" + badge + facts + body + "</article>");
           });
         });
         homeNews.innerHTML = cards.join("");
@@ -888,7 +971,7 @@
         var meetDay = meetNames[new Date(Number(meetParts[0]), Number(meetParts[1]) - 1, Number(meetParts[2])).getDay()];
         var meetWhen = meetDay + ", " + MONTHS[Number(meetParts[1]) - 1] + " " + Number(meetParts[2]) + ", " + meetParts[0];
         var meetWhere = [meet.time, meet.location].filter(Boolean).join(" · ");
-        nextMeet.innerHTML = "<h2>Next booster meeting</h2><p>" + esc(meetWhen) + "</p><p>" + esc(meetWhere || "On the calendar.") + "</p>";
+        nextMeet.innerHTML = '<a class="meet-link" href="calendar.html?d=' + esc(meetKey) + '"><h2>Next booster meeting</h2><p>' + esc(meetWhen) + "</p><p>" + esc(meetWhere || "On the calendar.") + "</p></a>";
       }
     }
 
@@ -989,8 +1072,17 @@
       months.forEach(function (pair, index) {
         if (focusDate) {
           if (pair[0] === Number(focusDate.slice(0, 4)) && pair[1] === Number(focusDate.slice(5, 7))) shown = index;
-        } else if (pair[0] < year || (pair[0] === year && pair[1] <= month)) shown = index;
+        } else if (pair[0] === year && pair[1] === month) shown = index;
       });
+      if (!focusDate && !(months[shown] && months[shown][0] === year && months[shown][1] === month)) {
+        var nextMonth = -1;
+        var prevMonth = 0;
+        months.forEach(function (pair, index) {
+          if (pair[0] < year || (pair[0] === year && pair[1] < month)) prevMonth = index;
+          if (nextMonth < 0 && (pair[0] > year || (pair[0] === year && pair[1] > month))) nextMonth = index;
+        });
+        shown = nextMonth >= 0 ? nextMonth : prevMonth;
+      }
       var listView = false;
       var calFilter = "all";
       function eventFits(ev) {
@@ -1062,7 +1154,10 @@
           var blocks = aEvents.map(function (ev) {
             var bits = [];
             var status = eventStatus(ev);
+            var story = ev.href ? storyById(String(ev.href).split("#")[1] || "") : null;
+            var need = attendanceOf(ev, story);
             if (status) bits.push(status);
+            if (need) bits.push(need);
             if (ev.time) bits.push(ev.time);
             if (ev.location && !/^(tbd|none|n\/a)$/i.test(ev.location)) bits.push(ev.location);
             var detailHref = ev.href || ("calendar.html?d=" + aKey);
@@ -1149,10 +1244,13 @@
           }).join("");
         }
         function extraHtml(ev) {
-          var calls = (ev.calls || []).filter(function (row) { return row && (row.ensemble || row.time); }).map(function (row) {
+          var calls = (ev.calls || []).filter(function (row) { return row && (row.ensemble || row.time); });
+          var who = calls.map(function (row) { return row.ensemble; }).filter(Boolean).filter(function (name, index, list) { return list.indexOf(name) === index; }).join(", ");
+          var callLines = calls.map(function (row) {
             return esc((row.ensemble || "Students") + (row.time ? ": " + row.time : ""));
           }).join("<br>");
-          var html = calls ? "<p><b>Call times.</b><br>" + calls + "</p>" : "";
+          var html = who ? "<p><b>Who.</b> " + esc(who) + "</p>" : "";
+          if (callLines) html += "<p><b>Call times.</b><br>" + callLines + "</p>";
           [["Uniform", ev.uniform], ["Transportation", ev.transport], ["Equipment", ev.equipment], ["Leave", ev.depart], ["Return", ev.returnTime]].forEach(function (pair) {
             if (pair[1]) html += "<p><b>" + esc(pair[0]) + ".</b> " + esc(pair[1]) + "</p>";
           });
@@ -1166,15 +1264,20 @@
         var item = storyById(id);
         if (item) {
           var past = happened(item);
+          var phase = phaseOf(item);
           var status = eventStatus({ label: (item.title || "") + " " + (item.calLabel || ""), note: item.calNote || "" });
-          var kicker = status || (past ? "This date has passed" : "Event");
+          var kicker = status || phase || "Event";
+          var kickerClass = status ? "flag-bad" : phaseClass(phase);
+          var need = attendanceOf({ label: item.calLabel, note: item.calNote, required: item.required, optional: item.optional }, item);
+          var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
           var calendarLink = item.cal ? '<p class="more"><a href="calendar.html?d=' + esc(item.cal) + '">Show it on the calendar</a></p>' : "";
           var known = [item.title, item.when, item.calTime, item.calLocation];
           var note = trimKnown(item.calNote, known);
           var write = trimKnown(item.text, known.concat([note]));
+          var timeLabel = (item.calls && item.calls.length && item.calTime) ? "Performance" : "Time";
           box.hidden = false;
-          box.innerHTML = '<p class="kicker' + (status ? " flag-bad" : "") + '">' + esc(kicker) + "</p><h2>" + esc(item.title) + "</h2>" +
-            rows([["When", item.when], ["Time", item.calTime], ["Where", item.calLocation]]) +
+          box.innerHTML = '<p class="kicker ' + kickerClass + '">' + esc(kicker) + "</p><h2>" + esc(item.title) + "</h2>" + badge +
+            rows([["When", item.when], [timeLabel, item.calTime], ["Where", item.calLocation]]) +
             extraHtml(item) +
             (note ? paragraphs(note) : "") +
             paragraphs(write) + (past ? "" : linkHtml(item)) + calendarLink +
@@ -1195,12 +1298,19 @@
         box.hidden = false;
         box.innerHTML = "<h2>" + esc(when) + "</h2>" + mark.events.map(function (ev) {
           var status = eventStatus(ev);
+          var story = ev.href ? storyById(String(ev.href).split("#")[1] || "") : null;
+          var phase = story ? phaseOf(story) : phaseFromKeys(day, day);
+          var kicker = status || phase;
+          var kickerClass = status ? "flag-bad" : phaseClass(phase);
+          var need = attendanceOf(ev, story);
+          var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
           var writeup = ev.href ? '<p><a href="' + esc(ev.href) + '">Full write-up</a></p>' : "";
           var known = [eventName(ev.label), ev.time, ev.location];
           var note = trimKnown(ev.note, known);
-          return '<article class="card">' + (status ? '<p class="kicker flag-bad">' + esc(status) + "</p>" : "") +
-            "<h3>" + esc(eventName(ev.label)) + "</h3>" +
-            rows([["Time", ev.time], ["Where", ev.location]]) +
+          var timeLabel = (ev.calls && ev.calls.length && ev.time) ? "Performance" : "Time";
+          return '<article class="card">' + (kicker ? '<p class="kicker ' + kickerClass + '">' + esc(kicker) + "</p>" : "") +
+            "<h3>" + esc(eventName(ev.label)) + "</h3>" + badge +
+            rows([[timeLabel, ev.time], ["Where", ev.location]]) +
             extraHtml(ev) +
             (note ? "<p>" + esc(note) + "</p>" : "") + writeup + "</article>";
         }).join("") + '<p class="updated">Times are Central time.</p>';
@@ -1325,6 +1435,7 @@
         if (!item || item.archived) return false;
         if (!(item.event || item.instructions)) return false;
         if (item.expires && item.expires < today) return false;
+        if (/^(done|filled|completed)$/i.test(item.status || "")) return false;
         return isShown(item);
       }).sort(function (a, b) { return String(a.date || "9999") < String(b.date || "9999") ? -1 : 1; });
       if (jobs.length) {
