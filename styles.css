@@ -738,12 +738,19 @@ body.easy .day span { font-size: 13px; line-height: 1.25; }
 @media (max-width: 760px) {
   body.easy header nav {
     display: flex;
-    flex-wrap: nowrap;
-    justify-content: flex-start;
-    overflow-x: auto;
-    gap: 4px;
-    padding: 0 0 6px;
-    -webkit-overflow-scrolling: touch;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow: visible;
+    gap: 2px 4px;
+    padding: 0;
+  }
+  body.easy header nav a {
+    flex: 0 0 auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 16px;
+    padding: 8px 10px;
   }
   body.easy #gate .gold-btn { display: block; width: 100%; min-height: 48px; }
   body.easy #gate input { max-width: none; width: 100%; }
@@ -834,12 +841,17 @@ body.easy .day span { font-size: 13px; line-height: 1.25; }
     gap: 0 2px;
   }
   nav a {
-    font-size: 15px;
-    padding: 7px 8px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    padding: 8px 10px;
     font-weight: 700;
     white-space: nowrap;
     flex: 0 0 auto;
   }
+  nav a.fb { min-width: 44px; justify-content: center; padding: 8px; }
+  nav a.store { min-height: 44px; gap: 0.35em; }
   .brand { white-space: normal; }
   #home-news { grid-template-columns: 1fr; }
   .day {
@@ -1033,6 +1045,65 @@ button, [role="button"] { cursor: pointer; }
 }
 .fold > summary:focus-visible { outline: 3px solid #e0b84a; outline-offset: 2px; }
 @media (max-width: 700px) {
-  .cal-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
-  .cal-filters button { flex: 0 0 auto; }
+  .cal-filters { flex-wrap: wrap; overflow: visible; }
+  .cal-filters button { flex: 0 1 auto; }
+}
+
+@media (max-width: 760px) {
+  #about-copy,
+  .help-row,
+  .people,
+  .cards,
+  .two,
+  .photo-grid,
+  .logo-row,
+  #home-news,
+  .home-soon {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .announce-head .next-meet { min-width: 0; max-width: none; width: 100%; }
+  .actions { display: grid; grid-template-columns: 1fr; }
+  .action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    box-sizing: border-box;
+    font-size: 16px;
+    text-align: center;
+  }
+  details.more-details > summary,
+  .agenda-ev a,
+  .agenda-row a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--navy);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--navy);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  button.share-fund,
+  a.share-fund {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+  }
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  footer a.committee-tab,
+  footer a.director-tab {
+    min-height: 48px;
+    padding: 10px 16px;
+  }
+  input, select, textarea { font-size: 16px; }
 }
