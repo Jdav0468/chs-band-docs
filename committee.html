@@ -831,40 +831,39 @@
         });
       }
       var title = sheet.querySelector("h1");
-      if (title && (title.textContent || "").replace(/\s+/g, " ").trim() === "Website") title.textContent = "How to update";
-      var old = sheet.querySelector("#how-to-save");
-      if (old) old.remove();
+      if (!title) {
+        title = document.createElement("h1");
+        title.textContent = "How to update";
+        sheet.insertBefore(title, sheet.firstChild);
+      }
+      if ((title.textContent || "").replace(/\s+/g, " ").trim() === "Website") title.textContent = "How to update";
+      Array.from(sheet.children).forEach(function (el) {
+        if (el !== title) el.remove();
+      });
       var block = document.createElement("section");
       block.id = "how-to-save";
       block.innerHTML = "<h2>How this site works now</h2>"
-        + "<p>The committee dashboard is the first page after you log in. Use the buttons on each section. The public website is a separate step.</p>"
+        + "<p>Committee members start on the committee dashboard. Directors start on the Directors page. They do not land on the same editing page. The public page editor is a separate page, and it changes only what parents see.</p>"
         + "<h2>Committee dashboard</h2>"
-        + "<p>Overview shows meetings, events, fundraising, volunteers, director requests, tasks, and treasurer reports. Each section has buttons for that work. You do not go through the public page editor to open a committee form.</p>"
+        + "<p>Overview shows meetings, events, fundraising, volunteers, director requests, tasks, and treasurer reports. Use the button named on that card. Committee forms open here. You do not go through the public page editor to open one.</p>"
         + "<h2>Meetings, notes, and votes</h2>"
-        + "<p>On Upcoming meetings, use Create Agenda, Meeting Notes, or Attendance. Those open the meeting forms. Record a vote from the Meetings menu. Save on that form. It is stored with the committee papers, not on the public site.</p>"
+        + "<p>On Upcoming meetings, Create Agenda, Meeting Notes, and Attendance open those forms. Record a vote from the Meetings menu. The save button on that form stores it with the committee papers. It is not on the public site. Overview in the menu returns to the dashboard. Saved papers stay saved.</p>"
         + "<h2>Fundraising reports</h2>"
-        + "<p>Enter Report opens the fundraising form. Type the name, date, gross, and expenses. Saving again for the same fundraiser replaces that report. It does not add a second copy. View Fundraising Summary shows the name, date, gross, expenses, net, and profit percentage from reports that were saved. Filter by school year or fundraiser. Download Excel or Print for a PDF. Dollar amounts stay on this page.</p>"
+        + "<p>Enter Report opens the fundraising form. Type the name, date, gross revenue, and total expenses. Each saved report has its own record. Save fundraising report updates that record. It does not add a second copy of the same report. Copy this fundraiser for another year, or a fundraiser in a different month or school year, is a new record. Chipotle one year does not replace Chipotle another year. View Fundraising Summary shows the name, date, gross, expenses, net, and profit margin from saved reports, plus school-year totals. Filter by school year or fundraiser. Download Excel or Print makes a copy for the committee. Dollar amounts stay on this page.</p>"
         + "<h2>Treasurer reports</h2>"
-        + "<p>Enter Report opens the treasurer form. View Reports opens the saved treasurer reports. Those amounts are not posted on the public site.</p>"
+        + "<p>On Treasurer, Enter Report opens the treasurer form. View Reports opens the saved treasurer reports. Those amounts are not posted on the public site.</p>"
         + "<h2>Director requests</h2>"
-        + "<p>A director sends a request from the Directors page. It shows here as Submitted. Manage Requests is where a committee member sets the status to Under Review, Approved, In Progress, Completed, or Declined, assigns a person, and writes a response. Save changes keeps it on this page. The director sees the status on the Directors page. It is not on the public site.</p>"
+        + "<p>A director sends a request from the Directors page. It is not sent from the public page editor. It shows here as Submitted. Manage Requests is where a committee member sets Under Review, Approved, In Progress, Completed, or Declined, assigns a person, and writes a committee response. Save changes on Director requests stores it. The director sees that status on the Directors page after refreshing. It is not on the public site.</p>"
         + "<h2>Volunteers</h2>"
-        + "<p>Manage Volunteers opens the volunteer list. A sign-up stays on the public Volunteer page only after you publish that list. Filled and expired sign-ups come off the public page.</p>"
+        + "<p>Manage Volunteers opens the volunteer list. A sign-up stays on the public Volunteer page only after Save and publish. Filled and expired sign-ups come off the public page.</p>"
         + "<h2>Committee tasks</h2>"
-        + "<p>Add Task and Manage Tasks are on the dashboard. Assign a person, set a due date, and mark it complete. Overdue tasks are red. A due date within seven days is gold. Completed tasks are green. My Tasks uses the name you typed when you logged in. Completed tasks stay in the history box and can be searched. Save changes does not publish the public website.</p>"
+        + "<p>Add Task and Manage Tasks are on the dashboard. Assign a person, set a due date, and mark the progress complete. Overdue tasks are red. A due date within seven days is gold. Completed tasks are green. My Tasks uses the name typed at login. Completed tasks stay in the history box and can be searched. Save changes on Tasks does not publish the public website.</p>"
         + "<h2>Calendar events</h2>"
-        + "<p>Add Event and Manage Calendar open the calendar. It opens on the current month. Today jumps back to that month. Add one date, or repeat it every week through a last day. Open Call times, uniform, bus, and files to enter call times, the uniform, transportation, and the return time. Monthly booster meetings are added from the first meeting day through the last month you pick. Nothing is filled in until you type those dates. Publishing a date is a separate Save and publish. It does not save committee tasks.</p>"
+        + "<p>Add Event and Manage Calendar open the public calendar editor on the current month. Today returns to that month. Type the event name only. Put the time in Starts and Ends. Do not put the time in the event name. Leave the times empty for an all-day date. Repeat every week uses the last day you pick. Open Call times, uniform, bus, and files for call times, the uniform, transportation, and the return time. Monthly booster meetings use the first meeting day, the time, the place, and the last month. Nothing is added until those are typed. Save and publish is the separate step that shows a date to parents. It does not save committee tasks or director requests.</p>"
         + "<h2>Public website</h2>"
-        + "<p>Phone preview and Desktop preview show the real parent page before you publish. Check Draft only on a story or fundraiser to keep that one item off the public site. Other edits stay in the editor until you tap Save and publish. That is the only step that changes what parents see. Saving a task, a director request, a treasurer report, or a fundraising report does not publish the public website.</p>"
+        + "<p>Update public website and Preview public pages open the public page editor. Desktop preview and Phone preview show the parent page before you publish. Draft only keeps that story or fundraiser off the public site. Other edits stay in the editor until Save and publish. That is the only step that changes what parents see. Saving a task, a director request, a treasurer report, or a fundraising report does not publish the public website.</p>"
         + "<p>To change a password, use Change password. Tell the other officers in person. Do not email a password.</p>";
-      var head = sheet.querySelector("h1");
-      if (head) head.insertAdjacentElement("afterend", block);
-      else sheet.insertAdjacentElement("afterbegin", block);
-      sheet.querySelectorAll("h2, p, ol, li").forEach(function (el) {
-        if (el.closest("#how-to-save")) return;
-        var text = el.textContent || "";
-        if (text.indexOf("Sign in to GitHub") >= 0 || text.indexOf("If Save and publish stops") >= 0 || text.indexOf("Generate token") >= 0 || text.indexOf("does not use GitHub") >= 0) el.remove();
-      });
+      title.insertAdjacentElement("afterend", block);
     }
     function clarifyFirstSave(box) {
       box.querySelectorAll("li").forEach(function (li) {
@@ -1398,14 +1397,15 @@
       addSignLine(box.querySelector("#part-treasurer"), "Signed");
       addSignLine(box.querySelector("#part-fundraiser"), "Signed");
       setGuide(box.querySelector("#part-treasurer"), [
-        "Write the date and which account.",
-        "Money in is what came in. Money out is what was spent.",
-        "Sign the report at the bottom."
+        "This is the account, not the money lines on the meeting notes.",
+        "Write amounts as numbers, like 50 or 50.00.",
+        "Income is what came in. Expenses are what was spent."
       ]);
       setGuide(box.querySelector("#part-fundraiser"), [
         "Fill this in when a fundraiser is done.",
-        "Write what came in, what it cost, and where the money goes.",
-        "Sign the report at the bottom."
+        "Write amounts as numbers, like 50 or 50.00.",
+        "Write the gross revenue and the total expenses. Net profit is calculated.",
+        "Save fundraising report updates this record. Another month or school year stays a separate record."
       ]);
       setGuide(box.querySelector("#part-signin"), [
         "Write the date and check the kind of meeting.",
@@ -1595,7 +1595,8 @@
         ["part-fundraiser", "How to write the fundraising report", "Fundraising report", [
           "Fill this in when a fundraiser is done.",
           "Write amounts as numbers, like 50 or 50.00.",
-          "Write the gross revenue, the total expenses, and where the profit goes."
+          "Write the gross revenue and the total expenses. Net profit is calculated.",
+          "Save fundraising report updates this record. Another month or school year stays a separate record."
         ]]
       ].forEach(function (item) {
         var form = box.querySelector("#" + item[0]);
@@ -2406,13 +2407,95 @@
       var start = month >= 7 ? year : year - 1;
       return start + "-" + String((start + 1) % 100).padStart(2, "0");
     }
+    function fundMonthKey(dateText) {
+      var text = String(dateText || "");
+      var iso = text.match(/^(\d{4})-(\d{2})/);
+      if (iso) return iso[1] + "-" + iso[2];
+      var names = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+      var words = text.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+(\d{4})/i);
+      if (!words) return "";
+      var month = names.indexOf(words[1].toLowerCase()) + 1;
+      if (!month) return "";
+      return words[2] + "-" + String(month).padStart(2, "0");
+    }
+    function ensureFundIds(rows) {
+      return (rows || []).map(function (item, index) {
+        var copy = Object.assign({}, item || {});
+        if (!copy.id) copy.id = "fund-" + String(copy.year || "y") + "-" + String(copy.date || "d") + "-" + index;
+        return copy;
+      });
+    }
+    function nextFundRows(rows, formId, row) {
+      var list = ensureFundIds(rows);
+      var year = row.year;
+      var id = formId || "";
+      var month = fundMonthKey(row.date);
+      var next = {
+        id: id,
+        year: year,
+        date: row.date || "",
+        name: row.name,
+        gross: row.gross || "",
+        expenses: row.expenses || "",
+        collected: row.collected || "",
+        outstanding: row.outstanding || "",
+        deposits: row.deposits || "",
+        goal: row.goal || "",
+        status: row.status || ""
+      };
+      var existing = id ? list.filter(function (item) { return item && item.id === id; })[0] : null;
+      if (existing) {
+        var sameSlot = existing.year === year && fundMonthKey(existing.date) && fundMonthKey(existing.date) === month;
+        if (sameSlot) list = list.map(function (item) { return item.id === id ? next : item; });
+        else {
+          next.id = "fund-" + row.stamp;
+          list.push(next);
+        }
+      } else {
+        var nameKey = String(row.name || "").toLowerCase();
+        var exact = list.filter(function (item) {
+          return item && item.year === year && (item.date || "") === (row.date || "") && String(item.name || "").toLowerCase() === nameKey;
+        })[0];
+        if (exact) {
+          next.id = exact.id;
+          list = list.map(function (item) { return item.id === next.id ? next : item; });
+        } else {
+          next.id = "fund-" + row.stamp;
+          list.push(next);
+        }
+      }
+      return { rows: list, id: next.id };
+    }
+    function bindFundId(form, data) {
+      if (!form || !data) return;
+      var book = readFundBook();
+      var rows = ensureFundIds(book.rows);
+      var changed = rows.length !== (book.rows || []).length || rows.some(function (item, index) {
+        return !book.rows[index] || item.id !== book.rows[index].id;
+      });
+      if (changed) {
+        book.rows = rows;
+        writeFundBook(book);
+      }
+      if (data.fundId && rows.some(function (item) { return item.id === data.fundId; })) {
+        form.setAttribute("data-fund-id", data.fundId);
+      } else {
+        var year = schoolYearLabel(data.date, data.year);
+        var name = String(data.name || "").toLowerCase();
+        var matches = rows.filter(function (item) {
+          return item && item.year === year && (item.date || "") === (data.date || "") && String(item.name || "").toLowerCase() === name;
+        });
+        if (matches.length === 1) form.setAttribute("data-fund-id", matches[0].id);
+        else form.removeAttribute("data-fund-id");
+      }
+      form.removeAttribute("data-fund-key");
+    }
     function rememberFundRow(form, row) {
       var year = schoolYearLabel(row.date, row.year);
       if (!row.name || !year) return;
       var book = readFundBook();
-      var oldKey = form ? (form.getAttribute("data-fund-key") || "") : "";
-      var key = year + "|" + (row.date || "") + "|" + String(row.name).toLowerCase();
-      var next = {
+      var formId = form ? (form.getAttribute("data-fund-id") || "") : "";
+      var result = nextFundRows(book.rows, formId, {
         year: year,
         date: row.date,
         name: row.name,
@@ -2422,16 +2505,14 @@
         outstanding: row.outstanding || "",
         deposits: row.deposits || "",
         goal: row.goal || "",
-        status: row.status || ""
-      };
-      book.rows = (book.rows || []).filter(function (item) {
-        var itemKey = (item.year || "") + "|" + (item.date || "") + "|" + String(item.name || "").toLowerCase();
-        if (oldKey && itemKey === oldKey) return false;
-        if (itemKey === key) return false;
-        return true;
+        status: row.status || "",
+        stamp: Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
       });
-      book.rows.push(next);
-      if (form) form.setAttribute("data-fund-key", key);
+      book.rows = result.rows;
+      if (form) {
+        form.setAttribute("data-fund-id", result.id);
+        form.removeAttribute("data-fund-key");
+      }
       var annual = fieldText(form, "annual");
       if (annual && moneyOk(annual)) book.goals[year] = annual;
       writeFundBook(book);
@@ -2883,9 +2964,12 @@
       }
       var title = date + " " + name;
       rememberFundRow(form, { date: date, name: name, came: cameRaw, cost: costRaw, goal: goal, collected: collected, outstanding: outstanding, deposits: deposits, year: year, status: status });
-      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Fundraiser name", name) + labeled("Gross revenue", moneyText(readMoney(cameRaw))) + labeled("Total expenses", costRaw ? moneyText(readMoney(costRaw)) : "—") + labeled("Net profit", moneyText(left)) + labeled("Goal", goal) + labeled("Collected", collected) + labeled("Outstanding", outstanding) + labeled("Deposits", deposits) + labeled("Where the profit goes", goes) + productTable + noteBlock(note)), { sheet: "fundraiser", date: date, name: name, came: cameRaw, cost: costRaw, goes: goes, note: note, products: products, goal: goal, collected: collected, outstanding: outstanding, deposits: deposits, year: year, status: status, publicText: publicText, annual: annual });
+      var savedFundId = form.getAttribute("data-fund-id") || "";
+      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Fundraiser name", name) + labeled("Gross revenue", moneyText(readMoney(cameRaw))) + labeled("Total expenses", costRaw ? moneyText(readMoney(costRaw)) : "—") + labeled("Net profit", moneyText(left)) + labeled("Goal", goal) + labeled("Collected", collected) + labeled("Outstanding", outstanding) + labeled("Deposits", deposits) + labeled("Where the profit goes", goes) + productTable + noteBlock(note)), { sheet: "fundraiser", date: date, name: name, came: cameRaw, cost: costRaw, goes: goes, note: note, products: products, goal: goal, collected: collected, outstanding: outstanding, deposits: deposits, year: year, status: status, publicText: publicText, annual: annual, fundId: savedFundId });
       var result = await saveFilledSheet("part-file-fund", "part-file-fund", title, page, function () {
         clearFields(form);
+        form.removeAttribute("data-fund-id");
+        form.removeAttribute("data-fund-key");
         writeProducts(form, []);
         paintMoneyForms();
       }, "part-fundraiser");
@@ -2906,6 +2990,7 @@
         setField(form, "publicText", publicText);
         setField(form, "annual", annual);
         if (publishBox) publishBox.checked = doPublish;
+        if (savedFundId) form.setAttribute("data-fund-id", savedFundId);
         writeProducts(form, products);
         paintMoneyForms();
       }
@@ -3299,7 +3384,7 @@
         setField(form, "status", data.status);
         setField(form, "publicText", data.publicText);
         setField(form, "annual", data.annual);
-        form.setAttribute("data-fund-key", schoolYearLabel(data.date, data.year) + "|" + (data.date || "") + "|" + String(data.name || "").toLowerCase());
+        bindFundId(form, data);
         writeProducts(form, data.products || []);
         paintMoneyForms();
       } else if (sheet === "votes") {
@@ -4037,12 +4122,16 @@
       }
       return "";
     }
+    function profitPct(net, gross) {
+      if (!gross) return "";
+      return (Math.round((net / gross) * 10000) / 100).toFixed(2);
+    }
     function fundNet(row) {
       var gross = String(row.gross || "").trim() ? readMoney(row.gross) : null;
       var expenses = String(row.expenses || "").trim() ? readMoney(row.expenses) : null;
       if (gross == null && expenses == null) return { gross: null, expenses: null, net: null, pct: "" };
       var net = (gross || 0) - (expenses || 0);
-      var pct = gross ? Math.round((net / gross) * 1000) / 10 : "";
+      var pct = gross ? profitPct(net, gross) : "";
       return { gross: gross, expenses: expenses, net: net, pct: pct };
     }
     function fundSummaryHtml() {
@@ -4091,7 +4180,8 @@
         return { year: year, gross: anyG ? gross : null, expenses: anyE ? expenses : null, net: net };
       });
       var totals = yearRows.map(function (row) {
-        return "<tr><td>" + escHtml(row.year) + "</td><td>" + (row.gross == null ? "—" : escHtml(moneyText(row.gross))) + "</td><td>" + (row.expenses == null ? "—" : escHtml(moneyText(row.expenses))) + "</td><td>" + (row.net == null ? "—" : escHtml(moneyText(row.net))) + "</td></tr>";
+        var margin = row.net == null || row.gross == null ? "—" : escHtml(profitPct(row.net, row.gross)) + "%";
+        return "<tr><td>" + escHtml(row.year) + "</td><td>" + (row.gross == null ? "—" : escHtml(moneyText(row.gross))) + "</td><td>" + (row.expenses == null ? "—" : escHtml(moneyText(row.expenses))) + "</td><td>" + (row.net == null ? "—" : escHtml(moneyText(row.net))) + "</td><td>" + margin + "</td></tr>";
       }).join("");
       var compareRows = {};
       rows.forEach(function (row) {
@@ -4117,19 +4207,36 @@
           compare = "<p>" + escHtml(last.year) + " net is " + escHtml(moneyText(last.net)) + ". " + escHtml(prev.year) + " net was " + escHtml(moneyText(prev.net)) + ". The difference is " + escHtml(moneyText(diff)) + ".</p>";
         }
       }
-      return '<p class="no-print"><label>School year <select id="fund-year-filter">' + opt(years, yearValue, "All years") + '</select></label> <label>Fundraiser <select id="fund-name-filter">' + opt(names, nameValue, "All fundraisers") + "</select></label></p>"
+      var sumG = 0, sumE = 0, sawG = false, sawE = false;
+      shown.forEach(function (row) {
+        if (String(row.gross || "").trim()) { sawG = true; sumG += readMoney(row.gross); }
+        if (String(row.expenses || "").trim()) { sawE = true; sumE += readMoney(row.expenses); }
+      });
+      var sumNet = (sawG || sawE) ? (sawG ? sumG : 0) - (sawE ? sumE : 0) : null;
+      var overall = "";
+      if (sumNet != null && sawG) {
+        overall = "<p><b>Total gross revenue</b> " + escHtml(moneyText(sumG)) + ". <b>Total expenses</b> " + escHtml(moneyText(sawE ? sumE : 0)) + ". <b>Total net profit</b> " + escHtml(moneyText(sumNet)) + ". <b>Overall profit margin</b> " + escHtml(profitPct(sumNet, sumG)) + "%.</p>";
+      }
+      return overall + '<p class="no-print"><label>School year <select id="fund-year-filter">' + opt(years, yearValue, "All years") + '</select></label> <label>Fundraiser <select id="fund-name-filter">' + opt(names, nameValue, "All fundraisers") + "</select></label></p>"
         + "<table><thead><tr><th>Fundraiser</th><th>Date</th><th>Gross</th><th>Expenses</th><th>Net</th><th>Profit</th></tr></thead><tbody>" + (body || "<tr><td colspan=\"6\">Nothing matches that filter.</td></tr>") + "</tbody></table>"
-        + "<h3>School-year totals</h3><table><thead><tr><th>School year</th><th>Gross</th><th>Expenses</th><th>Net</th></tr></thead><tbody>" + totals + "</tbody></table>" + compare;
+        + "<h3>School-year totals</h3><table><thead><tr><th>School year</th><th>Gross</th><th>Expenses</th><th>Net</th><th>Profit</th></tr></thead><tbody>" + totals + "</tbody></table>" + compare;
     }
     function downloadFundExcel() {
       var book = readFundBook();
       var lines = ["School year,Fundraiser,Date,Gross,Expenses,Net,Profit percent"];
+      var sumG = 0, sumE = 0, sawG = false, sawE = false;
+      function cell(value) { return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"'; }
       (book.rows || []).forEach(function (row) {
         if (!row || !row.name) return;
         var math = fundNet(row);
-        function cell(value) { return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"'; }
+        if (math.gross != null) { sawG = true; sumG += math.gross; }
+        if (math.expenses != null) { sawE = true; sumE += math.expenses; }
         lines.push([row.year || "", row.name, row.date || "", math.gross == null ? "" : math.gross, math.expenses == null ? "" : math.expenses, math.net == null ? "" : math.net, math.pct === "" ? "" : math.pct].map(cell).join(","));
       });
+      if (sawG || sawE) {
+        var sumNet = (sawG ? sumG : 0) - (sawE ? sumE : 0);
+        lines.push(["Total", "", "", sawG ? sumG : "", sawE ? sumE : "", sumNet, sawG ? profitPct(sumNet, sumG) : ""].map(cell).join(","));
+      }
       var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" });
       var link = document.createElement("a");
       link.href = URL.createObjectURL(blob);
@@ -4332,7 +4439,9 @@
         if (search) search.addEventListener("input", function () {
           var query = search.value.trim().toLowerCase();
           document.querySelectorAll("#task-history [data-task]").forEach(function (card) {
-            card.hidden = query && (card.textContent || "").toLowerCase().indexOf(query) < 0;
+            var text = card.textContent || "";
+            card.querySelectorAll("input, textarea, select").forEach(function (el) { text += " " + (el.value || ""); });
+            card.hidden = !!query && text.toLowerCase().indexOf(query) < 0;
           });
         });
       }
@@ -4546,9 +4655,10 @@
           if (input) input.value = "";
         });
         fund.removeAttribute("data-fund-key");
+        fund.removeAttribute("data-fund-id");
         var status = fund.querySelector('[name="status"]');
         if (status) status.value = "Not started";
-        sayPaper("The name and goal stayed. Type the new date and the new amounts, then save.");
+        sayPaper("The name and goal stayed. This is a new report. Type the new date and the new amounts, then save. The older fundraiser stays.");
         paintMoneyForms();
         return;
       }

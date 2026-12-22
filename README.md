@@ -8,7 +8,7 @@ Do not edit the page files in this list by hand. The next Save from the website 
 
 1. Open https://centralbandboosters.org/update
 2. Type your name and the committee password. The password is on the Logins sheet in the locked box. Do not write it here, and do not email it.
-3. A band director can use the director password on that same page, or open https://centralbandboosters.org/director.html for the calendar.
+3. A band director starts on the Directors page, not on this public editor. The director password can open this editor, but that is not where a director starts.
 4. Change what you need, then tap **Save and publish**. The site updates in about a minute.
 
 What that page can change:
@@ -37,11 +37,11 @@ Typing a new password on the Logins sheet does not change it. Use Change a passw
 
 ## One place
 
-The Committee page is the one place for booster papers. After login, Find it lists every paper: signed by-laws, minutes, agendas, sign-in sheets, treasurer reports, fundraising reports, the tax ID letter, the by-laws, and the passwords. A director uses that same page. The public site is only what parents see.
+The Committee page is the one place for booster papers. After login, the dashboard lists meetings, money, fundraising, documents, and the public pages. Directors start on the Directors page. They do not land on the same editing page. The public site is only what parents see.
 
 ## Files
 
-Signed by-laws, minutes, agendas, sign-in sheets, treasurer reports, fundraising reports, and other papers the committee prints are kept under Files on the Committee page. A director uses the same page and the director password. Open the kind, click Add a document, then Save the papers. Those files are not on the public site.
+Signed by-laws, minutes, agendas, sign-in sheets, treasurer reports, fundraising reports, and other papers the committee prints are kept under Files on the Committee page. A director can open those papers with the director password. The director still starts on the Directors page. Open the kind, click Add a document, then Save the papers. Those files are not on the public site.
 
 ## A new phone or computer
 
