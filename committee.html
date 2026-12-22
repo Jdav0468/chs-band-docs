@@ -357,13 +357,33 @@
     @page { size: letter; margin: 0.35in; }
 
     .desk-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 18px; align-items: start; }
-    .desk-menu { display: none; }
-    #desk-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; background: #fff; border: 1px solid #c5d0e4; border-radius: 12px; padding: 8px 6px 12px; }
+    body.easy button.desk-menu { display: none; margin: 0; }
+    #desk-side {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      width: auto;
+      text-align: left;
+      position: sticky;
+      top: 12px;
+      max-height: calc(100vh - 24px);
+      overflow: auto;
+      background: #fff;
+      border: 1px solid #c5d0e4;
+      border-radius: 12px;
+      padding: 8px 6px 12px;
+    }
+    #desk-side .side-group { display: block; width: 100%; }
     #desk-side h2 { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; margin: 12px 10px 4px; color: #3d4d6b; }
-    #desk-side button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; cursor: pointer; }
+    #desk-side button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; cursor: pointer; white-space: normal; }
     #desk-side button[aria-current="true"] { background: var(--navy); color: #fff; }
     .side-note { font-size: 13px; line-height: 1.4; margin: 12px 10px 4px; color: #24324d; }
-    #desk-stage { min-width: 0; }
+    #desk-stage { grid-column: 2; grid-row: 1; min-width: 0; }
     .desk-hello h1 { margin: 0 0 4px; font-size: 28px; color: var(--navy); }
     .desk-kicker { margin: 0; font-weight: 700; color: var(--navy); font-size: 13px; }
     .desk-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
@@ -389,14 +409,22 @@
         width: 100%;
         min-height: 48px;
         margin: 0 0 10px;
+        grid-column: 1;
+        grid-row: 1;
         position: sticky;
         top: 0;
         z-index: 50;
         text-align: left;
       }
-      #desk-side { display: none; position: static; max-height: none; margin: 0 0 12px; }
+      #desk-stage { grid-column: 1; grid-row: 2; }
+      #desk-side { display: none; position: static; max-height: none; margin: 0; grid-column: 1; grid-row: 2; }
       #desk-side.open {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        justify-content: flex-start;
+        width: auto;
         position: fixed;
         z-index: 40;
         left: 8px;
