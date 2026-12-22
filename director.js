@@ -1,4 +1,5 @@
 (function () {
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var REPO = "chsbandboosters/chs-band-boosters";
   var KEY = "chsband-site-key";
   var PASS = "f5d8bc512525869da95598b9cdf947bd36f8708b6f7bd01a8278c43c53ad728a";
@@ -85,6 +86,17 @@
       '<button type="button" class="text-btn" data-remove>Remove</button></div></article>';
   }
   var pickedDay = "";
+  var shownMonth = -1;
+  function chicagoKey() {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "numeric" }).formatToParts(new Date());
+    var year = 2026;
+    var month = 12;
+    parts.forEach(function (part) {
+      if (part.type === "year") year = Number(part.value);
+      if (part.type === "month") month = Number(part.value);
+    });
+    return [year, month];
+  }
   function endParts() {
     var match = String(data.calendarEnd || "2027-05").match(/^(\d{4})-(\d{2})$/);
     if (!match) return [2027, 5];
@@ -137,16 +149,7 @@
       if (!pairs.some(function (pair) { return pair[0] === y && pair[1] === m; })) pairs.push([y, m]);
     });
     pairs.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
-    var now = new Date();
-    var year = now.getFullYear();
-    var month = now.getMonth() + 1;
-    var later = [];
-    var earlier = [];
-    pairs.forEach(function (pair) {
-      if (pair[0] > year || (pair[0] === year && pair[1] >= month)) later.push(pair);
-      else earlier.push(pair);
-    });
-    return later.concat(earlier);
+    return pairs;
   }
   function monthGrid(year, month) {
     var first = new Date(year, month - 1, 1).getDay();
@@ -161,7 +164,7 @@
       cells += '<button type="button" class="' + cls + '" data-date="' + key + '"><b>' + day + "</b>" +
         (labels.length ? "<span>" + esc(labels.join(" · ")) + "</span>" : "") + "</button>";
     }
-    return '<section class="section"><h2>' + MONTHS[month - 1] + " " + year + '</h2><div class="cal">' + cells + "</div></section>";
+    return '<div class="cal">' + cells + "</div>";
   }
   function loose(a, b) {
     a = String(a || "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -191,9 +194,25 @@
       '<button type="button" class="gold-btn" id="day-add">Add it to this day</button></section>';
   }
   function draw() {
-    document.getElementById("date-list").innerHTML = dayBox() + laterBox() + monthList().map(function (pair) {
-      return monthGrid(pair[0], pair[1]);
-    }).join("");
+    var months = monthList();
+    if (shownMonth < 0 || shownMonth >= months.length) {
+      var now = chicagoKey();
+      var exact = -1;
+      shownMonth = 0;
+      months.forEach(function (pair, index) {
+        if (pair[0] === now[0] && pair[1] === now[1]) exact = index;
+        else if (exact < 0 && (pair[0] < now[0] || (pair[0] === now[0] && pair[1] < now[1]))) shownMonth = index;
+      });
+      if (exact >= 0) shownMonth = exact;
+    }
+    var pair = months[shownMonth] || chicagoKey();
+    var board = '<div class="cal-board" id="edit-cal"><div class="cal-head">' +
+      '<button type="button" class="month-btn" id="month-prev" aria-label="Previous month"' + (shownMonth === 0 ? " disabled" : "") + ">&#8249;</button>" +
+      "<h2>" + MONTHS[pair[1] - 1] + " " + pair[0] + "</h2>" +
+      '<button type="button" class="month-btn" id="month-today">Today</button>' +
+      '<button type="button" class="month-btn" id="month-next" aria-label="Next month"' + (shownMonth >= months.length - 1 ? " disabled" : "") + ">&#8250;</button>" +
+      "</div>" + monthGrid(pair[0], pair[1]) + "</div>";
+    document.getElementById("date-list").innerHTML = dayBox() + board + laterBox();
   }
   function itemById(list, id) {
     return (list || []).filter(function (item) { return item.id === id; })[0];
@@ -523,6 +542,13 @@
     return true;
   }
   document.getElementById("date-list").addEventListener("click", function (event) {
+    if (event.target.id === "month-prev" || event.target.id === "month-next" || event.target.id === "month-today") {
+      if (event.target.id === "month-prev" && shownMonth > 0) shownMonth -= 1;
+      if (event.target.id === "month-next") shownMonth += 1;
+      if (event.target.id === "month-today") shownMonth = -1;
+      draw();
+      return;
+    }
     if (event.target.id === "add-month" || event.target.id === "add-year") {
       if (event.target.id === "add-month") pushEnd(1);
       else pushSchoolYear();

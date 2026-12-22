@@ -322,11 +322,12 @@ h3 a { text-decoration: none; }
 }
 .cal-head {
   display: grid;
-  grid-template-columns: 44px 1fr 44px;
+  grid-template-columns: 44px minmax(0, 1fr) auto 44px;
   align-items: center;
+  gap: 8px;
   margin: 0 0 10px;
 }
-.cal-head h2 { margin: 0; text-align: center; }
+.cal-head h2 { margin: 0; text-align: center; min-width: 0; }
 .month-btn {
   width: 44px;
   height: 44px;
@@ -1106,4 +1107,56 @@ button, [role="button"] { cursor: pointer; }
     padding: 10px 16px;
   }
   input, select, textarea { font-size: 16px; }
+}
+
+#about-copy .about-point:last-child:nth-child(even) { grid-column: 1 / -1; }
+#last-public:empty { display: none; }
+.preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff3cd;
+  color: #3d2e00;
+  padding: 10px 16px;
+  border-bottom: 3px solid #d4a017;
+}
+.preview-banner p { margin: 0; font-weight: 700; }
+.preview-banner button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--navy);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+}
+.year-table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+.year-table th, .year-table td { border-bottom: 1px solid #e1e8f4; text-align: left; padding: 6px 8px; vertical-align: top; }
+.meter { height: 12px; background: #e6ebf5; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+.meter span { display: block; height: 100%; width: 0; background: var(--navy); }
+#month-today, #edit-today {
+  width: auto;
+  min-width: 76px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+}
+@media (max-width: 760px) {
+  .cal-head {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-areas:
+      "prev title next"
+      "today today today";
+  }
+  .cal-head h2 { grid-area: title; }
+  #month-prev, #edit-prev { grid-area: prev; }
+  #month-next, #edit-next { grid-area: next; }
+  #month-today, #edit-today { grid-area: today; justify-self: center; }
 }

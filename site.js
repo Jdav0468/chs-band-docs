@@ -33,13 +33,54 @@
   }
 
   function todayKey() {
-    var parts = new Intl.DateTimeFormat("en-CA", {
+    var now = chicagoNow();
+    return now.year + "-" + String(now.month).padStart(2, "0") + "-" + String(now.day).padStart(2, "0");
+  }
+  function chicagoNow() {
+    var parts = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Chicago",
       year: "numeric",
-      month: "2-digit",
-      day: "2-digit"
-    }).format(new Date());
-    return parts;
+      month: "numeric",
+      day: "numeric"
+    }).formatToParts(new Date());
+    var out = { year: 2026, month: 12, day: 1 };
+    parts.forEach(function (part) {
+      if (part.type === "year" || part.type === "month" || part.type === "day") out[part.type] = Number(part.value);
+    });
+    return out;
+  }
+  function normWords(text) {
+    return String(text || "").toLowerCase().replace(/[^a-z0-9:]+/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function trimKnown(text, known) {
+    var needles = (known || []).map(normWords).filter(function (item) { return item.length > 3; });
+    return String(text || "").split(/\n\n+/).map(function (para) {
+      return para.split(/(?<=[.!?])\s+/).filter(function (sentence) {
+        var plain = normWords(sentence);
+        if (!plain) return false;
+        var hit = needles.some(function (needle) { return plain.indexOf(needle) >= 0 || needle.indexOf(plain) >= 0; });
+        if (!hit) return true;
+        var leftover = plain;
+        needles.forEach(function (needle) { leftover = leftover.split(needle).join(" "); });
+        leftover = leftover.replace(/\b(in|at|the|a|an|on|from|to|and|pm|am|of|for)\b/g, " ").replace(/\s+/g, " ").trim();
+        return leftover.length > 18;
+      }).join(" ");
+    }).filter(Boolean).join("\n\n");
+  }
+  function prettyDay(iso) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return iso || "";
+    var parts = iso.split("-");
+    return MONTHS[Number(parts[1]) - 1] + " " + Number(parts[2]) + ", " + parts[0];
+  }
+  function isShown(item) {
+    if (!item) return false;
+    var today = todayKey();
+    if (!window.__chsPreview) {
+      if (item.draft) return false;
+      if (item.publishOn && item.publishOn > today) return false;
+    }
+    if (item.expires && item.expires < today) return false;
+    return true;
   }
 
   function dateOf(item) {
@@ -235,7 +276,15 @@
         note: String(extra.note || "").trim(),
         href: href || "",
         school: !!school,
-        date: date
+        date: date,
+        calls: extra.calls || [],
+        uniform: String(extra.uniform || "").trim(),
+        transport: String(extra.transport || "").trim(),
+        equipment: String(extra.equipment || "").trim(),
+        depart: String(extra.depart || "").trim(),
+        returnTime: String(extra.returnTime || "").trim(),
+        itinerary: String(extra.itinerary || "").trim(),
+        attachment: String(extra.attachment || "").trim()
       };
       var prev = out[date];
       if (!prev) {
@@ -264,6 +313,14 @@
         if (!old.time && ev.time) old.time = ev.time;
         if (!old.location && ev.location) old.location = ev.location;
         if (!old.note && ev.note) old.note = ev.note;
+        if (!old.uniform && ev.uniform) old.uniform = ev.uniform;
+        if (!old.transport && ev.transport) old.transport = ev.transport;
+        if (!old.equipment && ev.equipment) old.equipment = ev.equipment;
+        if (!old.depart && ev.depart) old.depart = ev.depart;
+        if (!old.returnTime && ev.returnTime) old.returnTime = ev.returnTime;
+        if (!old.itinerary && ev.itinerary) old.itinerary = ev.itinerary;
+        if (!old.attachment && ev.attachment) old.attachment = ev.attachment;
+        if ((!old.calls || !old.calls.length) && ev.calls && ev.calls.length) old.calls = ev.calls;
         if (ev.href) old.href = ev.href;
         if (ev.school) old.school = true;
         merged = true;
@@ -274,16 +331,37 @@
       summarize(prev);
     }
     (data.dates || []).forEach(function (item) {
-      put(item.date, item.label, "", !!item.school, { time: item.time, location: item.location, note: item.note });
+      if (!isShown(item)) return;
+      put(item.date, item.label, "", !!item.school, {
+        time: item.time,
+        location: item.location,
+        note: item.note,
+        calls: item.calls,
+        uniform: item.uniform,
+        transport: item.transport,
+        equipment: item.equipment,
+        depart: item.depart,
+        returnTime: item.returnTime,
+        itinerary: item.itinerary,
+        attachment: item.attachment
+      });
     });
     function add(item, page) {
-      if (!item.cal) return;
+      if (!item.cal || !isShown(item)) return;
       var label = item.calLabel || item.title;
       var time = String(item.calTime || "").trim() || timePhrase(item.homeText) || timePhrase(item.text);
       put(item.cal, label, page + ".html#" + item.id, String(item.id || "").indexOf("school-") === 0, {
         time: time,
         location: item.calLocation,
-        note: item.calNote
+        note: item.calNote,
+        calls: item.calls,
+        uniform: item.uniform,
+        transport: item.transport,
+        equipment: item.equipment,
+        depart: item.depart,
+        returnTime: item.returnTime,
+        itinerary: item.itinerary,
+        attachment: item.attachment
       });
       if (!item.calEnd || item.calEnd <= item.cal) return;
       var href = page + ".html#" + item.id;
@@ -353,7 +431,7 @@
   function sameDaySentence(data) {
     var person = leadDirector(data);
     var who = person ? (String(person.name).trim() + " at " + String(person.email).trim()) : "a band director";
-    return "For same-day changes, check ParentSquare or the director's email. Those will not be posted on Facebook. This website is not updated that fast. If you are not getting director emails, email " + who + ".";
+    return "For same-day changes, check ParentSquare or the director's email. Those will not be posted on Facebook. If you are not getting director emails, email " + who + ".";
   }
   function linkEmails(text) {
     return esc(text).replace(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, function (addr) {
@@ -477,8 +555,8 @@
       }
       el.innerHTML = "Talk to a director. Questions go to " + esc(String(person.name).trim()) + ' at <a href="mailto:' + esc(String(person.email).trim()) + '">' + esc(String(person.email).trim()) + "</a>.";
     });
-    var news = data.news || [];
-    var funds = data.fundraisers || [];
+    var news = (data.news || []).filter(isShown);
+    var funds = (data.fundraisers || []).filter(isShown);
     window.__chsFunds = funds;
     var marked = marks(data);
     var nextMeet = document.getElementById("next-meet");
@@ -514,8 +592,8 @@
       var payMail = boostersEmail(data);
       var fee = "Every band student pays a $" + band + " band fee, including Color Guard. Pay the fee for each student. The show shirt is included. The fee also covers accessories, food, and other band costs. It is separate from school fees.";
       var member = " The $" + memberAmt + " booster membership is optional. It is one payment for the family, and it lets you vote at booster meetings. It does not take the place of the band fee.";
-      var closed = " The band store is where both are paid. The store is closed right now, and no reopening date is set. This website does not take card numbers. Questions about paying go to " + payMail + ".";
-      var opened = " The band store is open. Pay the band fee for each student there. The optional family membership is paid there too. This website does not take card numbers.";
+      var closed = " The band store is where both are paid. The store is closed right now, and no reopening date is set. Questions about paying go to " + payMail + ".";
+      var opened = " The band store is open. Pay the band fee for each student there. The optional family membership is paid there too.";
       return fee + member + (open ? opened : closed);
     }
     var homeMember = document.getElementById("home-member");
@@ -602,8 +680,8 @@
       var memberAmt = moneyAmount(data.membershipFee, "15");
       var payMail = boostersEmail(data);
       var state = storeOpen
-        ? "The store is open. Pay on the store page, not on this website. This website does not take card numbers."
-        : "The store is closed. No reopening date is set. This website does not take card numbers. Questions about paying go to " + payMail + ".";
+        ? "The store is open. Pay on the store page."
+        : "The store is closed. No reopening date is set. Questions about paying go to " + payMail + ".";
       var cards = items.map(storeCard).join("");
       storeList.innerHTML =
         '<p class="store-state">' + esc(state) + "</p>" + pay +
@@ -775,15 +853,18 @@
             if (ev.location) bits.push(ev.location);
             var facts = bits.length ? "<p class=\"event-facts\">" + esc(bits.join(" · ")) + "</p>" : "";
             if (story && safeLink(story.link)) facts += '<p><a href="' + esc(safeLink(story.link)) + '">' + esc(story.linkLabel || "Open the link") + "</a></p>";
+            var known = [title, when, ev.time, ev.location, ev.note];
             var body = "";
-            var blurb = story && story.homeText ? story.homeText : "";
+            var blurb = trimKnown(story && story.homeText ? story.homeText : "", known);
             if (featured && story && story.text) {
-              var chunks = String(story.text).split(/\n\n+/).filter(Boolean);
-              body = "<p>" + esc(chunks[0]) + "</p>";
-              if (chunks.length > 1) {
-                body += '<details class="more-details"><summary>Show the details</summary>' +
-                  chunks.slice(1).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("") +
-                  "</details>";
+              var chunks = trimKnown(story.text, known).split(/\n\n+/).filter(Boolean);
+              if (chunks.length) {
+                body = "<p>" + esc(chunks[0]) + "</p>";
+                if (chunks.length > 1) {
+                  body += '<details class="more-details"><summary>Show the details</summary>' +
+                    chunks.slice(1).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("") +
+                    "</details>";
+                }
               }
             } else if (blurb) body = "<p>" + esc(blurb) + "</p>";
             var meetingCard = /booster meeting/i.test(title);
@@ -853,7 +934,10 @@
     }
 
     var homeCal = document.getElementById("home-cal");
-    if (homeCal) homeCal.innerHTML = monthBlock(2026, 12, marked);
+    if (homeCal) {
+      var homeNow = chicagoNow();
+      homeCal.innerHTML = monthBlock(homeNow.year, homeNow.month, marked);
+    }
 
     var calMonths = document.getElementById("cal-months");
     if (calMonths) {
@@ -887,9 +971,9 @@
         if (!found) months.push([year, month]);
       });
       months.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
-      var now = new Date();
-      var year = now.getFullYear();
-      var month = now.getMonth() + 1;
+      var now = chicagoNow();
+      var year = now.year;
+      var month = now.month;
       var shown = 0;
       var focusDate = "";
       try {
@@ -994,6 +1078,7 @@
           '<div class="cal-head">' +
           '<button type="button" class="month-btn" id="month-prev" aria-label="Previous month"' + (shown === 0 ? " disabled" : "") + ">&#8249;</button>" +
           '<h2 id="month-title" aria-live="polite">' + monthName + "</h2>" +
+          '<button type="button" class="month-btn" id="month-today">Today</button>' +
           '<button type="button" class="month-btn" id="month-next" aria-label="Next month"' + (shown === months.length - 1 ? " disabled" : "") + ">&#8250;</button>" +
           "</div>" +
           '<div class="cal-views" role="group" aria-label="Calendar view">' +
@@ -1003,13 +1088,28 @@
           '<div class="cal" aria-label="' + monthName + '">' + cells + "</div>" +
           '<div class="cal-agenda" aria-label="' + monthName + ' list">' + (agenda || "<p>Nothing in this view for this month.</p>") + "</div>" +
           "</div>";
+        function leaveThisMonth() {
+          focusDate = "";
+          var box = document.getElementById("event-detail");
+          if (box) { box.hidden = true; box.innerHTML = ""; }
+          if (location.search || location.hash) history.replaceState(null, "", "calendar.html");
+        }
         var prev = document.getElementById("month-prev");
         var next = document.getElementById("month-next");
+        var todayBtn = document.getElementById("month-today");
         if (prev) prev.addEventListener("click", function () {
-          if (shown > 0) { shown -= 1; drawMonth("month-prev"); }
+          if (shown > 0) { leaveThisMonth(); shown -= 1; drawMonth("month-prev"); }
         });
         if (next) next.addEventListener("click", function () {
-          if (shown < months.length - 1) { shown += 1; drawMonth("month-next"); }
+          if (shown < months.length - 1) { leaveThisMonth(); shown += 1; drawMonth("month-next"); }
+        });
+        if (todayBtn) todayBtn.addEventListener("click", function () {
+          leaveThisMonth();
+          var here = chicagoNow();
+          months.forEach(function (pair, index) {
+            if (pair[0] === here.year && pair[1] === here.month) shown = index;
+          });
+          drawMonth("month-today");
         });
         var monthBtn = document.getElementById("view-month");
         var listBtn = document.getElementById("view-list");
@@ -1033,6 +1133,10 @@
           document.querySelectorAll("[data-cal-filter]").forEach(function (item) {
             item.setAttribute("aria-pressed", item === btn ? "true" : "false");
           });
+          focusDate = "";
+          var oldDetail = document.getElementById("event-detail");
+          if (oldDetail) { oldDetail.hidden = true; oldDetail.innerHTML = ""; }
+          if (location.search || location.hash) history.replaceState(null, "", "calendar.html");
           drawMonth();
         });
       });
@@ -1044,6 +1148,19 @@
             return "<p><b>" + esc(pair[0]) + ".</b> " + esc(pair[1]) + "</p>";
           }).join("");
         }
+        function extraHtml(ev) {
+          var calls = (ev.calls || []).filter(function (row) { return row && (row.ensemble || row.time); }).map(function (row) {
+            return esc((row.ensemble || "Students") + (row.time ? ": " + row.time : ""));
+          }).join("<br>");
+          var html = calls ? "<p><b>Call times.</b><br>" + calls + "</p>" : "";
+          [["Uniform", ev.uniform], ["Transportation", ev.transport], ["Equipment", ev.equipment], ["Leave", ev.depart], ["Return", ev.returnTime]].forEach(function (pair) {
+            if (pair[1]) html += "<p><b>" + esc(pair[0]) + ".</b> " + esc(pair[1]) + "</p>";
+          });
+          if (ev.itinerary) html += "<p><b>Itinerary.</b> " + esc(ev.itinerary) + "</p>";
+          var file = safeLink(ev.attachment);
+          if (file) html += '<p><a href="' + esc(file) + '">Open the attachment</a></p>';
+          return html;
+        }
         var id = "";
         try { id = decodeURIComponent((location.hash || "").replace(/^#/, "")); } catch (err) { id = ""; }
         var item = storyById(id);
@@ -1052,11 +1169,15 @@
           var status = eventStatus({ label: (item.title || "") + " " + (item.calLabel || ""), note: item.calNote || "" });
           var kicker = status || (past ? "This date has passed" : "Event");
           var calendarLink = item.cal ? '<p class="more"><a href="calendar.html?d=' + esc(item.cal) + '">Show it on the calendar</a></p>' : "";
+          var known = [item.title, item.when, item.calTime, item.calLocation];
+          var note = trimKnown(item.calNote, known);
+          var write = trimKnown(item.text, known.concat([note]));
           box.hidden = false;
           box.innerHTML = '<p class="kicker' + (status ? " flag-bad" : "") + '">' + esc(kicker) + "</p><h2>" + esc(item.title) + "</h2>" +
             rows([["When", item.when], ["Time", item.calTime], ["Where", item.calLocation]]) +
-            (item.calNote ? "<p>" + esc(item.calNote) + "</p>" : "") +
-            paragraphs(item.text) + (past ? "" : linkHtml(item)) + calendarLink +
+            extraHtml(item) +
+            (note ? paragraphs(note) : "") +
+            paragraphs(write) + (past ? "" : linkHtml(item)) + calendarLink +
             '<p class="updated">Times are Central time.</p>';
           return;
         }
@@ -1075,11 +1196,14 @@
         box.innerHTML = "<h2>" + esc(when) + "</h2>" + mark.events.map(function (ev) {
           var status = eventStatus(ev);
           var writeup = ev.href ? '<p><a href="' + esc(ev.href) + '">Full write-up</a></p>' : "";
+          var known = [eventName(ev.label), ev.time, ev.location];
+          var note = trimKnown(ev.note, known);
           return '<article class="card">' + (status ? '<p class="kicker flag-bad">' + esc(status) + "</p>" : "") +
             "<h3>" + esc(eventName(ev.label)) + "</h3>" +
             rows([["Time", ev.time], ["Where", ev.location]]) +
-            (ev.note ? "<p>" + esc(ev.note) + "</p>" : "") + writeup + "</article>";
-        }).join("") + '<p class="updated">Times are Central time. Call time, what to wear, and bus notes show here only when a director has written them on that date.</p>';
+            extraHtml(ev) +
+            (note ? "<p>" + esc(note) + "</p>" : "") + writeup + "</article>";
+        }).join("") + '<p class="updated">Times are Central time.</p>';
       }
       window.addEventListener("hashchange", showEventDetail);
       showEventDetail();
@@ -1196,9 +1320,32 @@
     var signup = safeLink(data.helpUrl) || safeLink(helpPanel.link);
     var volunteerBox = document.getElementById("volunteer-box");
     if (volunteerBox) {
-      var body = helpPanel.text ? paragraphs(helpPanel.text) : "<p>No volunteer sign-up is open right now.</p>";
-      var button = signup ? '<p><a class="action solid" href="' + esc(signup) + '">Open the sign-up</a></p>' : "";
-      volunteerBox.innerHTML = body + button;
+      var today = todayKey();
+      var jobs = (data.volunteers || []).filter(function (item) {
+        if (!item || item.archived) return false;
+        if (!(item.event || item.instructions)) return false;
+        if (item.expires && item.expires < today) return false;
+        return isShown(item);
+      }).sort(function (a, b) { return String(a.date || "9999") < String(b.date || "9999") ? -1 : 1; });
+      if (jobs.length) {
+        volunteerBox.innerHTML = jobs.map(function (item) {
+          var bits = [];
+          if (item.date) bits.push(prettyDay(item.date));
+          if (item.kind) bits.push(item.kind);
+          if (item.needed) bits.push(item.needed + " needed");
+          if (item.shift) bits.push(item.shift);
+          var href = safeLink(item.link);
+          var button = href ? '<p><a class="action solid" href="' + esc(href) + '">Open the sign-up</a></p>' : "";
+          var cal = /^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? '<p><a href="calendar.html?d=' + esc(item.date) + '">See it on the calendar</a></p>' : "";
+          return '<article class="card"><h2>' + esc(item.event || "Help needed") + "</h2>" +
+            (bits.length ? "<p>" + esc(bits.join(" · ")) + "</p>" : "") +
+            (item.instructions ? paragraphs(item.instructions) : "") + button + cal + "</article>";
+        }).join("");
+      } else {
+        var body = helpPanel.text ? paragraphs(helpPanel.text) : "<p>No volunteer sign-up is open right now.</p>";
+        var button = signup ? '<p><a class="action solid" href="' + esc(signup) + '">Open the sign-up</a></p>' : "";
+        volunteerBox.innerHTML = body + button;
+      }
     }
     var urgent = document.getElementById("home-help");
     if (urgent) {
@@ -1322,8 +1469,37 @@
   addBoostersLink();
   addVolunteerLink();
 
-  fetch("updates.json?v=50", { cache: "no-store" })
-    .then(function (r) { return r.json(); })
-    .then(paint)
-    .catch(function () {});
+  function stagedPreview() {
+    try {
+      var raw = sessionStorage.getItem("chs-site-preview");
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (err) {
+      return null;
+    }
+  }
+  function showPreviewBanner() {
+    if (document.getElementById("preview-banner")) return;
+    var bar = document.createElement("div");
+    bar.className = "preview-banner";
+    bar.id = "preview-banner";
+    bar.innerHTML = "<p>This is a preview. Parents do not see it until it is published.</p><button type=\"button\" id=\"leave-preview\">Leave preview</button>";
+    document.body.insertBefore(bar, document.body.firstChild);
+    var leave = document.getElementById("leave-preview");
+    if (leave) leave.addEventListener("click", function () {
+      sessionStorage.removeItem("chs-site-preview");
+      location.reload();
+    });
+  }
+  var staged = stagedPreview();
+  if (staged) {
+    window.__chsPreview = true;
+    showPreviewBanner();
+    paint(staged);
+  } else {
+    fetch("updates.json?v=50", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(paint)
+      .catch(function () {});
+  }
 })();

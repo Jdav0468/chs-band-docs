@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Committee · CHS Band Boosters</title>
-  <link rel="stylesheet" href="styles.css?v=98">
+  <link rel="stylesheet" href="styles.css?v=100">
   <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png?v=2">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
@@ -2307,6 +2307,19 @@
           else if (!came) pct.textContent = " Profit percentage is not calculated when gross revenue is 0.";
           else pct.textContent = " Profit percentage " + (Math.round(((came - cost) / came) * 1000) / 10) + "%.";
         }
+        ensureFundTools(liveFund);
+        var yearBox = liveFund.querySelector("#fund-year");
+        if (!yearBox) {
+          yearBox = document.createElement("div");
+          yearBox.id = "fund-year";
+          yearBox.className = "money-card no-print";
+          liveFund.appendChild(yearBox);
+        }
+        var yearHtml = fundYearHtml();
+        yearBox.innerHTML = yearHtml || "<h2>School-year totals</h2><p>Totals from saved fundraising reports show here. Nothing is saved yet.</p>";
+        var meter = liveFund.querySelector(".meter span");
+        var goalN = readMoney(fieldText(liveFund, "goal"));
+        if (meter) meter.style.width = (goalN ? Math.max(0, Math.min(100, Math.round((came / goalN) * 100))) : 0) + "%";
         var prod = liveFund.querySelector("#product-total");
         if (prod) {
           var rows = readProducts(liveFund);
@@ -2322,8 +2335,145 @@
       }
       paintSignin();
     }
+    function readFundBook() {
+      var node = document.getElementById("fund-book");
+      var book = { goals: {}, rows: [] };
+      if (!node) return book;
+      try {
+        var parsed = JSON.parse(node.textContent || "{}");
+        if (parsed && typeof parsed === "object") {
+          book.goals = parsed.goals || {};
+          book.rows = Array.isArray(parsed.rows) ? parsed.rows : [];
+        }
+      } catch (err) {}
+      return book;
+    }
+    function writeFundBook(book) {
+      var papers = document.getElementById("papers");
+      if (!papers) return;
+      var node = document.getElementById("fund-book");
+      if (!node) {
+        node = document.createElement("script");
+        node.type = "application/json";
+        node.id = "fund-book";
+        papers.appendChild(node);
+      }
+      node.textContent = JSON.stringify(book);
+    }
+    function schoolYearLabel(dateText, typed) {
+      var given = String(typed || "").trim();
+      if (given) return given;
+      var text = String(dateText || "");
+      var year = 0;
+      var month = 0;
+      var iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) {
+        year = Number(iso[1]);
+        month = Number(iso[2]);
+      } else {
+        var names = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+        var words = text.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+(\d{4})/i);
+        if (words) {
+          month = names.indexOf(words[1].toLowerCase()) + 1;
+          year = Number(words[2]);
+        }
+      }
+      if (!year || !month) return "";
+      var start = month >= 7 ? year : year - 1;
+      return start + "-" + String((start + 1) % 100).padStart(2, "0");
+    }
+    function rememberFundRow(form, row) {
+      var year = schoolYearLabel(row.date, row.year);
+      if (!row.name || !year) return;
+      var book = readFundBook();
+      var key = year + "|" + row.date + "|" + String(row.name).toLowerCase();
+      var next = {
+        year: year,
+        date: row.date,
+        name: row.name,
+        gross: row.came || "",
+        expenses: row.cost || "",
+        collected: row.collected || "",
+        outstanding: row.outstanding || "",
+        deposits: row.deposits || "",
+        goal: row.goal || "",
+        status: row.status || ""
+      };
+      var replaced = false;
+      book.rows = book.rows.map(function (item) {
+        var itemKey = (item.year || "") + "|" + (item.date || "") + "|" + String(item.name || "").toLowerCase();
+        if (itemKey !== key) return item;
+        replaced = true;
+        return next;
+      });
+      if (!replaced) book.rows.push(next);
+      var annual = fieldText(form, "annual");
+      if (annual && moneyOk(annual)) book.goals[year] = annual;
+      writeFundBook(book);
+    }
+    function fundYearHtml() {
+      var book = readFundBook();
+      var byYear = {};
+      book.rows.forEach(function (row) {
+        if (!row || !row.year || !row.name) return;
+        if (!byYear[row.year]) byYear[row.year] = [];
+        byYear[row.year].push(row);
+      });
+      var years = Object.keys(byYear).sort();
+      if (!years.length) return "";
+      function sum(list, key) {
+        var n = 0;
+        var any = false;
+        list.forEach(function (row) {
+          if (String(row[key] || "").trim()) {
+            any = true;
+            n += readMoney(row[key]);
+          }
+        });
+        return any ? n : null;
+      }
+      var body = years.map(function (year) {
+        var list = byYear[year];
+        var gross = sum(list, "gross");
+        var expenses = sum(list, "expenses");
+        var collected = sum(list, "collected");
+        var net = (gross == null && expenses == null) ? null : (gross || 0) - (expenses || 0);
+        var goal = book.goals[year] ? readMoney(book.goals[year]) : 0;
+        return "<tr><td>" + escHtml(year) + "</td><td>" + (gross == null ? "—" : escHtml(moneyText(gross))) + "</td><td>" + (expenses == null ? "—" : escHtml(moneyText(expenses))) + "</td><td>" + (net == null ? "—" : escHtml(moneyText(net))) + "</td><td>" + (collected == null ? "—" : escHtml(moneyText(collected))) + "</td><td>" + (goal ? escHtml(moneyText(goal)) : "—") + "</td></tr>";
+      }).join("");
+      var bars = "";
+      years.forEach(function (year) {
+        var goal = book.goals[year] ? readMoney(book.goals[year]) : 0;
+        var gross = sum(byYear[year], "gross");
+        if (!goal || gross == null) return;
+        var pct = Math.max(0, Math.min(100, Math.round((gross / goal) * 100)));
+        bars += "<p>" + escHtml(year) + " is " + pct + "% of the annual goal.</p><div class=\"meter\" aria-label=\"" + escHtml(year) + " progress\"><span style=\"width:" + pct + "%\"></span></div>";
+      });
+      var compare = years.length > 1 ? "" : "<p>A previous school year is added here after a report from that year is saved.</p>";
+      return "<h2>School-year totals</h2><table class=\"year-table\"><thead><tr><th>School year</th><th>Gross</th><th>Expenses</th><th>Net</th><th>Collected</th><th>Annual goal</th></tr></thead><tbody>" + body + "</tbody></table>" + bars + compare;
+    }
+    function ensureFundTools(form) {
+      if (!form || form.querySelector("[name='goal']")) return;
+      var block = document.createElement("div");
+      block.className = "fund-tools no-print";
+      block.innerHTML = '<h2>Goal and collections</h2>' +
+        '<label>School year<input name="year" placeholder="2026-27"></label>' +
+        '<label>Goal for this fundraiser<input name="goal" inputmode="decimal"></label>' +
+        '<label>Annual goal for this school year<input name="annual" inputmode="decimal"></label>' +
+        '<div class="meter" aria-label="Goal progress"><span></span></div>' +
+        '<label>Amount collected<input name="collected" inputmode="decimal"></label>' +
+        '<label>Still to collect<input name="outstanding" inputmode="decimal"></label>' +
+        '<label>Deposits<input name="deposits" inputmode="decimal"></label>' +
+        '<label>Status<select name="status"><option>Not started</option><option>In progress</option><option>Finished</option></select></label>' +
+        '<p>These amounts stay on this committee page. They are not posted on the public fundraising page.</p>' +
+        '<h2>Public wording</h2>' +
+        '<label class="check"><input name="publishPublic" type="checkbox"> Also put the name and date on the public fundraising page. Do not send the dollar amounts.</label>' +
+        '<label>Public description<textarea name="publicText"></textarea></label>' +
+        '<p><button type="button" class="text-btn" id="copy-fundraiser">Copy this fundraiser for another year</button></p>';
+      form.appendChild(block);
+    }
     function clearFields(form) {
-      form.querySelectorAll("input, textarea").forEach(function (el) {
+      form.querySelectorAll("input, textarea, select").forEach(function (el) {
         if (el.type === "radio" || el.type === "checkbox") el.checked = false;
         else el.value = "";
       });
@@ -2682,6 +2832,16 @@
       }
       var goes = fieldText(form, "goes");
       var note = fieldText(form, "note");
+      var goal = fieldText(form, "goal");
+      var collected = fieldText(form, "collected");
+      var outstanding = fieldText(form, "outstanding");
+      var deposits = fieldText(form, "deposits");
+      var year = fieldText(form, "year");
+      var status = fieldText(form, "status");
+      var publicText = fieldText(form, "publicText");
+      var annual = fieldText(form, "annual");
+      var publishBox = form.querySelector('[name="publishPublic"]');
+      var doPublish = !!(publishBox && publishBox.checked);
       var products = readProducts(form);
       if (products.some(function (row) { return !moneyOk(row.price) || !moneyOk(row.vendor) || !moneyOk(row.qty); })) {
         sayPaper("Type each product price, vendor cost, and quantity as a number. Leave a line blank if you are not using it.", true);
@@ -2697,12 +2857,14 @@
         productTable += "</tbody></table><p>Product profit is not added into net profit unless those totals were typed above.</p>";
       }
       var title = date + " " + name;
-      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Fundraiser name", name) + labeled("Gross revenue", moneyText(readMoney(cameRaw))) + labeled("Total expenses", costRaw ? moneyText(readMoney(costRaw)) : "—") + labeled("Net profit", moneyText(left)) + labeled("Where the profit goes", goes) + productTable + noteBlock(note)), { sheet: "fundraiser", date: date, name: name, came: cameRaw, cost: costRaw, goes: goes, note: note, products: products });
+      rememberFundRow(form, { date: date, name: name, came: cameRaw, cost: costRaw, goal: goal, collected: collected, outstanding: outstanding, deposits: deposits, year: year, status: status });
+      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Fundraiser name", name) + labeled("Gross revenue", moneyText(readMoney(cameRaw))) + labeled("Total expenses", costRaw ? moneyText(readMoney(costRaw)) : "—") + labeled("Net profit", moneyText(left)) + labeled("Goal", goal) + labeled("Collected", collected) + labeled("Outstanding", outstanding) + labeled("Deposits", deposits) + labeled("Where the profit goes", goes) + productTable + noteBlock(note)), { sheet: "fundraiser", date: date, name: name, came: cameRaw, cost: costRaw, goes: goes, note: note, products: products, goal: goal, collected: collected, outstanding: outstanding, deposits: deposits, year: year, status: status, publicText: publicText, annual: annual });
       var result = await saveFilledSheet("part-file-fund", "part-file-fund", title, page, function () {
         clearFields(form);
         writeProducts(form, []);
         paintMoneyForms();
       }, "part-fundraiser");
+      if (result === "saved" && doPublish) publishFundPublic(name, date, publicText);
       if (result === "restore") {
         setField(form, "date", date);
         setField(form, "name", name);
@@ -2710,11 +2872,51 @@
         setField(form, "cost", costRaw);
         setField(form, "goes", goes);
         setField(form, "note", note);
+        setField(form, "goal", goal);
+        setField(form, "collected", collected);
+        setField(form, "outstanding", outstanding);
+        setField(form, "deposits", deposits);
+        setField(form, "year", year);
+        setField(form, "status", status);
+        setField(form, "publicText", publicText);
+        setField(form, "annual", annual);
+        if (publishBox) publishBox.checked = doPublish;
         writeProducts(form, products);
         paintMoneyForms();
       }
     }
 
+    async function publishFundPublic(name, when, text) {
+      try {
+        var remote = await githubText("updates.json");
+        var data = JSON.parse(remote);
+        data.fundraisers = data.fundraisers || [];
+        var item = data.fundraisers.filter(function (row) { return row && row.title === name && !row.past; })[0];
+        if (!item) {
+          item = { id: "fund-" + Date.now(), title: name, link: "", linkLabel: "", onHome: false, homeText: "", cal: "", calLabel: "", text: "" };
+          data.fundraisers.push(item);
+        }
+        item.title = name;
+        item.when = when || item.when || "";
+        if (text) {
+          item.text = text;
+          item.homeText = String(text).split("\n")[0];
+        }
+        item.past = false;
+        item.draft = false;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(when || "")) {
+          item.cal = when;
+          item.calLabel = name;
+        }
+        var body = JSON.stringify(data, null, 2) + "\n";
+        var password = window.EditorLog ? EditorLog.readPassword() : "";
+        var saved = window.EditorLog ? await EditorLog.saveFiles(password, "", "Publish fundraiser wording (" + name + ")", [{ path: "updates.json", content: body }], { kind: "website" }) : { ok: false };
+        if (!saved.ok) sayPaper("The report was saved. The public page was not updated.", true);
+        else sayPaper("The report was saved. The public fundraising page will show the name and date, not the dollar amounts.");
+      } catch (err) {
+        sayPaper("The report was saved. The public page was not updated.", true);
+      }
+    }
     async function saveThisMeeting() {
       var form = document.getElementById("part-minutes");
       if (!form) return;
@@ -3062,6 +3264,15 @@
         setField(form, "cost", data.cost);
         setField(form, "goes", data.goes);
         setField(form, "note", data.note);
+        ensureFundTools(form);
+        setField(form, "goal", data.goal);
+        setField(form, "collected", data.collected);
+        setField(form, "outstanding", data.outstanding);
+        setField(form, "deposits", data.deposits);
+        setField(form, "year", data.year);
+        setField(form, "status", data.status);
+        setField(form, "publicText", data.publicText);
+        setField(form, "annual", data.annual);
         writeProducts(form, data.products || []);
         paintMoneyForms();
       } else if (sheet === "votes") {
@@ -3554,7 +3765,7 @@
         article.id = "sheet-desk";
         article.className = "desk-sheet";
         article.hidden = true;
-        article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-actions" id="desk-actions"></div><div class="desk-grid"><section class="desk-card"><h2>Upcoming meetings</h2><div id="desk-meetings"></div></section><section class="desk-card"><h2>Upcoming events</h2><div id="desk-events"></div></section><section class="desk-card"><h2>Fundraisers</h2><div id="desk-funds"></div></section><section class="desk-card"><h2>Deadlines</h2><div id="desk-deadlines"></div></section><section class="desk-card"><h2>Volunteers</h2><div id="desk-help"></div></section><section class="desk-card"><h2>Documents saved here</h2><div id="desk-docs"></div></section><section class="desk-card"><h2>Public website</h2><div id="desk-site"></div></section><section class="desk-card"><h2>Treasurer</h2><div id="desk-money"></div></section><section class="desk-card"><h2>Tasks and announcements</h2><div id="desk-tasks"></div></section><section class="desk-card desk-wide"><h2>What this website cannot do yet</h2><div id="desk-limits"></div></section></div>';
+        article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-grid"><section class="desk-card"><h2>Upcoming meetings</h2><div id="desk-meetings"></div></section><section class="desk-card"><h2>Upcoming events</h2><div id="desk-events"></div></section><section class="desk-card"><h2>Fundraising</h2><div id="desk-funds"></div></section><section class="desk-card"><h2>Deadlines</h2><div id="desk-deadlines"></div></section><section class="desk-card"><h2>Volunteers</h2><div id="desk-help"></div></section><section class="desk-card"><h2>Director requests</h2><div id="desk-requests"></div></section><section class="desk-card"><h2>Tasks</h2><div id="desk-tasks"></div></section><section class="desk-card"><h2>Treasurer</h2><div id="desk-money"></div></section><section class="desk-card"><h2>Documents saved here</h2><div id="desk-docs"></div></section><section class="desk-card"><h2>Recent website changes</h2><div id="desk-site"></div></section></div>';
         box.insertBefore(article, box.firstChild);
       }
       var nav = box.querySelector(".sheet-nav");
@@ -3634,7 +3845,6 @@
         });
         html += "</section>";
       });
-      html += '<p class="side-note">Anyone with the committee password can open every section. This website does not have separate officer accounts.</p>';
       side.innerHTML = html;
     }
     function openCommitteePart(sheet, part) {
@@ -3655,7 +3865,10 @@
       var who = whoBox ? whoBox.value.trim() : "";
       if (hello) hello.textContent = who ? "Hello, " + who : "Committee dashboard";
       var sub = document.getElementById("desk-who");
-      if (sub) sub.textContent = who ? "This is the name you typed at login. It is not a separate account, and it is not checked against a roster." : "Type your name before you log in so a saved page can show who entered it.";
+      if (sub) {
+        sub.hidden = !!who;
+        sub.textContent = who ? "" : "Type your name before you log in so a saved page can show who entered it.";
+      }
       var actions = document.getElementById("desk-actions");
       if (actions && !actions.childNodes.length) {
         [
@@ -3691,12 +3904,14 @@
           : "<p>No saved documents are in the folders yet.</p>";
       }
       var money = document.getElementById("desk-money");
-      if (money) money.innerHTML = "<p>Beginning balance, income, expenses, and ending balance stay on the treasurer report. This page does not add those reports together, and it does not show a bank balance.</p>";
-      var tasks = document.getElementById("desk-tasks");
-      if (tasks) tasks.innerHTML = "<p>No assigned-task list is stored here. Write action items in the meeting notes.</p><p>No extra announcement is posted on the home page unless one was saved on Update website.</p>";
-      var limits = document.getElementById("desk-limits");
-      if (limits) limits.innerHTML = "<p>Separate logins, password recovery, a code sent to a phone, a private membership list, a bank ledger, assigned tasks, document recovery, and scheduled publishing need a private database. This website does not have one. Do not put bank passwords or card numbers on the Logins page. The band store stays closed until someone checks the store box on Update website. The 501(c)(3) letter is not here.</p>";
-      fetch("updates.json?v=50", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
+      if (money) {
+        var form = document.getElementById("part-treasurer");
+        var start = form ? fieldText(form, "start") : "";
+        money.innerHTML = start
+          ? "<p>Beginning balance on the open report: " + escHtml(start) + ". Income, expenses, and the ending balance are on the treasurer report.</p>"
+          : "<p>Open Treasurer to enter the beginning balance, income, and expenses.</p>";
+      }
+      fetch("updates.json?v=51", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
         paintPublicDesk(data || {});
       }).catch(function () {
         var events = document.getElementById("desk-events");
@@ -3706,8 +3921,32 @@
         var when = data && data.website && spokenStamp(data.website.at);
         var site = document.getElementById("desk-site");
         if (!site) return;
-        site.innerHTML = "<p>" + (when ? "Last published " + escHtml(when) + ". " : "") + "Update website publishes straight to the public site. There is no draft and no scheduled publish. Committee papers stay on this page.</p>";
+        site.innerHTML = "<p>" + (when ? "Last published " + escHtml(when) + "." : "No publish time is stored yet.") + "</p>";
       }).catch(function () {});
+    }
+    function nextIso(iso) {
+      var parts = String(iso || "").split("-");
+      if (parts.length < 3) return "";
+      var next = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + 1));
+      return next.toISOString().slice(0, 10);
+    }
+    function groupRuns(items) {
+      var groups = [];
+      items.forEach(function (item) {
+        var label = item.label || item.title || "";
+        var prev = groups[groups.length - 1];
+        if (prev && prev.label === label && nextIso(prev.end) === item.date) {
+          prev.end = item.date;
+          return;
+        }
+        groups.push({ start: item.date, end: item.date, label: label, time: item.time || "", location: item.location || "" });
+      });
+      return groups;
+    }
+    function rangeLabel(group) {
+      var start = spokenDay(group.start);
+      if (!group.end || group.end === group.start) return start;
+      return start + " – " + spokenDay(group.end);
     }
     function paintPublicDesk(data) {
       var today = chicagoDayKey();
@@ -3715,46 +3954,93 @@
         return item && item.date && item.date >= today && !item.school;
       }).sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
       var meetings = upcoming.filter(function (item) { return /booster meeting/i.test(item.label || ""); });
-      var events = upcoming.filter(function (item) { return !/booster meeting/i.test(item.label || ""); }).slice(0, 6);
+      var events = groupRuns(upcoming.filter(function (item) { return !/booster meeting/i.test(item.label || ""); })).slice(0, 6);
       function whenLine(item) {
         var bits = [escHtml(spokenDay(item.date)), escHtml(item.label || "")];
         if (item.time) bits.push(escHtml(item.time));
         if (item.location) bits.push(escHtml(item.location));
         return bits.filter(Boolean).join(" · ");
       }
+      function groupLine(group) {
+        var bits = [escHtml(rangeLabel(group)), escHtml(group.label || "")];
+        if (group.time) bits.push(escHtml(group.time));
+        if (group.location) bits.push(escHtml(group.location));
+        return bits.filter(Boolean).join(" · ");
+      }
       var meetBox = document.getElementById("desk-meetings");
       if (meetBox) meetBox.innerHTML = meetings.length ? listHtml(meetings.map(whenLine)) : "<p>No booster meeting is on the public calendar after today.</p>";
       var eventBox = document.getElementById("desk-events");
-      if (eventBox) eventBox.innerHTML = events.length ? listHtml(events.map(whenLine)) : "<p>No other band event is on the public calendar after today.</p>";
-      var funds = data.fundraisers || [];
+      if (eventBox) eventBox.innerHTML = events.length ? listHtml(events.map(groupLine)) : "<p>No other band event is on the public calendar after today.</p>";
+      var fundForm = document.getElementById("part-fundraiser");
+      var came = fundForm ? fieldText(fundForm, "came") : "";
+      var cost = fundForm ? fieldText(fundForm, "cost") : "";
+      var goal = fundForm ? fieldText(fundForm, "goal") : "";
+      var fundName = fundForm ? fieldText(fundForm, "name") : "";
+      var funds = (data.fundraisers || []).filter(function (item) { return item && !item.draft; });
       var openFunds = funds.filter(function (item) { return !item.past; });
-      var doneFunds = funds.filter(function (item) { return item.past; });
       var fundBox = document.getElementById("desk-funds");
       if (fundBox) {
+        var chart = "";
+        var cameN = readMoney(came);
+        var goalN = readMoney(goal);
+        if (fundName && (came || goal)) {
+          var pct = goalN ? Math.max(0, Math.min(100, Math.round((cameN / goalN) * 100))) : (cameN ? 100 : 0);
+          var net = cameN - readMoney(cost);
+          chart = "<p><b>" + escHtml(fundName) + "</b></p><p>Gross " + escHtml(came || "0") + (cost ? " · Expenses " + escHtml(cost) + " · Net " + escHtml(moneyText(net)) : "") + (goal ? " · Goal " + escHtml(goal) : "") + "</p>" +
+            (goalN ? '<div class="meter" aria-label="Progress"><span style="width:' + pct + '%"></span></div><p>' + pct + "% of the goal.</p>" : "");
+        }
         var lines = openFunds.map(function (item) {
-          return escHtml(item.title || "Fundraiser") + (item.when ? " · " + escHtml(item.when) : "") + ". No dollar total is posted.";
+          return escHtml(item.title || "Fundraiser") + (item.when ? " · " + escHtml(item.when) : "");
         });
-        fundBox.innerHTML = (lines.length ? "<p><b>On the public page</b></p>" + listHtml(lines) : "<p>No current fundraiser is marked on the public page.</p>")
-          + (doneFunds.length ? "<p>" + doneFunds.length + " earlier fundraisers stay in the public list as already happened. Their totals are not posted here.</p>" : "");
+        fundBox.innerHTML = chart + fundYearHtml() + (lines.length ? listHtml(lines) : "<p>No current fundraiser is on the public page.</p>");
       }
       var deadlines = [];
-      meetings.slice(0, 1).forEach(function (item) { deadlines.push("Booster meeting · " + whenLine(item)); });
+      function addDeadline(date, text) {
+        if (date) deadlines.push({ date: date, text: text });
+      }
+      meetings.forEach(function (item) { addDeadline(item.date, "Booster meeting · " + (item.label || "")); });
       openFunds.forEach(function (item) {
-        if (item.cal && item.cal >= today) deadlines.push(escHtml(item.title || "Fundraiser") + " · " + escHtml(spokenDay(item.cal)));
+        if (item.cal && item.cal >= today) addDeadline(item.cal, (item.title || "Fundraiser"));
       });
+      (data.tasks || []).forEach(function (item) {
+        if (item && item.due && !item.done) addDeadline(item.due, (item.title || "Task") + (item.who ? " · " + item.who : ""));
+      });
+      (data.requests || []).forEach(function (item) {
+        if (!item || item.status === "Done" || !item.deadline) return;
+        addDeadline(item.deadline, (item.title || item.kind || "Request"));
+      });
+      deadlines.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
       var due = document.getElementById("desk-deadlines");
-      if (due) due.innerHTML = (deadlines.length ? listHtml(deadlines) : "<p>No dated deadline is stored beyond the public calendar.</p>") + "<p>Filing dates are not entered here. Do not guess them.</p>";
+      if (due) {
+        var overdue = deadlines.filter(function (item) { return item.date < today; });
+        var ahead = deadlines.filter(function (item) { return item.date >= today; });
+        due.innerHTML = (overdue.length ? "<p><b>Overdue</b></p>" + listHtml(overdue.map(function (item) { return escHtml(spokenDay(item.date) + " · " + item.text); })) : "") +
+          (ahead.length ? listHtml(ahead.map(function (item) { return escHtml(spokenDay(item.date) + " · " + item.text); })) : "") +
+          (!deadlines.length ? "<p>No dated deadline is on the calendar, task list, or request list.</p>" : "");
+      }
       var help = document.getElementById("desk-help");
       if (help) {
-        help.innerHTML = data.helpUrl
-          ? "<p>A volunteer sign-up link is on the public site.</p><p><a href=\"volunteers.html\">Open the volunteer page</a></p>"
-          : "<p>No volunteer sign-up is open. The old winter concert sign-up is not on the public page.</p>";
+        var jobs = (data.volunteers || []).filter(function (item) {
+          return item && !item.archived && (item.event || item.instructions) && (!item.expires || item.expires >= today);
+        });
+        help.innerHTML = jobs.length ? listHtml(jobs.map(function (item) {
+          return escHtml((item.event || "Help") + (item.date ? " · " + spokenDay(item.date) : "") + (item.needed ? " · " + item.needed + " needed" : ""));
+        })) + '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "<p>No volunteer sign-up is open.</p>";
       }
-      var tasks = document.getElementById("desk-tasks");
-      var notes = data.homeNotes || [];
-      if (tasks) {
-        var extra = notes.length ? "<p>" + notes.length + " home page note" + (notes.length === 1 ? " is" : "s are") + " saved on Update website.</p>" : "<p>No extra announcement is posted on the home page.</p>";
-        tasks.innerHTML = "<p>No assigned-task list is stored here. Write action items in the meeting notes.</p>" + extra;
+      var requestBox = document.getElementById("desk-requests");
+      if (requestBox) {
+        var openReqs = (data.requests || []).filter(function (item) { return item && item.status !== "Done" && (item.title || item.kind); });
+        requestBox.innerHTML = openReqs.length ? listHtml(openReqs.map(function (item) {
+          return escHtml((item.kind ? item.kind + ": " : "") + (item.title || "") + (item.deadline ? " · due " + item.deadline : "") + (item.who ? " · " + item.who : "") + " · " + (item.status || "Open"));
+        })) + '<p><a href="update.html#work">Update requests</a></p>' : "<p>No open director request.</p>";
+      }
+      var taskBox = document.getElementById("desk-tasks");
+      if (taskBox) {
+        var openTasks = (data.tasks || []).filter(function (item) { return item && item.title && !item.done; });
+        taskBox.innerHTML = openTasks.length ? listHtml(openTasks.map(function (item) {
+          var late = item.due && item.due < today ? " · overdue" : "";
+          return escHtml(item.title + (item.due ? " · " + item.due : "") + (item.who ? " · " + item.who : "") + late);
+        })) : "<p>No open committee task.</p>";
       }
     }
     function ensureDocFilter(article) {
@@ -3820,7 +4106,19 @@
     });
     document.getElementById("papers").addEventListener("input", function () { paintMoneyForms(); });
     document.getElementById("papers").addEventListener("click", function (event) {
-      if (event.target.closest("#add-person")) { addPersonRow(); paintSignin(); return; }
+      if (event.target.closest("#copy-fundraiser")) {
+        var fund = document.getElementById("part-fundraiser");
+        if (!fund) return;
+        ["date", "came", "cost", "collected", "outstanding", "deposits"].forEach(function (name) {
+          var input = fund.querySelector('[name="' + name + '"]');
+          if (input) input.value = "";
+        });
+        var status = fund.querySelector('[name="status"]');
+        if (status) status.value = "Not started";
+        sayPaper("The name and goal stayed. Type the new date and the new amounts, then save.");
+        paintMoneyForms();
+        return;
+      }
       if (event.target.closest("#add-vote")) { addVoteBlock(); return; }
       if (event.target.closest(".remove-motion")) { removeMotion(event.target.closest(".remove-motion")); return; }
       if (event.target.closest("#add-product")) { addProductRow(); return; }

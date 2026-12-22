@@ -6,13 +6,14 @@
   var DIRECTOR_PASS = "f5d8bc512525869da95598b9cdf947bd36f8708b6f7bd01a8278c43c53ad728a";
   var data = { helpUrl: "", news: [], fundraisers: [], notes: [] };
   var loadedCanon = "";
+  var loadedText = "";
   function canon(text) {
     try { return JSON.stringify(JSON.parse(text)); } catch (err) { return ""; }
   }
   function decode64(b64) {
     return decodeURIComponent(escape(atob(String(b64).replace(/\s/g, ""))));
   }
-  var hashView = { "#calendar": "calendar", "#tabs": "tabs", "#store": "store", "#facebook": "facebook", "#fund": "fund", "#parents": "parents", "#contact": "contact", "#home": "home" };
+  var hashView = { "#calendar": "calendar", "#tabs": "tabs", "#store": "store", "#facebook": "facebook", "#fund": "fund", "#parents": "parents", "#contact": "contact", "#home": "home", "#work": "work" };
   var view = hashView[location.hash] || "home";
   var editorDirty = false;
   function markDirty() {
@@ -157,6 +158,7 @@
     readCopy();
     readStoreSwitch();
     readDayEditor();
+    readWork();
     document.querySelectorAll("#preview article.live").forEach(function (card) {
       var kind = card.getAttribute("data-kind");
       if (!kind) return;
@@ -243,6 +245,7 @@
           var logoNew = card.querySelector(".f-logo");
           if (logoNew && logoNew.checked) made.imageKind = "logo";
         }
+        readTiming(card, made);
         if (kind === "store") data[name].unshift(made);
         else data[name].push(made);
         if (kind !== "person" && kind !== "panel" && kind !== "job" && onHome) {
@@ -301,6 +304,7 @@
         if (logoNow && logoNow.checked) item.imageKind = "logo";
         else delete item.imageKind;
       }
+      readTiming(card, item);
     });
     document.querySelectorAll(".day.mark[data-id] span").forEach(function (span) {
       var id = span.parentNode.getAttribute("data-id");
@@ -313,6 +317,21 @@
   }
   function moves() {
     return '<p class="mini"><button type="button" class="text-btn up">Move up</button> <button type="button" class="text-btn down">Move down</button> <button type="button" class="text-btn remove">Take this off</button></p>';
+  }
+  function publishFields(item) {
+    item = item || {};
+    return '<label class="check"><input class="f-draft" type="checkbox"' + (item.draft ? " checked" : "") + "> Draft only. It stays off the public site.</label>" +
+      '<label>Show on the public site starting<input class="f-publish" type="date" value="' + esc(item.publishOn || "") + '"></label>' +
+      '<label>Take it off the public site after<input class="f-expire" type="date" value="' + esc(item.expires || "") + '"></label>';
+  }
+  function readTiming(card, item) {
+    var draft = card.querySelector(".f-draft");
+    var start = card.querySelector(".f-publish");
+    var end = card.querySelector(".f-expire");
+    if (!draft && !start && !end) return;
+    item.draft = !!(draft && draft.checked);
+    item.publishOn = start ? start.value : "";
+    item.expires = end ? end.value : "";
   }
   function liveCard(item, kind) {
     if (kind === "letter") {
@@ -376,6 +395,8 @@
       '<label><span class="where">Details</span><p class="body" contenteditable="true">' + esc(item.text) + "</p></label>" +
       (kind === "fund" ? fundPicture(item) : "") +
       '<label><span class="where">Link, if you have one</span><input class="f-link" value="' + esc(item.link || "") + '"></label>' +
+      publishFields(item) +
+      (kind === "fund" ? '<p class="mini"><button type="button" class="text-btn copy-year">Copy for another year</button></p>' : "") +
       moves() + "</article>";
   }
   function fundPicture(item) {
@@ -434,7 +455,15 @@
         show: bestLabel(item),
         time: item.calTime || (match && match.time) || "",
         location: item.calLocation || (match && match.location) || "",
-        note: item.calNote || (match && match.note) || ""
+        note: item.calNote || (match && match.note) || "",
+        calls: (item.calls && item.calls.length) ? item.calls : ((match && match.calls) || []),
+        uniform: item.uniform || (match && match.uniform) || "",
+        transport: item.transport || (match && match.transport) || "",
+        equipment: item.equipment || (match && match.equipment) || "",
+        depart: item.depart || (match && match.depart) || "",
+        returnTime: item.returnTime || (match && match.returnTime) || "",
+        itinerary: item.itinerary || (match && match.itinerary) || "",
+        attachment: item.attachment || (match && match.attachment) || ""
       });
     }
     (data.news || []).forEach(function (item) { addStory("news", item); });
@@ -443,13 +472,19 @@
       if (item.date !== key || !item.label) return;
       var covered = list.some(function (row) { return loose(row.oldLabel, item.label) || loose(row.show, item.label); });
       if (covered) return;
-      list.push({ source: "date", index: index, oldDate: item.date, oldLabel: item.label, show: item.label, time: item.time || "", location: item.location || "", note: item.note || "", school: !!item.school });
+      list.push({ source: "date", index: index, oldDate: item.date, oldLabel: item.label, show: item.label, time: item.time || "", location: item.location || "", note: item.note || "", school: !!item.school, calls: item.calls || [], uniform: item.uniform || "", transport: item.transport || "", equipment: item.equipment || "", depart: item.depart || "", returnTime: item.returnTime || "", itinerary: item.itinerary || "", attachment: item.attachment || "" });
     });
     return list;
   }
   function todayKey() {
-    var d = new Date();
-    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+    var y = 2026, m = 12, d = 1;
+    parts.forEach(function (part) {
+      if (part.type === "year") y = Number(part.value);
+      if (part.type === "month") m = Number(part.value);
+      if (part.type === "day") d = Number(part.value);
+    });
+    return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
   }
   function clockLabel(value) {
     if (!/^\d{2}:\d{2}$/.test(value || "")) return "";
@@ -529,6 +564,7 @@
           item.time = newTime;
           item.location = newWhere;
           item.note = newNote;
+          assignExtras(item, rowEl);
           var schoolBox = rowEl.querySelector(".day-school");
           if (schoolBox) item.school = schoolBox.checked;
         }
@@ -544,6 +580,7 @@
     item.calTime = newTime;
     item.calLocation = newWhere;
     item.calNote = newNote;
+    assignExtras(item, rowEl);
     if (!item.title || item.title === previous) item.title = newLabel;
     if (!item.when || /^(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday),/.test(item.when)) item.when = spoken(newDate);
     (data.dates || []).forEach(function (entry) {
@@ -553,6 +590,7 @@
         entry.time = newTime;
         entry.location = newWhere;
         entry.note = newNote;
+        assignExtras(entry, rowEl);
       }
     });
   }
@@ -579,6 +617,64 @@
       return !(entry.date === oldDate && (entry.label === oldLabel || loose(entry.label, oldLabel) || loose(entry.label, previous)));
     });
   }
+  function parseCalls(text) {
+    return String(text || "").split(/\n+/).map(function (line) {
+      line = line.trim();
+      if (!line) return null;
+      var match = line.match(/^(.*?)(\d{1,2}(?::\d{2})?\s*(?:a|p)\.?m\.?.*)$/i);
+      if (match && match[1].trim()) return { ensemble: match[1].replace(/[,:\-–]+$/, "").trim(), time: match[2].trim() };
+      return { ensemble: line, time: "" };
+    }).filter(Boolean);
+  }
+  function callsText(list) {
+    return (list || []).map(function (row) {
+      return [row.ensemble, row.time].filter(Boolean).join(" ");
+    }).join("\n");
+  }
+  function assignExtras(item, root) {
+    if (!item || !root) return;
+    var calls = root.querySelector(".x-calls");
+    if (calls) item.calls = parseCalls(calls.value);
+    ["uniform", "transport", "equipment", "depart", "itinerary", "attachment"].forEach(function (name) {
+      var input = root.querySelector(".x-" + name);
+      if (input) item[name] = input.value.trim();
+    });
+    var back = root.querySelector(".x-return");
+    if (back) item.returnTime = back.value.trim();
+  }
+  function extraFields(item, prefix) {
+    item = item || {};
+    prefix = prefix || "x";
+    return '<details class="more-details"><summary>Call times, uniform, bus, and files</summary>' +
+      '<label>Call times. One ensemble per line, such as Jazz Lab 5:00 PM<textarea class="' + prefix + '-calls">' + esc(callsText(item.calls)) + "</textarea></label>" +
+      '<label>Uniform<input class="' + prefix + '-uniform" value="' + esc(item.uniform || "") + '"></label>' +
+      '<label>Transportation<input class="' + prefix + '-transport" value="' + esc(item.transport || "") + '"></label>' +
+      '<label>Equipment<input class="' + prefix + '-equipment" value="' + esc(item.equipment || "") + '"></label>' +
+      '<label>Departure<input class="' + prefix + '-depart" value="' + esc(item.depart || "") + '"></label>' +
+      '<label>Return<input class="' + prefix + '-return" value="' + esc(item.returnTime || "") + '"></label>' +
+      '<label>Itinerary<textarea class="' + prefix + '-itinerary">' + esc(item.itinerary || "") + "</textarea></label>" +
+      '<label>Attachment link<input class="' + prefix + '-attachment" value="' + esc(item.attachment || "") + '" placeholder="https://"></label></details>';
+  }
+  function addDays(iso, days) {
+    var parts = iso.split("-");
+    var next = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + days));
+    return next.toISOString().slice(0, 10);
+  }
+  function addWeeklyCopies(source, until) {
+    if (!source || !/^\d{4}-\d{2}-\d{2}$/.test(until || "") || until <= source.date) return;
+    var cursor = addDays(source.date, 7);
+    var guard = 0;
+    while (cursor <= until && guard < 40) {
+      var same = (data.dates || []).some(function (item) { return item.date === cursor && item.label === source.label; });
+      if (!same) {
+        var copy = JSON.parse(JSON.stringify(source));
+        copy.date = cursor;
+        data.dates.push(copy);
+      }
+      cursor = addDays(cursor, 7);
+      guard += 1;
+    }
+  }
   function readQuickAdd() {
     var nameEl = document.getElementById("quick-name");
     var dateEl = document.getElementById("quick-date");
@@ -594,8 +690,10 @@
     var same = data.dates.some(function (item) { return item.date === date && item.label === name; });
     if (!same) {
       var made = { date: date, label: name, time: time, location: where, note: note };
+      assignExtras(made, document.getElementById("quick-add"));
       if (school && school.checked) made.school = true;
       data.dates.push(made);
+      addWeeklyCopies(made, (document.getElementById("quick-until") || {}).value);
     }
     nameEl.value = "";
     dateEl.value = "";
@@ -604,6 +702,12 @@
     document.getElementById("quick-where").value = "";
     document.getElementById("quick-note").value = "";
     if (school) school.checked = false;
+    var quick = document.getElementById("quick-add");
+    if (quick) quick.querySelectorAll("textarea, input").forEach(function (input) {
+      if (input.id === "quick-school") return;
+      if (input.type === "checkbox") input.checked = false;
+      else input.value = "";
+    });
     pickedDay = date;
     showMonthOf(date);
   }
@@ -629,8 +733,10 @@
         var same = data.dates.some(function (item) { return item.date === pickedDay && item.label === name; });
         if (!same) {
           var made = { date: pickedDay, label: name, time: time, location: where, note: note };
+          assignExtras(made, box.querySelector("#day-more") || box);
           if (school && school.checked) made.school = true;
           data.dates.push(made);
+          addWeeklyCopies(made, (box.querySelector("#day-new-until") || {}).value);
         }
         added.value = "";
         var startEl = box.querySelector("#day-new-start");
@@ -657,8 +763,12 @@
         timeInputs("day", item.time || "") +
         '<label>Place<input class="day-where" value="' + esc(item.location || "") + '" placeholder="Band room"></label>' +
         '<label>Note for parents. Leave this empty if you do not need one.<input class="day-note" value="' + esc(item.note || "") + '"></label>' +
+        extraFields(item, "x") +
         school +
-        '<p class="mini"><button type="button" class="text-btn day-remove">Take this off the calendar</button></p></div>';
+        '<label>Copy this event to<input class="day-copy" type="date"></label>' +
+        '<p class="mini"><button type="button" class="text-btn day-copy-go">Copy it</button> <button type="button" class="text-btn day-remove">Take this off the calendar</button></p>' +
+        '<label>Repeat every week until<input class="day-until" type="date"></label>' +
+        '<p class="mini"><button type="button" class="text-btn day-repeat">Add the weekly dates</button></p></div>';
     }).join("");
     return '<section class="key-box" id="day-edit"><h2>' + esc(spoken(pickedDay)) + "</h2>" +
       (rows || "<p>Nothing is on this day yet.</p>") +
@@ -670,6 +780,8 @@
       '<label>Place<input id="day-new-where" placeholder="Band room"></label>' +
       '<label>Note for parents. Leave this empty if you do not need one.<input id="day-new-note"></label>' +
       '<label class="check"><input id="day-new-school" type="checkbox"> This is a school district day, like no school. Leave it off for band events.</label>' +
+      extraFields({}, "x") +
+      '<label>Repeat every week until<input id="day-new-until" type="date"></label>' +
       '<p class="preview-note">Then tap Save and publish.</p></div></section>';
   }
   function comingUpBox() {
@@ -696,6 +808,20 @@
     }).join("");
     return '<section class="key-box"><h2>Change a date</h2><p class="preview-note">Tap the date. Change the words, then tap Save and publish. School days are on the month below.</p><div class="upcoming-list">' + buttons + "</div></section>";
   }
+  function askBox() {
+    var kinds = ["Meals", "Water", "Volunteers", "Equipment", "Uniforms", "Transportation", "Funding", "Competition", "Hospitality"];
+    return '<section class="key-box" id="ask-boosters"><h2>Ask the boosters</h2>' +
+      '<label>What is needed<select id="ask-kind">' + kinds.map(function (name) {
+        return "<option>" + name + "</option>";
+      }).join("") + "</select></label>" +
+      '<label>Request<input id="ask-title" placeholder="Meals for the contest"></label>' +
+      '<label>Calendar date<input id="ask-date" type="date"></label>' +
+      '<label>Quantity<input id="ask-qty"></label>' +
+      '<label>Needed by<input id="ask-due" type="date"></label>' +
+      '<label>Notes<textarea id="ask-notes"></textarea></label>' +
+      '<p><button type="button" class="gold-btn" id="ask-add">Add this request</button></p>' +
+      '<p class="preview-note">This stays off the public site. The committee sees it on the dashboard after you tap Save and publish. They can assign someone and update the status under Volunteers and requests.</p></section>';
+  }
   function quickAddBox() {
     return '<section class="key-box" id="quick-add"><h2>Add an event</h2>' +
       '<label>Date<input id="quick-date" type="date"></label>' +
@@ -705,6 +831,8 @@
       '<label>Place<input id="quick-where" placeholder="CHS Auditorium"></label>' +
       '<label>Note for parents. Leave this empty if you do not need one.<input id="quick-note"></label>' +
       '<label class="check"><input id="quick-school" type="checkbox"> This is a school district day, like no school. Leave it off for band events.</label>' +
+      extraFields({}, "x") +
+      '<label>Repeat every week until<input id="quick-until" type="date"></label>' +
       '<p class="preview-note">Leave the times empty for an all-day date. Then tap Save and publish. Phone calendars update from this too.</p></section>';
   }
   function endParts() {
@@ -780,18 +908,22 @@
     var months = monthList();
     if (!months.length) return "";
     if (shownMonth < 0 || shownMonth >= months.length) {
-      var now = new Date();
-      var y = now.getFullYear();
-      var m = now.getMonth() + 1;
+      var today = todayKey();
+      var y = Number(today.slice(0, 4));
+      var m = Number(today.slice(5, 7));
+      var exact = -1;
       shownMonth = 0;
       months.forEach(function (pair, index) {
-        if (pair[0] < y || (pair[0] === y && pair[1] <= m)) shownMonth = index;
+        if (pair[0] === y && pair[1] === m) exact = index;
+        else if (exact < 0 && (pair[0] < y || (pair[0] === y && pair[1] < m))) shownMonth = index;
       });
+      if (exact >= 0) shownMonth = exact;
     }
     var pair = months[shownMonth];
     return '<div class="cal-board" id="edit-cal"><div class="cal-head">' +
       '<button type="button" class="month-btn" id="edit-prev" aria-label="Previous month"' + (shownMonth === 0 ? " disabled" : "") + ">&#8249;</button>" +
       "<h2>" + MONTHS[pair[1] - 1] + " " + pair[0] + "</h2>" +
+      '<button type="button" class="month-btn" id="edit-today">Today</button>' +
       '<button type="button" class="month-btn" id="edit-next" aria-label="Next month"' + (shownMonth === months.length - 1 ? " disabled" : "") + ">&#8250;</button>" +
       "</div>" + monthGrid(pair[0], pair[1]) + "</div>";
   }
@@ -819,7 +951,7 @@
     return '<div class="cal">' + cells + "</div>";
   }
   function tabs() {
-    var names = [["home", "Home"], ["calendar", "Calendar"], ["parents", "Parents"], ["fund", "Fundraising"], ["contact", "Contacts"], ["facebook", "Facebook"], ["store", "Store"], ["tabs", "Add a tab"]];
+    var names = [["home", "Home"], ["calendar", "Calendar"], ["parents", "Parents"], ["fund", "Fundraising"], ["work", "Volunteers and requests"], ["contact", "Contacts"], ["facebook", "Facebook"], ["store", "Store"], ["tabs", "Add a tab"]];
     return '<div class="page-picks">' + names.map(function (pair) {
       return '<button type="button" class="pick' + (view === pair[0] ? " on" : "") + '" data-view="' + pair[0] + '">' + pair[1] + "</button>";
     }).join("") + "</div>";
@@ -837,6 +969,92 @@
       return ia - ib;
     });
     return items;
+  }
+  function workBox() {
+    data.volunteers = data.volunteers || [];
+    data.requests = data.requests || [];
+    data.tasks = data.tasks || [];
+    function row(kind, item, fields) {
+      return '<article class="card live" data-kind="' + kind + '" data-id="' + esc(item.id) + '">' + fields +
+        '<p class="mini"><button type="button" class="text-btn remove">Take this off</button></p></article>';
+    }
+    var volunteers = data.volunteers.map(function (item) {
+      return row("volunteer", item,
+        '<label>Event<input class="w-event" value="' + esc(item.event || "") + '"></label>' +
+        '<label>Date<input class="w-date" type="date" value="' + esc(item.date || "") + '"></label>' +
+        '<label>Type of help<input class="w-kind" value="' + esc(item.kind || "") + '" placeholder="Food, uniforms, equipment"></label>' +
+        '<label>Volunteers needed<input class="w-needed" value="' + esc(item.needed || "") + '"></label>' +
+        '<label>Shift<input class="w-shift" value="' + esc(item.shift || "") + '"></label>' +
+        '<label>Sign-up link<input class="w-link" value="' + esc(item.link || "") + '" placeholder="https://"></label>' +
+        '<label>Take it off the public page after<input class="w-expires" type="date" value="' + esc(item.expires || "") + '"></label>' +
+        (item.expires && item.expires < todayKey() ? '<p class="preview-note">This date has passed, so it is off the public volunteer page.</p>' : "") +
+        '<label>Instructions<textarea class="w-notes">' + esc(item.instructions || "") + "</textarea></label>");
+    }).join("");
+    var requests = data.requests.map(function (item) {
+      return row("request", item,
+        '<label>What is needed<select class="w-kind">' + ["Meals", "Water", "Volunteers", "Equipment", "Uniforms", "Transportation", "Funding", "Competition", "Hospitality"].map(function (name) {
+          return '<option' + (item.kind === name ? " selected" : "") + ">" + name + "</option>";
+        }).join("") + "</select></label>" +
+        '<label>Request<input class="w-event" value="' + esc(item.title || "") + '"></label>' +
+        '<label>Calendar date<input class="w-date" type="date" value="' + esc(item.date || "") + '"></label>' +
+        '<label>Quantity<input class="w-needed" value="' + esc(item.qty || "") + '"></label>' +
+        '<label>Deadline<input class="w-expires" type="date" value="' + esc(item.deadline || "") + '"></label>' +
+        '<label>Committee member<input class="w-shift" value="' + esc(item.who || "") + '"></label>' +
+        '<label>Status<select class="w-status">' + ["Open", "Working", "Done"].map(function (name) {
+          return '<option' + (item.status === name ? " selected" : "") + ">" + name + "</option>";
+        }).join("") + "</select></label>" +
+        '<label>Notes and response<textarea class="w-notes">' + esc(item.notes || "") + "</textarea></label>");
+    }).join("");
+    var tasks = data.tasks.map(function (item) {
+      return row("task", item,
+        '<label>Task<input class="w-event" value="' + esc(item.title || "") + '"></label>' +
+        '<label>Deadline<input class="w-date" type="date" value="' + esc(item.due || "") + '"></label>' +
+        '<label>Who<input class="w-shift" value="' + esc(item.who || "") + '"></label>' +
+        '<label class="check"><input class="w-done" type="checkbox"' + (item.done ? " checked" : "") + "> Done</label>" +
+        '<label>Notes<textarea class="w-notes">' + esc(item.notes || "") + "</textarea></label>");
+    }).join("");
+    return '<p class="preview-note">These lists show on the committee dashboard. Volunteer sign-ups that have not expired also show on the public Volunteer page. Dollar amounts do not go here.</p>' +
+      '<section class="key-box"><h2>Volunteer opportunities</h2><div class="grid cards" id="work-volunteers">' + volunteers + "</div>" +
+      '<p><button type="button" class="gold-btn" id="add-volunteer">Add a volunteer opportunity</button></p></section>' +
+      '<section class="key-box"><h2>Director requests</h2><div class="grid cards" id="work-requests">' + requests + "</div>" +
+      '<p><button type="button" class="gold-btn" id="add-request">Add a request</button></p></section>' +
+      '<section class="key-box"><h2>Committee tasks</h2><div class="grid cards" id="work-tasks">' + tasks + "</div>" +
+      '<p><button type="button" class="gold-btn" id="add-task">Add a task</button></p></section>';
+  }
+  function readWork() {
+    if (!document.getElementById("work-volunteers") && !document.getElementById("work-requests") && !document.getElementById("work-tasks")) return;
+    function take(id, map) {
+      var box = document.getElementById(id);
+      if (!box) return [];
+      var list = [];
+      box.querySelectorAll("article").forEach(function (card) {
+        function val(sel) {
+          var el = card.querySelector(sel);
+          return el ? el.value.trim() : "";
+        }
+        var item = map(val, card);
+        if (item) list.push(item);
+      });
+      return list;
+    }
+    data.volunteers = take("work-volunteers", function (val, card) {
+      var eventName = val(".w-event");
+      var notes = val(".w-notes");
+      if (!eventName && !notes) return null;
+      return { id: card.getAttribute("data-id"), event: eventName, date: val(".w-date"), kind: val(".w-kind"), needed: val(".w-needed"), shift: val(".w-shift"), link: val(".w-link"), expires: val(".w-expires"), instructions: notes };
+    });
+    data.requests = take("work-requests", function (val, card) {
+      var title = val(".w-event");
+      var notes = val(".w-notes");
+      if (!title && !notes) return null;
+      return { id: card.getAttribute("data-id"), kind: val(".w-kind"), title: title, date: val(".w-date"), qty: val(".w-needed"), deadline: val(".w-expires"), who: val(".w-shift"), status: val(".w-status") || "Open", notes: notes };
+    });
+    data.tasks = take("work-tasks", function (val, card) {
+      var title = val(".w-event");
+      if (!title) return null;
+      var done = card.querySelector(".w-done");
+      return { id: card.getAttribute("data-id"), title: title, due: val(".w-date"), who: val(".w-shift"), done: !!(done && done.checked), notes: val(".w-notes") };
+    });
   }
   function draw() {
     if (view === "news") view = "home";
@@ -858,6 +1076,8 @@
           if (!da && db) return 1;
           return 0;
         }).map(function (item) { return liveCard(item, "news"); }).join("") + "</div>";
+    } else if (view === "work") {
+      body = workBox();
     } else if (view === "fund") {
       body = '<p class="preview-note">This is the Fundraising page. Add a fundraiser at the top. Pick the date. After that date, it moves under Already happened. Add a picture if you have a logo or a flyer. Then tap Save and publish.</p><div class="grid cards">' +
         blankCard("fund") +
@@ -905,7 +1125,7 @@
         '<article class="card live add-card" data-kind="director" data-id="new"><p class="preview-note">Add a director. Keep the lead director first.</p><label>Name<h3 contenteditable="true">Type the name</h3></label><label>Title. Leave this blank unless you need one.<p class="body" contenteditable="true"></p></label><label>School email<input class="f-link" value=""></label></article>' +
         (data.directors || []).map(function (item) { return liveCard(item, "director"); }).join("") + "</div>";
     } else {
-      body = quickAddBox() + '<p class="preview-note">Add an event here, or tap a date in the list. You do not have to put them in order. The site sorts them. On a phone, tap Show the month if you need the calendar grid.</p>' + comingUpBox() + dayBox() +
+      body = askBox() + quickAddBox() + '<p class="preview-note">Add an event here, or tap a date in the list. You do not have to put them in order. The site sorts them. On a phone, tap Show the month if you need the calendar grid.</p>' + comingUpBox() + dayBox() +
         '<details class="month-fold" id="month-fold"' + (keepMonthOpen ? " open" : "") + '><summary>Show the month</summary>' + calendarBoard() + laterBox() + "</details>";
     }
     var storeBox = document.getElementById("store-switch");
@@ -1227,6 +1447,7 @@
       { path: "updates.json", content: body },
       { path: "band-calendar.ics", content: calendarIcs(data) }
     ];
+    if (loadedText) files.push({ path: "updates-previous.json", content: loadedText });
     var photos = data.photos || [];
     for (var i = 0; i < photos.length; i++) {
       var photo = photos[i];
@@ -1284,6 +1505,7 @@
       delete item.fileData;
     });
     loadedCanon = canon(body);
+    loadedText = body;
     if (window.EditorLog) EditorLog.show();
     clearDirty();
     say("Saved" + (who ? " by " + who : "") + ". The public website will show it in about a minute.");
@@ -1390,7 +1612,7 @@
     if (pick) {
       harvest();
       view = pick.getAttribute("data-view");
-      var nextHash = view === "calendar" ? "#calendar" : view === "tabs" ? "#tabs" : view === "store" ? "#store" : view === "facebook" ? "#facebook" : "";
+      var nextHash = view === "calendar" ? "#calendar" : view === "tabs" ? "#tabs" : view === "store" ? "#store" : view === "facebook" ? "#facebook" : view === "work" ? "#work" : "";
       history.replaceState(null, "", location.pathname + location.search + nextHash);
       draw();
       return;
@@ -1406,11 +1628,18 @@
       if (board) board.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
-    var monthMove = event.target.closest("#edit-prev, #edit-next");
+    var monthMove = event.target.closest("#edit-prev, #edit-next, #edit-today");
     if (monthMove && !monthMove.disabled) {
       readDayEditor();
       if (monthMove.id === "edit-prev" && shownMonth > 0) shownMonth -= 1;
       if (monthMove.id === "edit-next" && shownMonth < monthList().length - 1) shownMonth += 1;
+      if (monthMove.id === "edit-today") {
+        var today = todayKey();
+        shownMonth = -1;
+        showMonthOf(today);
+        if (shownMonth < 0) shownMonth = 0;
+      }
+      pickedDay = "";
       draw();
       return;
     }
@@ -1438,12 +1667,105 @@
       if (addedName) addedName.focus();
       return;
     }
+    if (event.target.id === "ask-add") {
+      readDayEditor();
+      var askTitle = (document.getElementById("ask-title").value || "").trim();
+      if (!askTitle) { say("Type what you are asking for.", true); return; }
+      data.requests = data.requests || [];
+      data.requests.push({
+        id: "req-" + Date.now(),
+        kind: (document.getElementById("ask-kind").value || "Volunteers"),
+        title: askTitle,
+        date: (document.getElementById("ask-date").value || "").trim(),
+        qty: (document.getElementById("ask-qty").value || "").trim(),
+        deadline: (document.getElementById("ask-due").value || "").trim(),
+        who: "",
+        status: "Open",
+        notes: (document.getElementById("ask-notes").value || "").trim()
+      });
+      draw();
+      markDirty();
+      say("Request added. Tap Save and publish so the committee dashboard shows it.");
+      return;
+    }
+    if (event.target.id === "add-volunteer" || event.target.id === "add-request" || event.target.id === "add-task") {
+      readWork();
+      var key = event.target.id === "add-volunteer" ? "volunteers" : event.target.id === "add-request" ? "requests" : "tasks";
+      data[key] = data[key] || [];
+      var blank = { id: key.slice(0, 3) + "-" + Date.now() };
+      if (key === "requests") { blank.kind = "Volunteers"; blank.status = "Open"; }
+      if (key === "tasks") blank.done = false;
+      data[key].push(blank);
+      draw();
+      markDirty();
+      return;
+    }
+    var workCard = event.target.closest("article");
+    if (workCard && event.target.classList.contains("remove") && /volunteer|request|task/.test(workCard.getAttribute("data-kind") || "")) {
+      if (!window.confirm("Take this off? It stays on the site until you tap Save and publish.")) return;
+      readWork();
+      var workKind = workCard.getAttribute("data-kind");
+      var workKey = workKind === "volunteer" ? "volunteers" : workKind === "request" ? "requests" : "tasks";
+      var workId = workCard.getAttribute("data-id");
+      data[workKey] = (data[workKey] || []).filter(function (item) { return item.id !== workId; });
+      draw();
+      markDirty();
+      return;
+    }
+    if (event.target.classList.contains("copy-year")) {
+      harvest();
+      var fundCard = event.target.closest("article");
+      var fundId = fundCard ? fundCard.getAttribute("data-id") : "";
+      var fundItem = (data.fundraisers || []).filter(function (item) { return item.id === fundId; })[0];
+      if (!fundItem) return;
+      var fundCopy = JSON.parse(JSON.stringify(fundItem));
+      fundCopy.id = "fund-" + Date.now();
+      fundCopy.past = false;
+      fundCopy.draft = true;
+      fundCopy.cal = "";
+      fundCopy.when = "";
+      delete fundCopy.fileData;
+      delete fundCopy.pending;
+      data.fundraisers.push(fundCopy);
+      draw();
+      markDirty();
+      say("Copied as a draft. Set the new date, then tap Save and publish.");
+      return;
+    }
     if (event.target.classList.contains("day-remove")) {
       var row = event.target.closest(".day-row");
       if (!row) return;
+      if (!window.confirm("Take this off the calendar? It stays on the public site until you tap Save and publish.")) return;
       removeDayRow(row);
       draw();
+      markDirty();
       say("Taken off that day. Tap Save and publish.");
+      return;
+    }
+    if (event.target.classList.contains("day-copy-go") || event.target.classList.contains("day-repeat")) {
+      var copyRow = event.target.closest(".day-row");
+      if (!copyRow) return;
+      applyDayRow(copyRow);
+      var sourceDate = (copyRow.querySelector(".day-date").value || "").trim();
+      var sourceLabel = (copyRow.querySelector(".day-name").value || "").trim();
+      var found = (data.dates || []).filter(function (item) { return item.date === sourceDate && item.label === sourceLabel; })[0];
+      if (!found) { say("That event is not a calendar line yet. Use Add an event, then copy it.", true); return; }
+      if (event.target.classList.contains("day-copy-go")) {
+        var to = (copyRow.querySelector(".day-copy").value || "").trim();
+        if (!to) { say("Pick the day for the copy.", true); return; }
+        var clone = JSON.parse(JSON.stringify(found));
+        clone.date = to;
+        data.dates.push(clone);
+        pickedDay = to;
+        showMonthOf(to);
+      } else {
+        var until = (copyRow.querySelector(".day-until").value || "").trim();
+        if (!until) { say("Pick the last day for the weekly copies.", true); return; }
+        addWeeklyCopies(found, until);
+      }
+      draw();
+      markDirty();
+      say("Added. Tap Save and publish.");
       return;
     }
     if (event.target.classList.contains("add-link")) {
@@ -1595,8 +1917,35 @@
   var phoneBtn = document.getElementById("view-phone");
   if (deskBtn) deskBtn.addEventListener("click", function () { document.body.classList.remove("editor-phone"); });
   if (phoneBtn) phoneBtn.addEventListener("click", function () { document.body.classList.add("editor-phone"); });
+  var previewBtn = document.getElementById("preview-public");
+  if (previewBtn) previewBtn.addEventListener("click", function () {
+    harvest();
+    try { sessionStorage.setItem("chs-site-preview", JSON.stringify(data)); } catch (err) {}
+    var opened = window.open("index.html", "chs-preview");
+    if (!opened) say("The preview tab was blocked. Allow it, then click Preview the public pages again.", true);
+    else say("The preview tab shows these changes. They are not public until you tap Save and publish.");
+  });
+  var restoreBtn = document.getElementById("restore-prev");
+  if (restoreBtn) restoreBtn.addEventListener("click", function () {
+    if (!window.confirm("Load the last published copy into this editor? It does not go on the public site until you tap Save and publish.")) return;
+    fetch("updates-previous.json?v=" + Date.now(), { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("missing");
+      return res.json();
+    }).then(function (json) {
+      data = json;
+      if (!data.volunteers) data.volunteers = [];
+      if (!data.requests) data.requests = [];
+      if (!data.tasks) data.tasks = [];
+      draw();
+      markDirty();
+      say("The previous publish is in the editor. Tap Save and publish to put it back on the site.");
+    }).catch(function () {
+      say("No previous copy is stored yet. One is kept the next time you publish.", true);
+    });
+  });
   fetch("updates.json?v=50", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
+    loadedText = text;
     var json = JSON.parse(text);
     data = json;
     if (!data.notes) data.notes = [];
@@ -1607,7 +1956,9 @@
       data.emails = [{ id: "info", label: "Boosters", address: "info@centralbandboosters.org" }];
     }
     if (!data.storeItems) data.storeItems = [];
-    if (!data.copy) data.copy = {};
+    if (!data.volunteers) data.volunteers = [];
+    if (!data.requests) data.requests = [];
+    if (!data.tasks) data.tasks = [];
     if (!data.storeUrl) data.storeUrl = "https://www.zeffy.com/en-US/ticketing/chs-band-store";
     showStoreSwitch();
     if (!document.getElementById("ready").hidden) draw();
