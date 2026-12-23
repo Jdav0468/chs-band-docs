@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Directors · CHS Band Boosters</title>
-  <link rel="stylesheet" href="styles.css?v=102">
+  <link rel="stylesheet" href="styles.css?v=103">
   <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png?v=2">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
@@ -27,31 +27,23 @@
     </div>
   </header>
   <main id="main" class="wrap page">
-    <section class="key-box" id="gate">
-      <h1>Directors</h1>
-      <p>Log in to send a request to the committee, or to change a date. Use the director password.</p>
-      <label>Your name
-        <input id="editor-name" autocomplete="name">
-      </label>
-      <label>Password
-        <input id="gate-pw" type="password" autocomplete="current-password">
-      </label>
-      <button class="gold-btn" id="gate-go" type="button">Log in</button>
-      <p id="gate-status" class="status"></p>
-    </section>
-
-    <section id="ready" hidden>
-      <h1>Directors</h1>
-      <p class="lede">Send a request to the committee, or change a date below. A request is not shown to parents.</p>
-      <p class="director-jobs">
-        <a class="gold-btn" href="#ask-boosters">Send a request</a>
-        <a class="gold-btn" href="committee.html">Committee papers</a>
-        <a class="gold-btn" href="update.html#calendar">Parent pages</a>
-        <button class="text-btn" id="director-logout" type="button">Log out</button>
-      </p>
-      <section class="key-box" id="ask-boosters">
-        <h2>Send a request</h2>
-        <p>Type what the band needs, then click Send this request. The committee sees it on their dashboard.</p>
+    <h1>Directors</h1>
+    <section class="key-box" id="ask-boosters">
+      <h2>Send a request</h2>
+      <p>This is where a director asks the committee for help. Parents do not see it.</p>
+      <div id="gate">
+        <p>Log in with your name and the director password. The request form opens in this box.</p>
+        <label>Your name
+          <input id="editor-name" autocomplete="name">
+        </label>
+        <label>Password
+          <input id="gate-pw" type="password" autocomplete="current-password">
+        </label>
+        <button class="gold-btn" id="gate-go" type="button">Log in</button>
+        <p id="gate-status" class="status"></p>
+      </div>
+      <div id="ask-fields" hidden>
+        <p>Type what the band needs, then click Send this request.</p>
         <label>What is needed
           <select id="ask-kind">
             <option>Meals</option>
@@ -95,7 +87,15 @@
         </label>
         <button class="gold-btn" id="ask-add" type="button">Send this request</button>
         <p class="preview-note">This is saved for the committee only. The public website is not changed. The status shows below after you send it. Refresh this page to see a status the committee just updated.</p>
-      </section>
+      </div>
+    </section>
+
+    <section id="ready" hidden>
+      <p class="director-jobs">
+        <a class="gold-btn" href="committee.html">Committee papers</a>
+        <a class="gold-btn" href="update.html#calendar">Parent pages</a>
+        <button class="text-btn" id="director-logout" type="button">Log out</button>
+      </p>
       <section class="key-box" id="my-requests">
         <h2>Your requests</h2>
         <div id="request-list"><p>Request status shows here after you log in.</p></div>
@@ -142,6 +142,6 @@
     </div>
   </footer>
   <script src="editor-log.js?v=8"></script>
-  <script src="director.js?v=27"></script>
+  <script src="director.js?v=28"></script>
 </body>
 </html>

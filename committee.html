@@ -846,7 +846,7 @@
         + "<h2>Private contacts</h2>"
         + "<p>Private contacts is on the committee dashboard and on the Directors page. Add a name, email, and phone number, then Save contacts. That list is not on the public website. The public Contacts page still shows only the emails already published there.</p>"
         + "<h2>Director requests</h2>"
-        + "<p>A director sends a request from the Directors page. After login, the first button is Send a request. The form is titled Send a request, and the button at the bottom of that form is Send this request. It is not sent from the public page editor. It shows here as Submitted. Emailing someone about the request is optional. Manage Requests is where a committee member sets Under Review, Approved, In Progress, Completed, or Declined, assigns a person, writes a committee response, and can email that person again. Save changes on Director requests stores it. The director sees that status on the Directors page after refreshing. It is not on the public site.</p>"
+        + "<p>A director sends a request from the Directors page. The first box on that page is titled Send a request. Log in there and the form opens in that same box. The button at the bottom of the form is Send this request. The committee dashboard also has a Send a request button, and the side menu has Send a request. Both open that same box. It is not sent from the public page editor. It shows here as Submitted. Emailing someone about the request is optional. Manage Requests is where a committee member sets Under Review, Approved, In Progress, Completed, or Declined, assigns a person, writes a committee response, and can email that person again. Save changes on Director requests stores it. The director sees that status on the Directors page after refreshing. It is not on the public site.</p>"
         + "<h2>Volunteers</h2>"
         + "<p>Manage Volunteers opens the volunteer list. A sign-up stays on the public Volunteer page only after Save and publish. Filled and expired sign-ups come off the public page.</p>"
         + "<h2>Committee tasks</h2>"
@@ -3886,6 +3886,10 @@
           setMenu(false);
           return;
         }
+        if (part === "send-request") {
+          window.location.href = "director.html#ask-boosters";
+          return;
+        }
         if (part === "private-contacts") {
           openCommitteePart("desk", "");
           var contactsPanel = document.getElementById("desk-contact-tools");
@@ -3928,7 +3932,7 @@
         + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Enter Report", "meetings", "part-fundraiser") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds"), '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
         + deskCard("card-deadlines", "Deadlines", "desk-deadlines", "")
         + deskCard("card-help", "Volunteers", "desk-help", deskBtn("Manage Volunteers", "", "update-work"))
-        + deskCard("card-requests", "Director requests", "desk-requests", deskBtn("Manage Requests", "panel", "desk-request-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
+        + deskCard("card-requests", "Director requests", "desk-requests", '<a class="gold-btn" href="director.html#ask-boosters">Send a request</a>' + deskBtn("Manage Requests", "panel", "desk-request-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
         + deskCard("card-contacts", "Private contacts", "desk-contacts", '<button type="button" class="text-btn" data-desk-go="panel" data-desk-part="desk-contact-tools">Manage contacts</button><button type="button" class="gold-btn js-save-contacts">Save contacts</button>', '<div id="desk-contact-tools" class="desk-tools" hidden></div>')
         + deskCard("card-tasks", "Tasks", "desk-tasks", deskBtn("Add Task", "panel", "desk-task-tools") + deskBtn("Manage Tasks", "panel", "desk-task-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-task-tools" class="desk-tools" hidden></div>')
         + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Enter Report", "meetings", "part-treasurer") + deskBtn("View Reports", "files", "part-file-treasurer"))
@@ -3953,7 +3957,7 @@
       var side = document.getElementById("desk-side");
       if (!side) return;
       var groups = [
-        { id: "dash", title: "Dashboard", items: [{ label: "Overview", sheet: "desk" }] },
+        { id: "dash", title: "Dashboard", items: [{ label: "Overview", sheet: "desk" }, { label: "Send a request", part: "send-request" }] },
         { id: "people", title: "Contacts", items: [{ label: "Private contacts", part: "private-contacts" }] },
         { id: "meet", title: "Meetings", items: [] },
         { id: "money", title: "Financial", items: [] },

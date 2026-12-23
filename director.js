@@ -282,6 +282,8 @@
     localStorage.setItem("chsband-director-ok", "1");
     localStorage.setItem("chsband-edit-ok", "1");
     document.getElementById("gate").hidden = true;
+    var askFields = document.getElementById("ask-fields");
+    if (askFields) askFields.hidden = false;
     document.getElementById("ready").hidden = false;
     if (window.EditorLog) {
       EditorLog.fillBox();
@@ -298,6 +300,8 @@
     } catch (err) {}
     if (window.EditorLog) EditorLog.setPassword("");
     document.getElementById("ready").hidden = true;
+    var askFields = document.getElementById("ask-fields");
+    if (askFields) askFields.hidden = true;
     document.getElementById("gate").hidden = false;
     var pw = document.getElementById("gate-pw");
     if (pw) pw.value = "";
