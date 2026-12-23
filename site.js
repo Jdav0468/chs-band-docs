@@ -939,24 +939,45 @@
             var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
             var spanPhase = phaseFromKeys(group.start, group.end);
             var phaseHtml = spanPhase ? '<span class="kicker ' + phaseClass(spanPhase) + '">' + esc(spanPhase) + "</span> " : "";
-            var known = [title, when, ev.time, ev.location];
-            var chunks = [];
-            if (story && story.homeText) chunks.push(String(story.homeText));
-            if (story && story.text) chunks = chunks.concat(String(story.text).split(/\n\n+/));
-            var sentences = [];
-            chunks.forEach(function (part) {
-              String(part || "").split(/(?<=[.!?])\s+/).forEach(function (sentence) {
-                var plain = trimKnown(sentence, known);
-                if (plain) sentences.push(plain);
+            var known = [title, when, ev.time, ev.location, story && story.when, story && story.calTime, story && story.calLocation];
+            function actionHint(item) {
+              if (!item) return "";
+              var text = [item.homeText, item.text].filter(Boolean).join(" ");
+              var code = text.match(/\bcode\s+([A-Za-z0-9]{4,})\b/);
+              var flyer = /flyer/i.test(text);
+              if (code && flyer) return "Show the flyer or use pickup code " + code[1].toUpperCase() + ".";
+              if (code) return "Use code " + code[1].toUpperCase() + ".";
+              if (flyer) return "Show the flyer.";
+              return "";
+            }
+            function repeatsKnown(sentence) {
+              var plain = normWords(sentence);
+              if (!plain) return true;
+              var leftover = plain;
+              known.forEach(function (item) {
+                var needle = normWords(item);
+                if (needle.length > 3) leftover = leftover.split(needle).join(" ");
               });
-            });
-            var blurb = "";
-            sentences.forEach(function (sentence) {
-              if (blurb) return;
-              if (/code|flyer|order online|delivery order|gift card/i.test(sentence)) return;
-              if (sentence.length < 12) return;
-              blurb = sentence;
-            });
+              leftover = leftover.replace(/\d{1,2}(?::\d{2})?/g, " ");
+              leftover = leftover.replace(/\b(at|in|the|a|an|on|from|to|and|pm|am|of|for|n|st|mo|highway|belt|room|field)\b/g, " ");
+              leftover = leftover.replace(/\d+/g, " ").replace(/\s+/g, " ").trim();
+              return leftover.length < 12;
+            }
+            var hint = actionHint(story);
+            var blurb = hint;
+            if (!blurb) {
+              var chunks = [];
+              if (story && story.homeText) chunks.push(String(story.homeText));
+              if (story && story.text) chunks = chunks.concat(String(story.text).split(/\n\n+/));
+              chunks.forEach(function (part) {
+                String(part || "").split(/(?<=[.!?])\s+/).forEach(function (sentence) {
+                  if (blurb) return;
+                  var plain = trimKnown(sentence, known);
+                  if (!plain || plain.length < 12 || repeatsKnown(plain)) return;
+                  blurb = plain;
+                });
+              });
+            }
             if (blurb.length > 140) blurb = blurb.slice(0, 137).replace(/\s+\S*$/, "") + "…";
             var body = blurb ? "<p>" + esc(blurb) + "</p>" : "";
             var detailsLink = href ? '<p><a class="action" href="' + esc(href) + '">View details</a></p>' : "";
