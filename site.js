@@ -657,6 +657,8 @@
     }
     var storeUrl = safeLink(data.storeUrl);
     var storeOpen = !!data.storeOpen && !!storeUrl;
+    var zeffyOpen = document.getElementById("open-zeffy");
+    if (zeffyOpen && storeUrl) zeffyOpen.href = storeUrl;
     document.querySelectorAll("a.store").forEach(function (link) {
       link.setAttribute("href", "store.html");
       link.innerHTML = storeOpen ? 'Store <span class="store-word">open</span>' : 'Store <span class="store-word">closed</span>';
@@ -1375,7 +1377,7 @@
         }
         return '<section class="panel" id="' + esc(item.id) + '"><h2>' + esc(item.title) + "</h2>" +
           paragraphs(item.text) + linkHtml(item) +
-          (item.id === "help" ? '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "") + "</section>";
+          (item.id === "help" ? '<p><a href="volunteers.html">Open the volunteer page</a></p><p><a href="https://www.signupgenius.com/register#/login" target="_blank" rel="noopener">Log in to SignUpGenius</a> for upcoming events or needs.</p>' : "") + "</section>";
       }).join("");
     }
     var storeSec = document.getElementById("store");

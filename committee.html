@@ -382,6 +382,7 @@
     #desk-side .side-group { display: block; width: 100%; }
     #desk-side h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; margin: 14px 10px 4px; color: #102033; }
     #desk-side button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; cursor: pointer; white-space: normal; }
+    #desk-side a.side-out { display: flex; align-items: center; width: 100%; box-sizing: border-box; text-align: left; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; text-decoration: none; }
     #desk-side button[aria-current="true"] { background: var(--navy); color: #fff; }
     .side-note { font-size: 13px; line-height: 1.4; margin: 12px 10px 4px; color: #24324d; }
     #desk-stage { grid-column: 2; grid-row: 1; min-width: 0; }
@@ -901,7 +902,7 @@
   <ol>
     <li>Read the card for the job. The buttons on that card are the ones to use.</li>
     <li>Upcoming meetings has <b>Create Agenda</b>, <b>Meeting Notes</b>, and <b>Attendance</b>.</li>
-    <li>Fundraising has <b>Enter Report</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, and <b>Print</b>.</li>
+    <li>Fundraising has <b>Enter Report</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. The same two open buttons are under Fundraising in the menu.</li>
     <li>Director requests has <b>Manage Requests</b> for a committee member. <b>Send a request</b> is not the committee button.</li>
     <li>The other cards are Volunteers, Tasks, Private contacts, Treasurer, Documents saved here, and Recent website changes.</li>
     <li>Click <b>Overview</b> in the menu when you want the cards again. Work you already saved is still saved.</li>
@@ -986,6 +987,7 @@
     <li>Click <b>Save and publish</b>.</li>
   </ol>
   <p><b>How to correct it.</b> Change the words and publish again. <b>Copy for another year</b> makes a new public card. It does not replace the older year. <b>Take this off</b> removes it after you publish.</p>
+  <p>The public Fundraising page also has <b>Open RaiseRight</b> and <b>Open Zeffy</b>. Those open the existing RaiseRight and Zeffy pages. They do not create a fundraising report, and they do not publish a new story.</p>
   <p><b>Who can see it.</b> Visitors see the story after you publish. They do not see the money. Money stays in the fundraising report.</p>
 </details>
 
@@ -1019,6 +1021,7 @@
     <li>Click <b>Save and publish</b>. An open sign-up that has not expired shows on the public Volunteer page.</li>
     <li>To remove one, click <b>Take this off</b>, then <b>Save and publish</b>.</li>
   </ol>
+  <p>Parents can also use <b>Log in to SignUpGenius</b>. That link is on the Volunteer page, the Calendar page, the Parents page, and the home page. It opens the SignUpGenius login for upcoming events or needs. It does not publish this website.</p>
   <p><b>Who can see it.</b> Parents see it only after you publish, and only while it is Open and the end date has not passed. A filled or expired sign-up comes off the public page.</p>
 </details>
 
@@ -4441,7 +4444,7 @@
       article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-grid">'
         + deskCard("card-meetings", "Upcoming meetings", "desk-meetings", deskBtn("Create Agenda", "meetings", "part-agenda") + deskBtn("Meeting Notes", "meetings", "part-minutes") + deskBtn("Attendance", "meetings", "part-signin"))
         + deskCard("card-events", "Upcoming events", "desk-events", deskBtn("Add Event", "", "update-calendar") + deskBtn("Manage Calendar", "", "update-calendar"))
-        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Enter Report", "meetings", "part-fundraiser") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds"), '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
+        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Enter Report", "meetings", "part-fundraiser") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener">Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
         + deskCard("card-deadlines", "Deadlines", "desk-deadlines", "")
         + deskCard("card-help", "Volunteers", "desk-help", deskBtn("Manage Volunteers", "", "update-work"))
         + deskCard("card-requests", "Director requests", "desk-requests", (loginRole === "director" ? '<a class="gold-btn" href="director.html#ask-boosters">Send a request</a>' : deskBtn("Manage Requests", "panel", "desk-request-tools")) + (loginRole === "director" ? deskBtn("Manage Requests", "panel", "desk-request-tools") : "") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
@@ -4520,11 +4523,17 @@
       }
       add("admin", { label: "Change password", sheet: "password" });
       add("admin", { label: "Log out", part: "logout" });
+      add("fund", { label: "Open RaiseRight", href: "https://www.raiseright.com/enroll/8J83VQV27D5Z" });
+      add("fund", { label: "Open Zeffy", href: "https://www.zeffy.com/en-US/ticketing/chs-band-store" });
       var html = "";
       groups.forEach(function (group) {
         if (!group.items.length) return;
         html += '<section class="side-group"><h2>' + escHtml(group.title) + "</h2>";
         group.items.forEach(function (item) {
+          if (item.href) {
+            html += '<a class="side-out" href="' + escHtml(item.href) + '" target="_blank" rel="noopener">' + escHtml(item.label) + "</a>";
+            return;
+          }
           html += '<button type="button" data-side-sheet="' + escHtml(item.sheet || "") + '" data-side-part="' + escHtml(item.part || "") + '">' + escHtml(item.label) + "</button>";
         });
         html += "</section>";
@@ -5250,14 +5259,20 @@
           (ahead.length ? listHtml(ahead.map(function (item) { return escHtml(spokenDay(item.date) + " · " + item.text); })) : "") +
           (!deadlines.length ? "<p>No dated deadline is on the calendar, task list, or request list.</p>" : "");
       }
+      var zeffyDesk = document.getElementById("desk-open-zeffy");
+      if (zeffyDesk && data.storeUrl) zeffyDesk.href = data.storeUrl;
+      document.querySelectorAll("#desk-side a.side-out").forEach(function (link) {
+        if (/Open Zeffy/.test(link.textContent || "") && data.storeUrl) link.href = data.storeUrl;
+      });
       var help = document.getElementById("desk-help");
       if (help) {
         var jobs = (data.volunteers || []).filter(function (item) {
           return item && !item.archived && !item.draft && !/^(done|filled|completed)$/i.test(item.status || "") && (item.event || item.instructions) && (!item.expires || item.expires >= today);
         });
-        help.innerHTML = jobs.length ? listHtml(jobs.map(function (item) {
+        help.innerHTML = (jobs.length ? listHtml(jobs.map(function (item) {
           return escHtml((item.event || "Help") + (item.date ? " · " + spokenDay(item.date) : "") + (item.needed ? " · " + item.needed + " needed" : ""));
-        })) + '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "<p>No volunteer sign-up is open.</p>";
+        })) + '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "<p>No volunteer sign-up is open on this website.</p>") +
+          '<p><a href="https://www.signupgenius.com/register#/login" target="_blank" rel="noopener">Log in to SignUpGenius</a> for upcoming events or needs.</p>';
       }
       paintDeskWork(data);
     }
