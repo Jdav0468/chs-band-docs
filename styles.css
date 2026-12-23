@@ -1021,6 +1021,21 @@ body.home #last-public { order: -2; }
 body.home #home-announce { order: -1; }
 .director-jobs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 16px; }
 body.easy .director-jobs .gold-btn { margin: 0; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+body.easy #director-logout,
+body.easy #logout-committee {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 2px solid #8a2a2a;
+  border-radius: 8px;
+  background: #fff;
+  color: #8a2a2a;
+  font-size: 18px;
+  font-weight: 700;
+}
 body.easy #ask-add { display: block; width: 100%; min-height: 48px; margin-top: 8px; }
 .contact-scroll { max-height: 16rem; overflow: auto; margin: 8px 0 12px; }
 .contact-card { padding: 8px 0; border-bottom: 1px solid var(--line); }
