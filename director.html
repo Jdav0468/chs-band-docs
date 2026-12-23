@@ -29,7 +29,7 @@
   <main id="main" class="wrap page">
     <section class="key-box" id="gate">
       <h1>Directors</h1>
-      <p>Calendar, requests for the boosters, and the committee papers. Use the director password.</p>
+      <p>Log in to send a request to the committee, or to change a date. Use the director password.</p>
       <label>Your name
         <input id="editor-name" autocomplete="name">
       </label>
@@ -42,14 +42,16 @@
 
     <section id="ready" hidden>
       <h1>Directors</h1>
-      <p class="lede">Change a date below, or ask the boosters for help. Parents see the public pages. Committee papers use this same password.</p>
+      <p class="lede">Send a request to the committee, or change a date below. A request is not shown to parents.</p>
       <p class="director-jobs">
+        <a class="gold-btn" href="#ask-boosters">Send a request</a>
         <a class="gold-btn" href="committee.html">Committee papers</a>
         <a class="gold-btn" href="update.html#calendar">Parent pages</a>
         <button class="text-btn" id="director-logout" type="button">Log out</button>
       </p>
       <section class="key-box" id="ask-boosters">
-        <h2>Ask the boosters</h2>
+        <h2>Send a request</h2>
+        <p>Type what the band needs, then click Send this request. The committee sees it on their dashboard.</p>
         <label>What is needed
           <select id="ask-kind">
             <option>Meals</option>
@@ -78,6 +80,8 @@
         <label>Notes
           <textarea id="ask-notes"></textarea>
         </label>
+        <h3>Email someone about this request</h3>
+        <p class="preview-note">Optional. Leave this blank if the committee only needs to see the request here.</p>
         <label>Who to email
           <select id="ask-email">
             <option value="">Do not email</option>
@@ -89,9 +93,12 @@
         <label>Their email
           <input id="ask-email-typed" type="email" placeholder="name@school.org" autocomplete="email">
         </label>
-        <p class="preview-note">Pick someone from the list, or type a name and email for a specific person. A typed email is used instead of the list. Officers on the list use the boosters email, because personal addresses are not listed. A director on the list uses the school email on the Contacts page.</p>
         <button class="gold-btn" id="ask-add" type="button">Send this request</button>
         <p class="preview-note">This is saved for the committee only. The public website is not changed. The status shows below after you send it. Refresh this page to see a status the committee just updated.</p>
+      </section>
+      <section class="key-box" id="my-requests">
+        <h2>Your requests</h2>
+        <div id="request-list"><p>Request status shows here after you log in.</p></div>
       </section>
       <section class="key-box" id="private-contacts">
         <h2>Private contacts</h2>
@@ -118,10 +125,6 @@
         </label>
         <button class="gold-btn" id="contact-save" type="button">Save contacts</button>
         <p id="contact-status" class="preview-note"></p>
-      </section>
-      <section class="key-box" id="my-requests">
-        <h2>Your requests</h2>
-        <div id="request-list"><p>Request status shows here after you log in.</p></div>
       </section>
       <h2>Calendar</h2>
       <div id="date-list"></div>
