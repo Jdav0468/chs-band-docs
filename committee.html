@@ -826,27 +826,30 @@
     function notACharityYet(html) {
       var pairs = [
         ["CHS Band Boosters is a 501(c)(3) charity. Our tax ID is 39-3510537. If we list your company by name and you receive nothing else, the gift can be a charitable contribution. If you would like advertising, part of the payment may be a business expense instead of a gift. Please check with your own tax person. We will send a copy of our IRS letter with your receipt.",
-          "We do not have 501(c)(3) status yet. That can be added later. The tax ID is 39-3510537. A tax ID is not the charity letter. A gift is not a write-off until that letter is here. If you would like advertising, part of the payment may be a business expense instead of a gift. Please check with your own tax person."],
-        ["and the bank keeps a copy of the IRS letter.",
-          "We do not have the 501(c)(3) letter yet. Give the bank a copy when that letter is here."],
+          "The tax ID is 39-3510537. Please check with your own tax person about a gift or advertising."],
+        [", and the bank keeps a copy of the IRS letter.", "."],
+        ["and the bank keeps a copy of the IRS letter.", ""],
         ["files the yearly IRS form. The money year ends May 31. He keeps the articles, the certificate, the signed by-laws, and the IRS letter.",
-          "The money year ends May 31. He keeps the articles, the certificate, and the signed by-laws. We do not have the 501(c)(3) letter yet. Add that when it is here."],
+          "The money year ends May 31. He keeps the articles, the certificate, and the signed by-laws."],
         ["The tax ID, the Missouri charter, the by-laws, the bank account, and the IRS letter do not start over.",
-          "The tax ID, the Missouri charter, the by-laws, and the bank account do not start over. We do not have 501(c)(3) status yet. That can be added later."],
-        ["Tax ID 39-3510537, and the IRS letter.",
-          "Tax ID 39-3510537. We do not have the 501(c)(3) letter yet."],
-        ["His firm files the yearly IRS form.",
-          "His firm can file the yearly IRS form after the 501(c)(3) letter is here."],
-        ["He files the yearly IRS form.",
-          "He can file the yearly IRS form after the 501(c)(3) letter is here."],
-        ["Do not apply to the IRS again when the officers change.",
-          "We do not have 501(c)(3) status yet. That can be added later. A change of officers is not a reason to apply again."],
-        ["Tax ID 39-3510537 and the IRS letter",
-          "Tax ID 39-3510537. The 501(c)(3) letter is not here yet"],
-        ["<td>IRS letter</td><td>On file</td>",
-          "<td>501(c)(3) letter</td><td>Not here yet. Add it later.</td>"],
+          "The tax ID, the Missouri charter, the by-laws, and the bank account do not start over."],
+        ["Tax ID 39-3510537, and the IRS letter.", "Tax ID 39-3510537."],
+        ["His firm files the yearly IRS form.", ""],
+        ["He files the yearly IRS form.", ""],
+        ["Do not apply to the IRS again when the officers change.", ""],
+        ["Tax ID 39-3510537 and the IRS letter", "Tax ID 39-3510537"],
+        ["<td>IRS letter</td><td>On file</td>", '<td data-parked="later">IRS letter</td><td data-parked="later">On file</td>'],
         ["Keep the articles, the by-laws, the tax ID, the IRS letter, and the minutes for good.",
-          "Keep the articles, the by-laws, the tax ID, and the minutes for good. Add the 501(c)(3) letter when it is here."]
+          "Keep the articles, the by-laws, the tax ID, and the minutes for good."],
+        ["This notice is the tax ID. It is not the 501(c)(3) letter. An EIN does not make the boosters tax-exempt.",
+          "This notice is the tax ID."],
+        ["This notice is the tax ID. It is not the 501(c)(3) charity letter.",
+          "This notice is the tax ID."],
+        ["This notice is the tax ID. It is not the charity letter.",
+          "This notice is the tax ID."],
+        ["The IRS tax ID letter is already under 501(c)(3).",
+          "The IRS tax ID letter is already saved. Open EIN letter. Do not add a second copy."],
+        ["The IRS letter is not here yet.", ""]
       ];
       pairs.forEach(function (pair) {
         if (html.indexOf(pair[0]) >= 0) html = html.split(pair[0]).join(pair[1]);
@@ -917,6 +920,51 @@
           var row = el.closest("tr") || el;
           row.hidden = true;
           row.setAttribute("data-parked", "later");
+        }
+      });
+    }
+    function holdPendingCharity(box) {
+      if (!box) return;
+      var status = box.querySelector("#part-status");
+      if (status) {
+        status.hidden = true;
+        status.setAttribute("data-parked", "later");
+      }
+      box.querySelectorAll('button[data-part="part-status"], .jump[data-part="part-status"]').forEach(function (button) {
+        button.hidden = true;
+        button.setAttribute("data-parked", "later");
+        var row = button.closest(".find-row");
+        if (row) {
+          row.hidden = true;
+          row.setAttribute("data-parked", "later");
+        }
+      });
+      box.querySelectorAll('.sheet-nav button[data-sheet="irs"]').forEach(function (button) {
+        button.textContent = "Tax ID";
+        button.setAttribute("data-search", "ein tax id tax letter");
+      });
+      var irs = box.querySelector("#sheet-irs");
+      if (irs) {
+        var open = irs.querySelector("#part-letter") || irs.querySelector("#part-ein");
+        irs.querySelectorAll(".folder-part").forEach(function (part) {
+          if (part.id === "part-status") return;
+          part.hidden = !open || part !== open;
+        });
+        irs.querySelectorAll(".folder-nav button").forEach(function (button) {
+          if (button.getAttribute("data-parked") === "later") return;
+          button.setAttribute("aria-current", open && button.getAttribute("data-part") === open.id ? "true" : "false");
+        });
+      }
+      box.querySelectorAll("p, li, h1, h2, td, button.jump").forEach(function (el) {
+        if (el.closest("#sheet-bylaws") || el.closest("#how-to-save") || el.closest("[data-parked='later']")) return;
+        var text = (el.textContent || "").replace(/\s+/g, " ");
+        if (/501\s*\(c\)\s*\(3\)/i.test(text) || /charity letter/i.test(text) || /boosters are a charity/i.test(text) || /tax write-off/i.test(text)) {
+          el.setAttribute("data-parked", "later");
+          if (el.classList && el.classList.contains("jump")) {
+            var row = el.closest(".find-row") || el;
+            row.hidden = true;
+            row.setAttribute("data-parked", "later");
+          }
         }
       });
     }
@@ -1195,7 +1243,7 @@
     <li>Choose a photo or a PDF from your phone or computer.</li>
     <li>Wait until the page says it is saved. Do not close the page first.</li>
   </ol>
-  <p><b>Where to find it afterward.</b> Use <b>Search documents</b> on Document list. It looks through the section names and the names of saved files you can open, including EIN, IRS, 501, votes, motions, handoff, next officers, and minutes. If nothing matches, the page says <b>No matches found</b> and gives <b>Clear search</b>.</p>
+  <p><b>Where to find it afterward.</b> Use <b>Search documents</b> on Document list. It looks through the section names and the names of saved files you can open, including EIN, votes, motions, handoff, next officers, and minutes. If nothing matches, the page says <b>No matches found</b> and gives <b>Clear search</b>.</p>
   <p><b>Who can see it.</b> Only people who are logged in. Uploading a document does not publish the public website.</p>
 </details>
 
@@ -2442,6 +2490,7 @@
       clarifyFolderSteps(box);
       mountHandoff(box);
       bindLongText(box);
+      holdPendingCharity(box);
       buildSide(box);
       var shownNow = null;
       box.querySelectorAll("article").forEach(function (article) {
@@ -4670,6 +4719,7 @@
         var low = (label + " " + id).toLowerCase();
         var item = { label: label, sheet: id };
         if (id === "files" || id === "find" || id === "list" || /document|file/.test(low)) add("docs", item);
+        else if (/tax id|ein/.test(low)) add("docs", item);
         else if (/fund/.test(low)) add("fund", item);
         else if (/treasur|financ/.test(low)) add("money", item);
         else add("admin", item);
@@ -5461,7 +5511,7 @@
       var q = String(query || "").trim().toLowerCase();
       if (q.length < 2) return [];
       var groups = [
-        ["ein", "irs", "501", "tax id", "tax letter", "ein letter"],
+        ["ein", "irs", "tax id", "tax letter", "ein letter"],
         ["vote", "votes", "motion", "motions"],
         ["handoff", "next officers", "new committee", "officer transition"],
         ["minute", "minutes", "meeting notes"]
@@ -5549,7 +5599,7 @@
           el.hidden = true;
         });
         if (!hits.length) {
-          var tax = /ein|irs|501|tax/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
+          var tax = /ein|irs|tax id|tax letter/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
           empty.innerHTML = tax
             ? 'No matches found. No EIN letter is stored where officers can open it. Flagged for review. A tax ID is not that letter. <button type="button" class="text-btn doc-clear">Clear search</button>'
             : 'No matches found. <button type="button" class="text-btn doc-clear">Clear search</button>';
@@ -5584,9 +5634,8 @@
         ["meetings", "part-votes", "Motions and votes", "votes motions"],
         ["files", "part-file-signin", "View saved sign-in sheets", "sign-in attendance"],
         ["meetings", "part-signin", "Meeting sign-in", "sign-in attendance"],
-        ["irs", "part-letter", "EIN letter", "ein irs 501 tax id tax letter"],
-        ["irs", "part-ein", "Tax ID number", "ein irs tax id"],
-        ["irs", "part-status", "501(c)(3)", "501 irs ein tax"],
+        ["irs", "part-letter", "EIN letter", "ein tax id tax letter"],
+        ["irs", "part-ein", "Tax ID number", "ein tax id"],
         ["handoff", "part-handoff", "Next officers", "handoff next officers"],
         ["handoff", "part-checklist", "Handoff checklist", "handoff checklist"]
       ].forEach(function (item) {
@@ -5632,7 +5681,7 @@
         });
       }
       var letter = box.querySelector("#part-letter .kept-file");
-      if (letter) letter.setAttribute("data-search", "ein irs 501 tax id tax letter");
+      if (letter) letter.setAttribute("data-search", "ein tax id tax letter");
       var other = box.querySelector("#part-file-other");
       if (other) {
         other.querySelectorAll("p").forEach(function (p) {
@@ -5642,7 +5691,7 @@
         });
       }
       box.querySelectorAll('.sheet-nav button[data-sheet="irs"]').forEach(function (button) {
-        button.setAttribute("data-search", "ein irs 501 tax letter");
+        button.setAttribute("data-search", "ein tax id tax letter");
       });
       box.querySelectorAll('.sheet-nav button[data-sheet="handoff"]').forEach(function (button) {
         button.setAttribute("data-search", "handoff next officers");
@@ -5679,7 +5728,6 @@
         ["bylaws", "Signed by-laws", "bylaws|"],
         ["missouri", "Missouri articles, certificate, and filing receipt", "missouri|"],
         ["ein", "EIN letter, the saved tax ID notice", "irs|part-letter"],
-        ["letter501", "501(c)(3) determination letter, only if it is on file", "irs|part-status"],
         ["bank", "Bank name, account, and latest statement", ""],
         ["logins", "Email and state login given in person", ""],
         ["passwords", "Committee password and director password given in person", ""],
