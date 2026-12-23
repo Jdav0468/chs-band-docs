@@ -24,6 +24,11 @@
     #papers th, #papers td { border: 1px solid #c5d0e4; padding: 6px 8px; text-align: left; vertical-align: top; }
     #papers .bylaws { white-space: pre-wrap; }
     #papers .find-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 10px; }
+    #papers .find-row[hidden],
+    #papers .kept-file[hidden],
+    #papers .folder-nav[hidden],
+    #papers h2[hidden],
+    #papers [data-search-hide] { display: none !important; }
     #papers .find-row p { margin: 0; flex: 1; min-width: 12rem; }
     #papers button.jump, #papers a.find-link { min-height: 44px; border: 1px solid var(--navy); background: var(--navy); color: #fff; border-radius: 8px; padding: 8px 12px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; }
     #papers [data-parked="later"] { display: none !important; }
@@ -2540,12 +2545,12 @@
     }
     function offerPdfForms(box) {
       [
-        ["part-signin", "forms/meeting-sign-in.pdf?v=111", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in", "Meeting sign-in, then Save sign-in.", "Type the date, choose one kind of meeting, and type the names.", "View saved sign-in sheets"],
-        ["part-agenda", "forms/agenda.pdf?v=111", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda", "Meetings, then Agenda, then Save agenda.", "Type the date, choose one kind of meeting, and type the agenda lines. If a line fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved agendas"],
-        ["part-minutes", "forms/meeting-notes.pdf?v=111", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes", "Meetings, then Meeting notes, then Save meeting notes.", "Type the date, choose one kind of meeting, and type the notes. If a note fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved meeting notes"],
-        ["part-treasurer", "forms/treasurer-report.pdf?v=111", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the date and the amounts. By hand, ending balance = beginning balance + income − expenses.", "View saved treasurer reports"],
-        ["part-fundraiser", "forms/fundraising-report.pdf?v=111", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
-        ["part-votes", "forms/votes.pdf?v=111", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes", "Meetings, then Motions and votes, then Save votes.", "Type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. If the motion fills the printed box, finish it in the continuation area and keep any dollar amount. You do not have to print and scan a vote.", "View saved votes"]
+        ["part-signin", "forms/meeting-sign-in.pdf?v=112", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in", "Meeting sign-in, then Save sign-in.", "Type the date, choose one kind of meeting, and type the names.", "View saved sign-in sheets"],
+        ["part-agenda", "forms/agenda.pdf?v=112", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda", "Meetings, then Agenda, then Save agenda.", "Type the date, choose one kind of meeting, and type the agenda lines. If a line fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved agendas"],
+        ["part-minutes", "forms/meeting-notes.pdf?v=112", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes", "Meetings, then Meeting notes, then Save meeting notes.", "Type the date, choose one kind of meeting, and type the notes. If a note fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved meeting notes"],
+        ["part-treasurer", "forms/treasurer-report.pdf?v=112", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the date and the amounts. By hand, ending balance = beginning balance + income − expenses.", "View saved treasurer reports"],
+        ["part-fundraiser", "forms/fundraising-report.pdf?v=112", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
+        ["part-votes", "forms/votes.pdf?v=112", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes", "Meetings, then Motions and votes, then Save votes.", "Type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. If the motion fills the printed box, finish it in the continuation area and keep any dollar amount. You do not have to print and scan a vote.", "View saved votes"]
       ].forEach(function (item) {
         var part = box.querySelector("#" + item[0]);
         if (!part) return;
@@ -5561,10 +5566,22 @@
       var empty = wrap.querySelector(".doc-empty");
       var results = wrap.querySelector(".doc-results");
       function restore() {
-        article.querySelectorAll("h2, .find-row, .kept-file, .folder-nav").forEach(function (el) { el.hidden = false; });
+        article.querySelectorAll("[data-search-hide]").forEach(function (el) {
+          el.hidden = el.getAttribute("data-search-hide") === "was-hidden";
+          el.removeAttribute("data-search-hide");
+        });
         empty.hidden = true;
         results.hidden = true;
         results.innerHTML = "";
+      }
+      function hideDirectory() {
+        Array.from(article.children).forEach(function (el) {
+          if (el === wrap || el.tagName === "H1") return;
+          if (el.getAttribute("data-parked") === "later") return;
+          if (el.hasAttribute("data-search-hide")) return;
+          el.setAttribute("data-search-hide", el.hidden ? "was-hidden" : "shown");
+          el.hidden = true;
+        });
       }
       function run() {
         var query = input.value.trim();
@@ -5574,13 +5591,14 @@
         function addHit(hit) {
           var title = String(hit.title || "").replace(/\s+/g, " ").trim();
           if (!title || title.length > 90) return;
+          if (/^(tax id|handoff)$/i.test(title)) return;
           if (/ein tax id|tax letter tax/i.test(title)) return;
           hit.title = title;
           hit.detail = String(hit.detail || "").replace(/\s+/g, " ").trim();
           if (hit.detail === title || /save this meeting|save this agenda|save this report|ein tax id/i.test(hit.detail)) hit.detail = "";
           hits.push(hit);
         }
-        document.querySelectorAll("#papers .sheet-nav button, #papers .folder-nav button").forEach(function (button) {
+        document.querySelectorAll("#papers .folder-nav button").forEach(function (button) {
           if (button.hidden || button.getAttribute("data-parked") === "later") return;
           if (button.getAttribute("data-mo")) return;
           var title = (button.textContent || "").replace(/\s+/g, " ").trim();
@@ -5656,10 +5674,7 @@
           seen[key] = true;
           return true;
         });
-        article.querySelectorAll("h2, .find-row, .kept-file, .folder-nav").forEach(function (el) {
-          if (el.closest(".doc-search")) return;
-          el.hidden = true;
-        });
+        hideDirectory();
         if (!hits.length && !guidance) {
           var tax = /ein|irs|tax id|tax letter/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
           empty.innerHTML = tax

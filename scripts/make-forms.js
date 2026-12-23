@@ -50,6 +50,10 @@ function text(ctx, name, x, y, w, h) {
     backgroundColor: rgb(1, 1, 1)
   });
   field.setFontSize(11);
+  field.disableScrolling();
+  const wide = ctx.font.widthOfTextAtSize("W", 11);
+  const limit = Math.max(1, Math.floor((w - 8) / wide));
+  field.setMaxLength(limit);
   return field;
 }
 
@@ -94,7 +98,23 @@ function fact(ctx, words, name, x, y, w) {
   text(ctx, name, x, y, w, 18);
 }
 
+const PITCH = 13;
+const WIDE = 9.44;
+
+function boxFit(w, h) {
+  const lines = Math.max(1, Math.floor((h - 4) / PITCH));
+  const per = Math.max(8, Math.floor((w - 10) / WIDE));
+  return { lines: lines, max: lines * per };
+}
+
+function linesHeight(lines) {
+  return lines * PITCH + 6;
+}
+
+const FOUR = linesHeight(4);
+
 function area(ctx, name, x, y, w, h, cap) {
+  const fit = boxFit(w, h);
   const field = ctx.form.createTextField(name);
   field.addToPage(ctx.page, {
     x: x,
@@ -107,22 +127,43 @@ function area(ctx, name, x, y, w, h, cap) {
   });
   field.enableMultiline();
   field.setFontSize(10);
-  const lines = Math.max(1, Math.floor(h / 12));
-  const fit = Math.max(80, Math.floor((w - 8) / 5.4) * lines);
-  field.setMaxLength(cap || fit);
+  field.disableScrolling();
+  const limit = cap ? Math.min(cap, fit.max) : fit.max;
+  field.setMaxLength(Math.max(1, limit));
   return field;
 }
 
-function section(ctx, words, names, y, tall) {
+function section(ctx, words, names, y, tall, hint) {
+  const h = tall || 28;
+  const hintH = hint ? 14 : 0;
+  const cost = 16 + hintH + names.length * (h + 8) + 20;
+  if (y - cost < 40) {
+    ctx.page = ctx.pdf.addPage([612, 792]);
+    y = 740;
+  }
   label(ctx, words, 48, y, 11);
   y -= 16;
+  if (hint) {
+    noteLine(ctx, hint, 48, y);
+    y -= hintH;
+  }
   names.forEach(function (name) {
-    const h = tall || 28;
     y -= h + 8;
     if (tall) area(ctx, name, 48, y, 516, h);
     else text(ctx, name, 48, y, 516, 18);
   });
   return y - 20;
+}
+
+function continuationPage(ctx, name) {
+  ctx.page = ctx.pdf.addPage([612, 792]);
+  const h = 630;
+  const fit = boxFit(516, h);
+  const top = 748;
+  label(ctx, "Continuation", 48, top, 12);
+  noteLine(ctx, "Prints " + fit.lines + " lines, or 1,500 characters, whichever fills this box first.", 48, top - 16);
+  noteLine(ctx, "Enter starts a new line. Text past this box is not kept. Keep any dollar amount inside it.", 48, top - 28);
+  area(ctx, name, 48, top - 42 - h, 516, h, 1500);
 }
 
 async function signIn() {
@@ -145,7 +186,9 @@ async function agenda() {
   let y = dateRow(ctx, ctx.y());
   y = kindRow(ctx, y);
   y -= 8;
-  noteLine(ctx, "If a line fills up, finish it under Continuation. Keep any dollar amount in the text.", 48, y);
+  noteLine(ctx, "Each box prints 4 lines and stops when it is full. Finish the rest on the continuation page.", 48, y);
+  y -= 14;
+  noteLine(ctx, "Keep any dollar amount in the text.", 48, y);
   y -= 16;
   const blocks = [
     ["Call to order", ["call"]],
@@ -156,31 +199,30 @@ async function agenda() {
     ["Adjourn", ["adjourn"]]
   ];
   blocks.forEach(function (block) {
-    y = section(ctx, block[0], block[1], y, 24);
+    y = section(ctx, block[0], block[1], y, FOUR);
   });
-  ctx.page = ctx.pdf.addPage([612, 792]);
-  y = 740;
-  label(ctx, "Continuation — if a line above was cut off, finish it here. Keep any dollar amount.", 48, y, 10);
-  area(ctx, "continued", 48, y - 160, 516, 146, 1500);
+  continuationPage(ctx, "continued");
   return ctx.pdf;
 }
 
 async function notes() {
   const ctx = await start("Meeting notes");
   let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 40, 140);
-  fact(ctx, "Started", "started", 200, y - 40, 100);
-  fact(ctx, "Ended", "ended", 312, y - 40, 100);
-  fact(ctx, "Number present", "present", 424, y - 40, 140);
+  fact(ctx, "Date", "date", 48, y - 40, 196);
+  fact(ctx, "Started", "started", 250, y - 40, 112);
+  fact(ctx, "Ended", "ended", 368, y - 40, 112);
+  fact(ctx, "Number present", "present", 486, y - 40, 78);
   y -= 68;
   fact(ctx, "Led by", "led", 48, y - 40, 240);
   fact(ctx, "Secretary", "secretary", 304, y - 40, 260);
   y -= 90;
   y = kindRow(ctx, y);
   y -= 12;
-  noteLine(ctx, "If a note fills its box, finish it in Continuation. Keep any dollar amount in the text.", 48, y);
+  noteLine(ctx, "Each box prints 4 lines and stops when it is full. Finish the rest on the continuation page.", 48, y);
+  y -= 14;
+  noteLine(ctx, "Keep any dollar amount in the text.", 48, y);
   y -= 20;
-  y = section(ctx, "Call to order", ["call"], y, 36);
+  y = section(ctx, "Call to order", ["call"], y, FOUR);
   label(ctx, "Minutes from the last meeting", 48, y, 11);
   y -= 28;
   check(ctx, "minutes-approved", 48, y);
@@ -188,20 +230,14 @@ async function notes() {
   check(ctx, "minutes-corrected", 190, y);
   ctx.page.drawText("Corrected", { x: 208, y: y + 1, size: 10, font: ctx.font, color: ink });
   y -= 28;
-  y = section(ctx, "Notes", ["minutes"], y, 48);
-  y = section(ctx, "Old business", ["old-1"], y, 40);
-  y = section(ctx, "New business", ["new-1"], y, 40);
-  if (y < 180) {
-    ctx.page = ctx.pdf.addPage([612, 792]);
-    y = 740;
-  }
-  y = section(ctx, "Announcements", ["announcements"], y, 40);
-  y = section(ctx, "Adjourn", ["adjourn"], y, 28);
-  label(ctx, "Continuation — if a note above was cut off, finish it here. Keep any dollar amount.", 48, y, 10);
-  area(ctx, "continued", 48, y - 90, 516, 80, 1500);
-  y -= 112;
+  y = section(ctx, "Notes", ["minutes"], y, FOUR);
+  y = section(ctx, "Old business", ["old-1"], y, FOUR);
+  y = section(ctx, "New business", ["new-1"], y, FOUR);
+  y = section(ctx, "Announcements", ["announcements"], y, FOUR);
+  y = section(ctx, "Adjourn", ["adjourn"], y, FOUR);
   fact(ctx, "Next meeting", "next", 48, y - 40, 250);
   fact(ctx, "Secretary signature", "secretary-sign", 320, y - 40, 244);
+  continuationPage(ctx, "continued");
   return ctx.pdf;
 }
 
@@ -210,9 +246,9 @@ async function treasurer() {
   const navy = rgb(0, 0.16, 0.57);
   const green = rgb(0.11, 0.42, 0.23);
   let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 40, 150);
-  fact(ctx, "Account", "which", 214, y - 40, 160);
-  fact(ctx, "Prepared by", "by", 390, y - 40, 174);
+  fact(ctx, "Date", "date", 48, y - 40, 196);
+  fact(ctx, "Account", "which", 252, y - 40, 140);
+  fact(ctx, "Prepared by", "by", 400, y - 40, 164);
   y -= 78;
   ctx.page.drawRectangle({ x: 48, y: y - 8, width: 516, height: 36, color: navy });
   ctx.page.drawText("Beginning balance", { x: 58, y: y + 6, size: 11, font: ctx.bold, color: rgb(1, 1, 1) });
@@ -251,7 +287,7 @@ async function treasurer() {
   ctx.page.drawText("By hand: ending balance = beginning balance + income - expenses.", { x: 48, y: y, size: 9, font: ctx.font, color: ink });
   ctx.page = ctx.pdf.addPage([612, 792]);
   y = 740;
-  y = section(ctx, "Note", ["note"], y, 80);
+  y = section(ctx, "Note", ["note"], y, 80, "Prints " + boxFit(516, 80).lines + " lines. Text past this box is not kept.");
   fact(ctx, "Treasurer", "signed", 48, y - 48, 240);
   return ctx.pdf;
 }
@@ -259,7 +295,7 @@ async function treasurer() {
 async function fundraiser() {
   const ctx = await start("Fundraising report");
   let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 40, 180);
+  fact(ctx, "Date", "date", 48, y - 40, 220);
   y -= 64;
   y = section(ctx, "Fundraiser name", ["name"], y, 32);
   y = section(ctx, "Gross revenue", ["came"], y, 28);
@@ -287,7 +323,7 @@ async function fundraiser() {
   }
   ctx.page = ctx.pdf.addPage([612, 792]);
   y = 740;
-  y = section(ctx, "Note", ["note"], y, 80);
+  y = section(ctx, "Note", ["note"], y, 80, "Prints " + boxFit(516, 80).lines + " lines. Text past this box is not kept.");
   fact(ctx, "Signed", "signed", 48, y - 48, 240);
   return ctx.pdf;
 }
@@ -295,9 +331,9 @@ async function fundraiser() {
 function motionBlock(ctx, n, y) {
   label(ctx, "Motion " + n, 48, y, 12);
   y -= 16;
-  label(ctx, "Motion — if this fills up, finish it in Continuation below. Keep any dollar limit.", 48, y, 9);
-  y -= 86;
-  area(ctx, "vote-" + n + "-what", 48, y, 516, 80);
+  label(ctx, "Motion — this box prints 6 lines. Finish the rest on the continuation page. Keep any dollar limit.", 48, y, 9);
+  y -= 90;
+  area(ctx, "vote-" + n + "-what", 48, y, 516, linesHeight(6));
   y -= 28;
   fact(ctx, "Proposed by", "vote-" + n + "-by", 48, y - 40, 250);
   fact(ctx, "Seconded by", "vote-" + n + "-second", 314, y - 40, 250);
@@ -308,11 +344,7 @@ function motionBlock(ctx, n, y) {
   y -= 62;
   fact(ctx, "Result", "vote-" + n + "-passed", 48, y - 40, 250);
   y -= 58;
-  label(ctx, "Continuation of motion " + n, 48, y, 10);
-  y -= 64;
-  area(ctx, "vote-" + n + "-continued", 48, y, 516, 56, 1500);
-  y -= 22;
-  label(ctx, "Notes", 48, y, 10);
+  label(ctx, "Notes — prints " + boxFit(516, 40).lines + " lines. Text past the box is not kept.", 48, y, 10);
   y -= 48;
   area(ctx, "vote-" + n + "-note", 48, y, 516, 40);
   return y - 24;
@@ -323,17 +355,14 @@ async function votes() {
   let y = dateRow(ctx, ctx.y());
   y = kindRow(ctx, y);
   y -= 16;
-  y = motionBlock(ctx, 1, y);
-  ctx.page = ctx.pdf.addPage([612, 792]);
-  y = 740;
-  label(ctx, "Additional motions", 48, y, 12);
-  y -= 22;
-  y = motionBlock(ctx, 2, y);
-  if (y < 280) {
-    ctx.page = ctx.pdf.addPage([612, 792]);
-    y = 740;
+  for (let n = 1; n <= 3; n++) {
+    if (n > 1) {
+      ctx.page = ctx.pdf.addPage([612, 792]);
+      y = 740;
+    }
+    y = motionBlock(ctx, n, y);
+    continuationPage(ctx, "vote-" + n + "-continued");
   }
-  motionBlock(ctx, 3, y);
   return ctx.pdf;
 }
 
