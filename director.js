@@ -754,6 +754,81 @@
     if (next === opened.remote || next.indexOf(pack) < 0) throw new Error("pack");
     return next;
   }
+  function mailChoices() {
+    var list = [];
+    var seen = {};
+    function add(item) {
+      if (!item || !item.address || !item.name) return;
+      var key = item.name + "|" + item.address + "|" + (item.via || "");
+      if (seen[key]) return;
+      seen[key] = true;
+      list.push(item);
+    }
+    var emails = (data.emails || []).filter(function (item) { return item && item.address; });
+    var boosters = emails.length ? emails[0].address : "info@centralbandboosters.org";
+    emails.forEach(function (item) {
+      add({ name: item.label || "Boosters", role: "", address: item.address, via: "" });
+    });
+    (data.people || []).forEach(function (person) {
+      if (!person || !person.name) return;
+      add({ name: person.name, role: person.role || "", address: boosters, via: "boosters" });
+    });
+    (data.directors || []).forEach(function (person) {
+      if (!person || !person.name || !person.email) return;
+      add({ name: person.name, role: person.role || "Director", address: person.email, via: "" });
+    });
+    return list;
+  }
+  function fillAskEmail() {
+    var select = document.getElementById("ask-email");
+    if (!select) return;
+    var current = select.value;
+    select.innerHTML = '<option value="">Do not email</option>' + mailChoices().map(function (item, index) {
+      var label = item.name;
+      if (item.role) label += ", " + item.role;
+      label += item.via === "boosters" ? " — boosters email" : " — " + item.address;
+      return '<option value="' + index + '" data-name="' + esc(item.name) + '" data-role="' + esc(item.role) + '" data-address="' + esc(item.address) + '" data-via="' + esc(item.via) + '">' + esc(label) + "</option>";
+    }).join("");
+    if (current) select.value = current;
+  }
+  function selectedAskEmail() {
+    var select = document.getElementById("ask-email");
+    var option = select && select.options[select.selectedIndex];
+    if (!option || !option.getAttribute("data-address")) return null;
+    return {
+      name: option.getAttribute("data-name") || "",
+      role: option.getAttribute("data-role") || "",
+      address: option.getAttribute("data-address") || "",
+      via: option.getAttribute("data-via") || ""
+    };
+  }
+  function requestMail(item) {
+    var address = String(item.email || "").trim();
+    if (!address || address.indexOf("@") < 0) return "";
+    var title = item.title || "Request";
+    var who = item.emailTo || "";
+    var subject = item.emailVia === "boosters" && who ? "Booster request for " + who + ": " + title : "Booster request: " + title;
+    var lines = [];
+    if (who) lines.push("This request is for " + who + (item.emailRole ? ", " + item.emailRole : "") + ".");
+    lines.push("Request: " + title);
+    if (item.kind) lines.push("What is needed: " + item.kind);
+    if (item.date) lines.push("Event date: " + item.date);
+    if (item.deadline) lines.push("Needed by: " + item.deadline);
+    if (item.qty) lines.push("Quantity: " + item.qty);
+    if (item.notes) lines.push("Notes: " + item.notes);
+    lines.push("Sent from the Directors page. This is not on the public website.");
+    return "mailto:" + address + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(lines.join("\n"));
+  }
+  function openRequestMail(item) {
+    var href = requestMail(item);
+    if (!href) return false;
+    var link = document.createElement("a");
+    link.href = href;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return true;
+  }
   function requestLine(label, value) {
     if (!value) return "";
     var shown = /^\d{4}-\d{2}-\d{2}$/.test(value) ? pretty(value) : value;
@@ -773,6 +848,8 @@
         + requestLine("Event date", item.date)
         + requestLine("Needed by", item.deadline)
         + requestLine("Assigned committee member", item.who)
+        + requestLine("Email", item.emailTo ? (item.emailTo + (item.email ? " · " + item.email : "")) : "")
+        + (item.email ? '<p><a href="' + esc(requestMail(item)) + '">Email ' + esc(item.emailTo || "about this request") + "</a></p>" : "")
         + requestLine("Committee response", item.response)
         + requestLine("Completed", item.completed)
         + requestLine("Note", item.notes)
@@ -819,6 +896,7 @@
       var book = readDeskFromPlain(opened.plain);
       book.requests = book.requests || [];
       book.tasks = book.tasks || [];
+      var mail = selectedAskEmail();
       var item = {
         id: "req-" + Date.now(),
         kind: (document.getElementById("ask-kind").value || "Volunteers"),
@@ -831,7 +909,11 @@
         status: "Submitted",
         notes: (document.getElementById("ask-notes").value || "").trim(),
         response: "",
-        completed: ""
+        completed: "",
+        emailTo: mail ? mail.name : "",
+        emailRole: mail ? mail.role : "",
+        email: mail ? mail.address : "",
+        emailVia: mail ? mail.via : ""
       };
       book.requests.push(item);
       var next = await encryptCommittee(opened, writeDeskToPlain(opened.plain, book));
@@ -846,8 +928,11 @@
         var field = document.getElementById(id);
         if (field) field.value = "";
       });
+      var emailPick = document.getElementById("ask-email");
+      if (emailPick) emailPick.value = "";
       renderRequests(mergeRequests(book));
-      say("Saved. The committee can see this. The public website was not changed.");
+      if (mail) openRequestMail(item);
+      say(mail ? "Saved. Your email program can send this to " + mail.name + ". The committee can see it. The public website was not changed." : "Saved. The committee can see this. The public website was not changed.");
     } catch (err) {
       say("It did not save. The public website was not changed.", true);
     } finally {
@@ -862,6 +947,10 @@
     data = JSON.parse(text);
     if (!data.dates) data.dates = [];
     if (!data.requests) data.requests = [];
+    if (!data.people) data.people = [];
+    if (!data.directors) data.directors = [];
+    if (!data.emails) data.emails = [];
+    fillAskEmail();
     if (!monthChosen) shownMonth = -1;
     if (!document.getElementById("ready").hidden) {
       draw();
