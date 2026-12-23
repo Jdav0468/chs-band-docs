@@ -725,15 +725,18 @@
     if (status === "Done") return "Completed";
     return status;
   }
+  var privateContacts = [];
   function readDeskFromPlain(plain) {
-    var book = { requests: [], tasks: [] };
+    var book = { requests: [], tasks: [], contacts: [] };
     var match = String(plain || "").match(/<script type="application\/json" id="desk-book">([\s\S]*?)<\/script>/);
     if (!match) return book;
     try {
       var parsed = JSON.parse(match[1]);
       if (parsed && typeof parsed === "object") {
+        Object.keys(parsed).forEach(function (key) { book[key] = parsed[key]; });
         book.requests = Array.isArray(parsed.requests) ? parsed.requests : [];
         book.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+        book.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : [];
       }
     } catch (err) {}
     return book;
@@ -776,6 +779,10 @@
     (data.directors || []).forEach(function (person) {
       if (!person || !person.name || !person.email) return;
       add({ name: person.name, role: person.role || "Director", address: person.email, via: "" });
+    });
+    privateContacts.forEach(function (person) {
+      if (!person || !person.name || !person.email) return;
+      add({ name: person.name, role: person.role || "Private contact", address: person.email, via: "" });
     });
     return list;
   }
@@ -885,9 +892,119 @@
     }
     try {
       var opened = await decryptCommittee(await committeeSource(), pw);
-      renderRequests(mergeRequests(readDeskFromPlain(opened.plain)));
+      var book = readDeskFromPlain(opened.plain);
+      renderRequests(mergeRequests(book));
+      renderPrivateContacts(book.contacts);
     } catch (err) {
       if (box) box.innerHTML = "<p>The request list did not open. Log out and log in again.</p>";
+    }
+  }
+  function contactCard(item) {
+    var mail = item.email ? '<p><a href="mailto:' + esc(item.email) + '">' + esc(item.email) + "</a></p>" : "";
+    var phoneHref = String(item.phone || "").replace(/[^\d+]/g, "");
+    var phone = item.phone ? '<p><a href="tel:' + esc(phoneHref) + '">' + esc(item.phone) + "</a></p>" : "";
+    return '<article class="key-box" data-contact="' + esc(item.id) + '">'
+      + "<p><b>" + esc(item.name || "Contact") + (item.role ? " · " + esc(item.role) : "") + "</b></p>"
+      + mail + phone
+      + '<label>Name<input class="contact-name" value="' + esc(item.name || "") + '"></label>'
+      + '<label>Role<input class="contact-role" value="' + esc(item.role || "") + '"></label>'
+      + '<label>Email<input class="contact-email" type="email" value="' + esc(item.email || "") + '"></label>'
+      + '<label>Phone<input class="contact-phone" type="tel" value="' + esc(item.phone || "") + '"></label>'
+      + '<label>Note<textarea class="contact-note">' + esc(item.note || "") + "</textarea></label>"
+      + '<p><button type="button" class="text-btn js-remove-contact">Remove</button></p>'
+      + "</article>";
+  }
+  function renderPrivateContacts(list) {
+    privateContacts = (list || []).slice();
+    fillAskEmail();
+    var box = document.getElementById("contact-list");
+    if (!box) return;
+    box.setAttribute("data-ready", "true");
+    box.innerHTML = privateContacts.length ? privateContacts.map(contactCard).join("") : "<p>No private contacts yet. Add a name, email, or phone number below, then click Save contacts.</p>";
+  }
+  function collectDirectorContacts() {
+    var box = document.getElementById("contact-list");
+    if (!box || box.getAttribute("data-ready") !== "true") return null;
+    var contacts = [];
+    var problem = "";
+    box.querySelectorAll("[data-contact]").forEach(function (card) {
+      if (problem) return;
+      function val(sel) {
+        var el = card.querySelector(sel);
+        return el ? el.value.trim() : "";
+      }
+      var name = val(".contact-name");
+      var email = val(".contact-email");
+      var phone = val(".contact-phone");
+      if (!name && !email && !phone) return;
+      if (!name) { problem = "Type a name for each contact."; return; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { problem = "Type a full email address, or leave it blank."; return; }
+      contacts.push({
+        id: card.getAttribute("data-contact"),
+        name: name,
+        role: val(".contact-role"),
+        email: email,
+        phone: phone,
+        note: val(".contact-note")
+      });
+    });
+    if (problem) return { error: problem };
+    var name = (document.getElementById("contact-new-name").value || "").trim();
+    var email = (document.getElementById("contact-new-email").value || "").trim();
+    var phone = (document.getElementById("contact-new-phone").value || "").trim();
+    if (name || email || phone) {
+      if (!name) return { error: "Type the person's name." };
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Type a full email address, or leave it blank." };
+      contacts.push({
+        id: "contact-" + Date.now(),
+        name: name,
+        role: (document.getElementById("contact-new-role").value || "").trim(),
+        email: email,
+        phone: phone,
+        note: (document.getElementById("contact-new-note").value || "").trim()
+      });
+    }
+    return contacts;
+  }
+  function sayContact(text, bad) {
+    var el = document.getElementById("contact-status");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = bad ? "preview-note status bad" : "preview-note";
+  }
+  async function savePrivateContacts() {
+    var contacts = collectDirectorContacts();
+    if (!contacts) { sayContact("Log out and log in again, then save the contacts.", true); return; }
+    if (contacts.error) { sayContact(contacts.error, true); return; }
+    var who = window.EditorLog ? EditorLog.readBox() : "";
+    if (!who) { sayContact("Type your name so we know who saved this.", true); return; }
+    var pw = window.EditorLog ? EditorLog.readPassword() : "";
+    if (!pw) { sayContact("Log out and log in again, then save the contacts.", true); return; }
+    var button = document.getElementById("contact-save");
+    if (button) button.disabled = true;
+    sayContact("Saving. Please wait.");
+    try {
+      var opened = await decryptCommittee(await committeeSource(), pw);
+      var book = readDeskFromPlain(opened.plain);
+      book.contacts = contacts;
+      var next = await encryptCommittee(opened, writeDeskToPlain(opened.plain, book));
+      var saved = window.EditorLog
+        ? await EditorLog.saveFiles(pw, "", "Save private contacts (" + who + ")", [{ path: "committee.html", content: next }], { who: who, kind: "papers" })
+        : { ok: false };
+      if (!saved.ok) {
+        sayContact(saved.status === 401 ? "That password is not right. Log in again, then save the contacts." : "It did not save. The public website was not changed.", true);
+        return;
+      }
+      ["contact-new-name", "contact-new-role", "contact-new-email", "contact-new-phone", "contact-new-note"].forEach(function (id) {
+        var field = document.getElementById(id);
+        if (field) field.value = "";
+      });
+      renderPrivateContacts(book.contacts);
+      sayContact("Saved. Directors and the committee can see this. The public website was not changed.");
+    } catch (err) {
+      sayContact("It did not save. The public website was not changed.", true);
+    } finally {
+      if (button) button.disabled = false;
     }
   }
   async function sendDirectorRequest() {
@@ -951,6 +1068,24 @@
   }
   var askAdd = document.getElementById("ask-add");
   if (askAdd) askAdd.addEventListener("click", function () { sendDirectorRequest(); });
+  var contactSave = document.getElementById("contact-save");
+  if (contactSave) contactSave.addEventListener("click", function () { savePrivateContacts(); });
+  var contactList = document.getElementById("contact-list");
+  if (contactList) contactList.addEventListener("click", function (event) {
+    var remove = event.target.closest(".js-remove-contact");
+    if (!remove) return;
+    var card = remove.closest("[data-contact]");
+    if (card) card.remove();
+  });
+  var contactSearch = document.getElementById("contact-search");
+  if (contactSearch) contactSearch.addEventListener("input", function () {
+    var query = contactSearch.value.trim().toLowerCase();
+    document.querySelectorAll("#contact-list [data-contact]").forEach(function (card) {
+      var text = card.textContent || "";
+      card.querySelectorAll("input, textarea").forEach(function (el) { text += " " + (el.value || ""); });
+      card.hidden = !!query && text.toLowerCase().indexOf(query) < 0;
+    });
+  });
   if (localStorage.getItem("chsband-director-ok")) unlock();
   fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);

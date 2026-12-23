@@ -93,6 +93,32 @@
         <button class="gold-btn" id="ask-add" type="button">Send this request</button>
         <p class="preview-note">This is saved for the committee only. The public website is not changed. The status shows below after you send it. Refresh this page to see a status the committee just updated.</p>
       </section>
+      <section class="key-box" id="private-contacts">
+        <h2>Private contacts</h2>
+        <p class="preview-note">Emails and phone numbers here are for directors and the committee. They are not on the public website. Do not put passwords here.</p>
+        <label>Search contacts
+          <input id="contact-search" type="search" placeholder="Name, email, or phone">
+        </label>
+        <div id="contact-list"><p>Contacts show here after you log in.</p></div>
+        <h3>Add a contact</h3>
+        <label>Name
+          <input id="contact-new-name">
+        </label>
+        <label>Role
+          <input id="contact-new-role">
+        </label>
+        <label>Email
+          <input id="contact-new-email" type="email">
+        </label>
+        <label>Phone
+          <input id="contact-new-phone" type="tel">
+        </label>
+        <label>Note
+          <textarea id="contact-new-note"></textarea>
+        </label>
+        <button class="gold-btn" id="contact-save" type="button">Save contacts</button>
+        <p id="contact-status" class="preview-note"></p>
+      </section>
       <section class="key-box" id="my-requests">
         <h2>Your requests</h2>
         <div id="request-list"><p>Request status shows here after you log in.</p></div>
@@ -113,6 +139,6 @@
     </div>
   </footer>
   <script src="editor-log.js?v=8"></script>
-  <script src="director.js?v=26"></script>
+  <script src="director.js?v=27"></script>
 </body>
 </html>

@@ -836,13 +836,15 @@
       sheet.innerHTML = "<h1>How to update</h1><section id=\"how-to-save\">" + "<h2>How this site works now</h2>"
         + "<p>Committee members start on the committee dashboard. Directors start on the Directors page. They do not land on the same editing page. The public page editor is a separate page, and it changes only what parents see.</p>"
         + "<h2>Committee dashboard</h2>"
-        + "<p>Overview shows meetings, events, fundraising, volunteers, director requests, tasks, and treasurer reports. Use the button named on that card. Committee forms open here. You do not go through the public page editor to open one.</p>"
+        + "<p>Overview shows meetings, events, fundraising, volunteers, director requests, tasks, private contacts, and treasurer reports. Use the button named on that card. Committee forms open here. You do not go through the public page editor to open one.</p>"
         + "<h2>Meetings, notes, and votes</h2>"
         + "<p>On Upcoming meetings, Create Agenda, Meeting Notes, and Attendance open those forms. Record a vote from the Meetings menu. The save button on that form stores it with the committee papers. It is not on the public site. Overview in the menu returns to the dashboard. Saved papers stay saved.</p>"
         + "<h2>Fundraising reports</h2>"
         + "<p>Enter Report opens the fundraising form. Type the name, date, gross revenue, and total expenses. Each saved report has its own record. Save fundraising report updates that record. It does not add a second copy of the same report. Copy this fundraiser for another year, or a fundraiser in a different month or school year, is a new record. Chipotle one year does not replace Chipotle another year. View Fundraising Summary shows the name, date, gross, expenses, net, and profit margin from saved reports, plus school-year totals. Filter by school year or fundraiser. Download Excel or Print makes a copy for the committee. Dollar amounts stay on this page.</p>"
         + "<h2>Treasurer reports</h2>"
         + "<p>On Treasurer, Enter Report opens the treasurer form. View Reports opens the saved treasurer reports. Those amounts are not posted on the public site.</p>"
+        + "<h2>Private contacts</h2>"
+        + "<p>Private contacts is on the committee dashboard and on the Directors page. Add a name, email, and phone number, then Save contacts. That list is not on the public website. The public Contacts page still shows only the emails already published there.</p>"
         + "<h2>Director requests</h2>"
         + "<p>A director sends a request from the Directors page. It is not sent from the public page editor. It shows here as Submitted. The director can pick who to email, or type a name and email for a specific person. Officers on the list use the boosters email. A director on the list uses the school email on Contacts. Manage Requests is where a committee member sets Under Review, Approved, In Progress, Completed, or Declined, assigns a person, writes a committee response, and can email that person again. Save changes on Director requests stores it. The director sees that status on the Directors page after refreshing. It is not on the public site.</p>"
         + "<h2>Volunteers</h2>"
@@ -852,7 +854,7 @@
         + "<h2>Calendar events</h2>"
         + "<p>Add Event and Manage Calendar open the public calendar editor on the current month. Today returns to that month. Type the event name only. Put the time in Starts and Ends. Do not put the time in the event name. Leave the times empty for an all-day date. Repeat every week uses the last day you pick. Open Call times, uniform, bus, and files for call times, the uniform, transportation, and the return time. Monthly booster meetings use the first meeting day, the time, the place, and the last month. Nothing is added until those are typed. Save and publish is the separate step that shows a date to parents. It does not save committee tasks or director requests.</p>"
         + "<h2>Public website</h2>"
-        + "<p>Update public website and Preview public pages open the public page editor. Desktop preview and Phone preview show the parent page before you publish. Draft only keeps that story or fundraiser off the public site. Other edits stay in the editor until Save and publish. That is the only step that changes what parents see. Saving a task, a director request, a treasurer report, or a fundraising report does not publish the public website.</p>"
+        + "<p>Update public website and Preview public pages open the public page editor. Desktop preview and Phone preview show the parent page before you publish. Draft only keeps that story or fundraiser off the public site. Other edits stay in the editor until Save and publish. That is the only step that changes what parents see. Saving a task, a director request, a private contact, a treasurer report, or a fundraising report does not publish the public website.</p>"
         + "<p>To change a password, use Change password. Tell the other officers in person. Do not email a password.</p>" + "</section>";
     }
     function openWebsiteSheet() {
@@ -3884,6 +3886,16 @@
           setMenu(false);
           return;
         }
+        if (part === "private-contacts") {
+          openCommitteePart("desk", "");
+          var contactsPanel = document.getElementById("desk-contact-tools");
+          if (contactsPanel) {
+            contactsPanel.hidden = false;
+            if (contactsPanel.scrollIntoView) contactsPanel.scrollIntoView({ block: "nearest" });
+          }
+          setMenu(false);
+          return;
+        }
         openCommitteePart(sheet, part);
         setMenu(false);
         var shown = document.querySelector("#papers article:not([hidden])");
@@ -3917,6 +3929,7 @@
         + deskCard("card-deadlines", "Deadlines", "desk-deadlines", "")
         + deskCard("card-help", "Volunteers", "desk-help", deskBtn("Manage Volunteers", "", "update-work"))
         + deskCard("card-requests", "Director requests", "desk-requests", deskBtn("Manage Requests", "panel", "desk-request-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
+        + deskCard("card-contacts", "Private contacts", "desk-contacts", '<button type="button" class="text-btn" data-desk-go="panel" data-desk-part="desk-contact-tools">Manage contacts</button><button type="button" class="gold-btn js-save-contacts">Save contacts</button>', '<div id="desk-contact-tools" class="desk-tools" hidden></div>')
         + deskCard("card-tasks", "Tasks", "desk-tasks", deskBtn("Add Task", "panel", "desk-task-tools") + deskBtn("Manage Tasks", "panel", "desk-task-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-task-tools" class="desk-tools" hidden></div>')
         + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Enter Report", "meetings", "part-treasurer") + deskBtn("View Reports", "files", "part-file-treasurer"))
         + deskCard("card-docs", "Documents saved here", "desk-docs", deskBtn("Open documents", "files", ""))
@@ -3941,6 +3954,7 @@
       if (!side) return;
       var groups = [
         { id: "dash", title: "Dashboard", items: [{ label: "Overview", sheet: "desk" }] },
+        { id: "people", title: "Contacts", items: [{ label: "Private contacts", part: "private-contacts" }] },
         { id: "meet", title: "Meetings", items: [] },
         { id: "money", title: "Financial", items: [] },
         { id: "fund", title: "Fundraising", items: [] },
@@ -4062,6 +4076,7 @@
           ? "<p>" + docs.length + (docs.length === 1 ? " saved document." : " saved documents.") + " Open Documents to search them.</p>" + listHtml(docs.slice(0, 6))
           : "<p>No saved documents are in the folders yet.</p>";
       }
+      paintContacts();
       var money = document.getElementById("desk-money");
       if (money) {
         var form = document.getElementById("part-treasurer");
@@ -4108,14 +4123,16 @@
       return start + " – " + spokenDay(group.end);
     }
     function readDeskBook() {
+      var book = { requests: [], tasks: [], contacts: [] };
       var node = document.getElementById("desk-book");
-      var book = { requests: [], tasks: [] };
       if (!node) return book;
       try {
         var parsed = JSON.parse(node.textContent || "{}");
         if (parsed && typeof parsed === "object") {
+          Object.keys(parsed).forEach(function (key) { book[key] = parsed[key]; });
           book.requests = Array.isArray(parsed.requests) ? parsed.requests : [];
           book.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : [];
+          book.contacts = Array.isArray(parsed.contacts) ? parsed.contacts : [];
         }
       } catch (err) {}
       return book;
@@ -4343,7 +4360,94 @@
           completed: ""
         });
       }
-      return { requests: requests, tasks: tasks };
+      var stored = readDeskBook();
+      stored.requests = requests;
+      stored.tasks = tasks;
+      var contacts = collectContactRecords();
+      if (contacts && !contacts.error) stored.contacts = contacts;
+      return stored;
+    }
+    function contactFields(card) {
+      function val(sel) {
+        var el = card.querySelector(sel);
+        return el ? el.value.trim() : "";
+      }
+      return {
+        name: val(".contact-name"),
+        role: val(".contact-role"),
+        email: val(".contact-email"),
+        phone: val(".contact-phone"),
+        note: val(".contact-note")
+      };
+    }
+    function collectContactRecords() {
+      var tools = document.getElementById("desk-contact-tools");
+      if (!tools || tools.getAttribute("data-ready") !== "true") return null;
+      var contacts = [];
+      var problem = "";
+      tools.querySelectorAll("[data-contact]").forEach(function (card) {
+        if (problem) return;
+        var item = contactFields(card);
+        if (!item.name && !item.email && !item.phone) return;
+        if (!item.name) { problem = "Type a name for each contact."; return; }
+        if (item.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(item.email)) { problem = "Type a full email address, or leave it blank."; return; }
+        contacts.push({
+          id: card.getAttribute("data-contact"),
+          name: item.name,
+          role: item.role,
+          email: item.email,
+          phone: item.phone,
+          note: item.note
+        });
+      });
+      if (problem) return { error: problem };
+      var added = contactFields(tools);
+      var freshName = document.getElementById("contact-new-name");
+      if (freshName) {
+        added = {
+          name: freshName.value.trim(),
+          role: (document.getElementById("contact-new-role").value || "").trim(),
+          email: (document.getElementById("contact-new-email").value || "").trim(),
+          phone: (document.getElementById("contact-new-phone").value || "").trim(),
+          note: (document.getElementById("contact-new-note").value || "").trim()
+        };
+      }
+      if (added.name || added.email || added.phone) {
+        if (!added.name) return { error: "Type the person's name." };
+        if (added.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(added.email)) return { error: "Type a full email address, or leave it blank." };
+        contacts.push({
+          id: "contact-" + Date.now(),
+          name: added.name,
+          role: added.role,
+          email: added.email,
+          phone: added.phone,
+          note: added.note
+        });
+      }
+      return contacts;
+    }
+    async function saveContacts() {
+      var note = document.getElementById("desk-save-note");
+      var contacts = collectContactRecords();
+      if (!contacts) {
+        var wait = "The contact list is still loading. Wait a moment, then click Save contacts again. The public website was not published.";
+        if (note) note.textContent = wait;
+        sayPaper(wait, true);
+        return;
+      }
+      if (contacts.error) {
+        if (note) note.textContent = contacts.error;
+        sayPaper(contacts.error, true);
+        return;
+      }
+      var book = collectDeskWork() || readDeskBook();
+      book.contacts = contacts;
+      writeDeskBook(book);
+      var ok = await savePapers({ quiet: true });
+      var message = ok ? "Saved. Contacts stay on this login. The public website was not published." : "It did not save. The public website was not published.";
+      if (note) note.textContent = message;
+      sayPaper(message, !ok);
+      if (ok) paintDesk();
     }
     async function saveDeskWork() {
       var note = document.getElementById("desk-save-note");
@@ -4360,6 +4464,53 @@
       if (note) note.textContent = message;
       sayPaper(message, !ok);
       if (ok) paintDesk();
+    }
+    function contactCard(item) {
+      var mail = item.email ? '<p><a href="mailto:' + escHtml(item.email) + '">' + escHtml(item.email) + "</a></p>" : "";
+      var phoneHref = String(item.phone || "").replace(/[^\d+]/g, "");
+      var phone = item.phone ? '<p><a href="tel:' + escHtml(phoneHref) + '">' + escHtml(item.phone) + "</a></p>" : "";
+      return '<article class="key-box" data-contact="' + escHtml(item.id) + '">'
+        + "<p><b>" + escHtml(item.name || "Contact") + (item.role ? " · " + escHtml(item.role) : "") + "</b></p>"
+        + mail + phone
+        + '<label>Name<input class="contact-name" value="' + escHtml(item.name || "") + '"></label>'
+        + '<label>Role<input class="contact-role" value="' + escHtml(item.role || "") + '"></label>'
+        + '<label>Email<input class="contact-email" type="email" value="' + escHtml(item.email || "") + '"></label>'
+        + '<label>Phone<input class="contact-phone" type="tel" value="' + escHtml(item.phone || "") + '"></label>'
+        + '<label>Note<textarea class="contact-note">' + escHtml(item.note || "") + "</textarea></label>"
+        + '<p><button type="button" class="text-btn js-remove-contact">Remove</button></p>'
+        + "</article>";
+    }
+    function paintContacts() {
+      var contacts = readDeskBook().contacts || [];
+      var summary = document.getElementById("desk-contacts");
+      if (summary) {
+        summary.innerHTML = contacts.length ? listHtml(contacts.map(function (item) {
+          return escHtml(item.name || "Contact") + (item.role ? " · " + escHtml(item.role) : "") + (item.email ? " · " + escHtml(item.email) : "") + (item.phone ? " · " + escHtml(item.phone) : "");
+        })) : "<p>No private contacts yet. This list is not on the public website.</p>";
+      }
+      var tools = document.getElementById("desk-contact-tools");
+      if (!tools) return;
+      var open = !tools.hidden;
+      tools.innerHTML = '<p class="preview-note">Only people who log in here can see these emails and phone numbers. They are not on the public website. Do not put passwords here.</p>'
+        + '<label>Search contacts<input id="contact-search" type="search" placeholder="Name, email, or phone"></label>'
+        + (contacts.length ? contacts.map(contactCard).join("") : "<p>No private contacts yet.</p>")
+        + "<h3>Add a contact</h3>"
+        + '<label>Name<input id="contact-new-name"></label>'
+        + '<label>Role<input id="contact-new-role"></label>'
+        + '<label>Email<input id="contact-new-email" type="email"></label>'
+        + '<label>Phone<input id="contact-new-phone" type="tel"></label>'
+        + '<label>Note<textarea id="contact-new-note"></textarea></label>';
+      tools.hidden = !open;
+      tools.setAttribute("data-ready", "true");
+      var search = document.getElementById("contact-search");
+      if (search) search.addEventListener("input", function () {
+        var query = search.value.trim().toLowerCase();
+        tools.querySelectorAll("[data-contact]").forEach(function (card) {
+          var text = card.textContent || "";
+          card.querySelectorAll("input, textarea").forEach(function (el) { text += " " + (el.value || ""); });
+          card.hidden = !!query && text.toLowerCase().indexOf(query) < 0;
+        });
+      });
     }
     function requestCard(item) {
       var statuses = ["Submitted", "Under Review", "Approved", "In Progress", "Completed", "Declined"];
@@ -4452,6 +4603,7 @@
         })) : "<p>No open director request.</p>";
       }
       if (requestTools) requestTools.innerHTML = (requests.length ? requests.map(requestCard).join("") : "<p>No director request has been saved.</p>");
+      paintContacts();
       var who = "";
       var nameBox = document.getElementById("editor-name-save") || document.getElementById("editor-name");
       if (nameBox) who = nameBox.value.trim().toLowerCase();
@@ -4687,6 +4839,13 @@
         return;
       }
       if (event.target.closest(".js-save-desk")) { saveDeskWork(); return; }
+      if (event.target.closest(".js-save-contacts")) { saveContacts(); return; }
+      var removeContact = event.target.closest(".js-remove-contact");
+      if (removeContact) {
+        var contactCard = removeContact.closest("[data-contact]");
+        if (contactCard) contactCard.remove();
+        return;
+      }
       var emailRequest = event.target.closest(".js-email-request");
       if (emailRequest) {
         var card = emailRequest.closest("[data-request]");
