@@ -160,6 +160,8 @@
     #papers .doc-filter { display: block; width: 100%; min-height: 44px; margin-top: 4px; }
     #papers .doc-empty { background: #fff8e8; border: 1px solid #e0c36a; padding: 10px 12px; }
     #papers .doc-results p { margin: 6px 0; }
+    #papers .doc-detail { display: block; font-weight: 400; color: #24324a; margin-top: 2px; }
+    #papers .doc-tax-note { background: #fff8e8; border: 1px solid #e0c36a; padding: 10px 12px; margin: 0 0 8px; }
     #papers .folder-steps { background: #f4f7fb; border: 1px solid #d5deee; border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; max-width: 40rem; }
     #papers .folder-steps .steps { margin: 6px 0; }
     #papers .print-label { max-width: 40rem; }
@@ -171,9 +173,15 @@
     #papers .motion-warn { color: #8a1c1c; font-weight: 700; margin: 4px 0; }
     #papers .print-continue { display: none; white-space: pre-wrap; border: 1px solid #111; padding: 6px; margin: 4px 0 8px; }
     #papers .clean-fact { flex-direction: column; align-items: stretch; gap: 4px; }
+    #papers .clean-date-row { display: block; grid-template-columns: 1fr; max-width: 16rem; margin: 0 0 10px; }
+    #papers .clean-kind { clear: both; margin: 10px 0 12px; }
+    #papers .clean-approve { margin: 12px 0 14px; gap: 18px; }
+    #papers .continue-note { margin: 4px 0 8px; color: #24324a; font-size: 14px; }
+    body.easy #help-empty[hidden] { display: none !important; }
     #papers .clean-block h2 { margin: 12px 0 6px; }
     @media print {
       #papers .print-continue.show-continue { display: block !important; }
+      #papers .continue-note { display: block !important; font-size: 10px !important; margin: 2px 0 4px !important; }
       #papers .motion-warn, #papers .doc-search, #papers .folder-steps, #papers .handoff-live { display: none !important; }
     }
     @media print {
@@ -345,6 +353,11 @@
       #papers .clean-form .clean-logo { width: 36px !important; margin: 0 auto 1px !important; }
       #papers .clean-form .line { display: block !important; width: 100% !important; box-sizing: border-box !important; height: 20px !important; min-height: 0 !important; padding: 0 2px !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid #222 !important; border-radius: 0 !important; background: transparent !important; font: 12px Georgia, serif !important; color: #111 !important; box-shadow: none !important; line-height: 18px !important; }
       #papers .clean-form textarea.line { display: block !important; height: 36px !important; min-height: 0 !important; line-height: 16px !important; }
+      #papers .clean-form textarea.long-text { height: 64px !important; line-height: 16px !important; overflow: hidden !important; background: #fff !important; border: 1px solid #222 !important; }
+      #papers .clean-form .clean-date-row { display: block !important; max-width: 16rem !important; margin: 0 0 8px !important; }
+      #papers .clean-form .clean-date-row .clean-fact { flex-direction: column !important; align-items: stretch !important; }
+      #papers .clean-form .clean-kind { margin: 8px 0 10px !important; clear: both !important; }
+      #papers .clean-form .clean-approve { margin: 10px 0 12px !important; gap: 16px !important; }
       #papers .clean-form .clean-meta { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 0 14px !important; margin: 0 0 2px !important; }
       #papers .clean-form .clean-fact { display: flex !important; align-items: flex-end !important; gap: 6px !important; width: auto !important; font-weight: 700 !important; font-size: 11px !important; margin: 0 !important; }
       #papers .clean-form .clean-fact .line { flex: 1 !important; width: auto !important; }
@@ -1440,7 +1453,7 @@
           if (on) shown += 1;
           if (on && query) topic.open = true;
         });
-        if (empty) empty.hidden = shown > 0;
+        if (empty) empty.hidden = !query || shown > 0;
       }
       if (search) search.addEventListener("input", apply);
       sheet.querySelectorAll(".help-toc a").forEach(function (link) {
@@ -2105,7 +2118,7 @@
         return '<input class="line' + (cls ? " " + cls : "") + '" autocomplete="off"' + (name ? ' name="' + name + '"' : "") + (extra || "") + ">";
       }
       function area(extra) {
-        return '<textarea class="line long-text" rows="4" autocomplete="off"' + (extra || "") + '></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text, including any amount, prints in the continuation area.</p><p class="print-continue"></p>';
+        return '<textarea class="line long-text" rows="4" autocomplete="off"' + (extra || "") + '></textarea><p class="continue-note">If this fills the printed box, the rest prints in the continuation area. Keep any dollar amount in the text.</p><p class="motion-warn" hidden>This is longer than the printed box. The full text, including the last line, prints in the continuation area.</p><p class="print-continue"></p>';
       }
       function block(title, inner) {
         return '<section class="clean-block"><h2>' + title + "</h2>" + inner + "</section>";
@@ -2119,10 +2132,12 @@
         var addr = form.querySelector(".doc-addr");
         return '<header class="clean-head">' + (logo ? '<img class="clean-logo" alt="" src="' + logo.getAttribute("src") + '">' : "") + '<p class="clean-org">' + (org ? org.textContent : "CHS Band Boosters") + '</p><p class="clean-addr">' + (addr ? addr.textContent : "") + "</p><h1>" + title + "</h1></header>";
       }
-      function facts(pairs) {
-        return '<div class="clean-meta">' + pairs.map(function (pair) {
+      function facts(pairs, withKind) {
+        var html = '<div class="clean-meta' + (pairs.length === 1 ? " clean-date-row" : "") + '">' + pairs.map(function (pair) {
           return '<label class="clean-fact"><span>' + pair[0] + "</span>" + line(pair[1]) + "</label>";
-        }).join("") + kind() + "</div>";
+        }).join("") + "</div>";
+        if (withKind !== false && pairs.length === 1) html += kind();
+        return html;
       }
       function moneyRows(which, count) {
         var html = '<div class="clean-cols"><span>What</span><span>Amount</span></div><div id="money-' + which + '-rows">';
@@ -2181,12 +2196,12 @@
         var order = '<ol class="minutes-order clean-order">';
         notes.forEach(function (part, index) {
           order += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
-          if (part[1] === "approve") order += '<p class="clean-kind"><label><input type="checkbox"><i></i> Approved</label><label><input type="checkbox"><i></i> Corrected</label></p>' + area(' name="note-' + (index + 1) + '"');
+          if (part[1] === "approve") order += '<p class="clean-kind clean-approve"><label><input type="checkbox"><i></i> Approved</label><label><input type="checkbox"><i></i> Corrected</label></p>' + area(' name="note-' + (index + 1) + '"');
           else for (var n = 0; n < part[1]; n++) order += area(' name="note-' + (index + 1) + (n ? String.fromCharCode(97 + n) : "") + '"');
           order += "</li>";
         });
         order += "</ol>";
-        mount(minutes, "Meeting notes", facts([["Date", "date"], ["Started", "started"], ["Ended", "ended"], ["Led by", "led"], ["Secretary", "secretary"], ["Number present", "present"]]) + order + '<label class="clean-fact"><span>Next meeting</span>' + line("next") + '</label><p class="clean-signoff"><span>Secretary</span><i></i></p>');
+        mount(minutes, "Meeting notes", facts([["Date", "date"], ["Started", "started"], ["Ended", "ended"], ["Led by", "led"], ["Secretary", "secretary"], ["Number present", "present"]], false) + kind() + order + '<label class="clean-fact"><span>Next meeting</span>' + line("next") + '</label><p class="clean-signoff"><span>Secretary</span><i></i></p>');
       }
       var treasurer = box.querySelector("#part-treasurer");
       if (treasurer) {
@@ -2488,6 +2503,7 @@
       nameSaveLikeTab(box);
       nameDocumentLists(box);
       clarifyFolderSteps(box);
+      dropOldInstructions(box);
       mountHandoff(box);
       bindLongText(box);
       holdPendingCharity(box);
@@ -2524,12 +2540,12 @@
     }
     function offerPdfForms(box) {
       [
-        ["part-signin", "forms/meeting-sign-in.pdf", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in", "Meeting sign-in, then Save sign-in.", "Type the date, choose one kind of meeting, and type the names.", "View saved sign-in sheets"],
-        ["part-agenda", "forms/agenda.pdf", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda", "Meetings, then Agenda, then Save agenda.", "Type the date, choose one kind of meeting, and type the agenda lines.", "View saved agendas"],
-        ["part-minutes", "forms/meeting-notes.pdf", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes", "Meetings, then Meeting notes, then Save meeting notes.", "Type the date, choose one kind of meeting, and type the notes.", "View saved meeting notes"],
-        ["part-treasurer", "forms/treasurer-report.pdf", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the date and the amounts. By hand, ending balance = beginning balance + income − expenses.", "View saved treasurer reports"],
-        ["part-fundraiser", "forms/fundraising-report.pdf", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
-        ["part-votes", "forms/votes.pdf", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes", "Meetings, then Motions and votes, then Save votes.", "Type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. You do not have to print and scan a vote.", "View saved votes"]
+        ["part-signin", "forms/meeting-sign-in.pdf?v=110", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in", "Meeting sign-in, then Save sign-in.", "Type the date, choose one kind of meeting, and type the names.", "View saved sign-in sheets"],
+        ["part-agenda", "forms/agenda.pdf?v=110", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda", "Meetings, then Agenda, then Save agenda.", "Type the date, choose one kind of meeting, and type the agenda lines. If a line fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved agendas"],
+        ["part-minutes", "forms/meeting-notes.pdf?v=110", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes", "Meetings, then Meeting notes, then Save meeting notes.", "Type the date, choose one kind of meeting, and type the notes. If a note fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved meeting notes"],
+        ["part-treasurer", "forms/treasurer-report.pdf?v=110", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the date and the amounts. By hand, ending balance = beginning balance + income − expenses.", "View saved treasurer reports"],
+        ["part-fundraiser", "forms/fundraising-report.pdf?v=110", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
+        ["part-votes", "forms/votes.pdf?v=110", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes", "Meetings, then Motions and votes, then Save votes.", "Type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. If the motion fills the printed box, finish it in the continuation area and keep any dollar amount. You do not have to print and scan a vote.", "View saved votes"]
       ].forEach(function (item) {
         var part = box.querySelector("#" + item[0]);
         if (!part) return;
@@ -4093,6 +4109,9 @@
           });
         });
       }
+      form.querySelectorAll("textarea.long-text").forEach(function (box) {
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      });
     }
     async function fixKept(button) {
       var id = button.getAttribute("data-id");
@@ -4365,6 +4384,7 @@
         line.innerHTML = '<button type="button" class="text-btn remove-motion">Remove</button>';
         row.appendChild(line);
       }
+      row.querySelectorAll("textarea.long-text").forEach(function (el) { el.removeAttribute("data-watch"); });
       sample.insertAdjacentElement("afterend", row);
       bindLongText(row);
     }
@@ -5551,46 +5571,88 @@
         restore();
         if (query.length < 2) return;
         var hits = [];
+        function addHit(hit) {
+          var title = String(hit.title || "").replace(/\s+/g, " ").trim();
+          if (!title || title.length > 90) return;
+          if (/ein tax id|tax letter tax/i.test(title)) return;
+          hit.title = title;
+          hit.detail = String(hit.detail || "").replace(/\s+/g, " ").trim();
+          if (hit.detail === title || /save this meeting|save this agenda|save this report|ein tax id/i.test(hit.detail)) hit.detail = "";
+          hits.push(hit);
+        }
         document.querySelectorAll("#papers .sheet-nav button, #papers .folder-nav button").forEach(function (button) {
           if (button.hidden || button.getAttribute("data-parked") === "later") return;
           if (button.getAttribute("data-mo")) return;
-          var label = (button.textContent || "").replace(/\s+/g, " ").trim();
+          var title = (button.textContent || "").replace(/\s+/g, " ").trim();
           var extra = button.getAttribute("data-search") || "";
-          if (!searchHit(label + " " + extra, query)) return;
+          if (!searchHit(title + " " + extra, query)) return;
           var home = button.closest("article");
-          hits.push({
-            label: label,
+          addHit({
+            title: title,
             sheet: button.getAttribute("data-sheet") || (home ? home.id.replace("sheet-", "") : ""),
             part: button.getAttribute("data-part") || ""
           });
         });
-        document.querySelectorAll("#papers .kept-file").forEach(function (row) {
-          if (row.closest("[data-parked='later']")) return;
-          var label = (row.querySelector(".file-label") || row).textContent.replace(/\s+/g, " ").trim();
-          var extra = row.getAttribute("data-search") || "";
-          if (!searchHit(label + " " + extra, query)) return;
-          var folder = row.closest(".folder-part");
-          var home = row.closest("article");
-          hits.push({ label: label, sheet: home ? home.id.replace("sheet-", "") : "files", part: folder ? folder.id : "" });
-        });
         document.querySelectorAll("#papers .find-row").forEach(function (row) {
           if (row.hidden || row.getAttribute("data-parked") === "later") return;
-          var label = (row.textContent || "").replace(/\s+/g, " ").trim();
-          var jump = row.querySelector(".jump");
-          var extra = (jump && jump.getAttribute("data-search")) || "";
-          if (!searchHit(label + " " + extra, query)) return;
-          hits.push({ label: label, sheet: jump ? jump.getAttribute("data-go") : "", part: jump ? jump.getAttribute("data-part") || "" : "" });
+          var jump = row.querySelector(".jump, .find-link");
+          if (!jump) return;
+          var title = (jump.textContent || "").replace(/\s+/g, " ").trim();
+          var detail = row.querySelector("p");
+          var extra = jump.getAttribute("data-search") || "";
+          var detailText = detail ? detail.textContent : "";
+          if (!searchHit(title + " " + detailText + " " + extra, query)) return;
+          addHit({
+            title: title,
+            detail: detailText,
+            sheet: jump.getAttribute("data-go") || "",
+            part: jump.getAttribute("data-part") || ""
+          });
         });
-        document.querySelectorAll("#papers [data-search]").forEach(function (el) {
+        document.querySelectorAll("#papers .kept-file").forEach(function (row) {
+          if (row.closest("[data-parked='later']")) return;
+          var label = row.querySelector(".file-label");
+          var title = label ? label.textContent.replace(/\s+/g, " ").trim() : "";
+          var extra = row.getAttribute("data-search") || "";
+          if (!title || !searchHit(title + " " + extra, query)) return;
+          var folder = row.closest(".folder-part");
+          var home = row.closest("article");
+          addHit({ title: title, file: true, sheet: home ? home.id.replace("sheet-", "") : "files", part: folder ? folder.id : "" });
+        });
+        document.querySelectorAll("#papers section[data-search], #papers .mo-section").forEach(function (el) {
           if (el.closest("[data-parked='later']")) return;
-          if (!searchHit(el.getAttribute("data-search") + " " + (el.textContent || ""), query)) return;
           var heading = el.querySelector("h2");
-          hits.push({ label: heading ? heading.textContent : (el.getAttribute("data-search") || ""), sheet: el.id && el.id.indexOf("mo-") === 0 ? "missouri" : "", part: el.id || "" });
+          if (!heading) return;
+          if (!searchHit((heading.textContent || "") + " " + (el.getAttribute("data-search") || ""), query)) return;
+          addHit({
+            title: heading.textContent,
+            sheet: el.id && el.id.indexOf("mo-") === 0 ? "missouri" : "",
+            part: el.id || ""
+          });
         });
+        var statusAsk = /501|determination|tax-exempt|tax exempt/i.test(query);
+        var guidance = "";
+        if (statusAsk) {
+          var hasDetermination = false;
+          document.querySelectorAll("#papers .file-label").forEach(function (el) {
+            var name = (el.textContent || "").toLowerCase();
+            if (/determination/.test(name) && name.indexOf("ein") < 0) hasDetermination = true;
+          });
+          guidance = hasDetermination
+            ? "A determination letter is stored with the private tax papers. The EIN notice is only a tax ID. It is not proof of tax-exempt status."
+            : "No 501(c)(3) determination letter is on file. The EIN notice is a tax ID only. It is not proof of tax-exempt status.";
+          hits = hits.filter(function (hit) { return hit.part !== "part-status" && !/^501/.test(hit.title); });
+          if (!hits.some(function (hit) { return hit.part === "part-letter"; })) {
+            hits.unshift({ title: "EIN letter", detail: "Tax ID notice only. This is not proof of tax-exempt status.", sheet: "irs", part: "part-letter" });
+          }
+        }
+        var places = {};
+        hits.forEach(function (hit) { if (!hit.file && hit.part) places[hit.part] = true; });
+        hits = hits.filter(function (hit) { return !hit.file || !hit.part || !places[hit.part]; });
         var seen = {};
         hits = hits.filter(function (hit) {
-          var key = hit.label + "|" + hit.sheet + "|" + hit.part;
-          if (!hit.label || seen[key]) return false;
+          var key = hit.file ? "file|" + hit.part + "|" + hit.title.toLowerCase() : (hit.sheet || "") + "|" + (hit.part || "") + "|" + hit.title.toLowerCase();
+          if (seen[key]) return false;
           seen[key] = true;
           return true;
         });
@@ -5598,7 +5660,7 @@
           if (el.closest(".doc-search")) return;
           el.hidden = true;
         });
-        if (!hits.length) {
+        if (!hits.length && !guidance) {
           var tax = /ein|irs|tax id|tax letter/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
           empty.innerHTML = tax
             ? 'No matches found. No EIN letter is stored where officers can open it. Flagged for review. A tax ID is not that letter. <button type="button" class="text-btn doc-clear">Clear search</button>'
@@ -5607,8 +5669,8 @@
           return;
         }
         results.hidden = false;
-        results.innerHTML = hits.map(function (hit) {
-          return '<p><button type="button" class="text-btn js-open-form" data-open-sheet="' + escHtml(hit.sheet || "") + '" data-open-part="' + escHtml(hit.part || "") + '">' + escHtml(hit.label) + "</button></p>";
+        results.innerHTML = (guidance ? '<p class="doc-tax-note">' + escHtml(guidance) + "</p>" : "") + hits.map(function (hit) {
+          return '<p><button type="button" class="text-btn js-open-form" data-open-sheet="' + escHtml(hit.sheet || "") + '" data-open-part="' + escHtml(hit.part || "") + '">' + escHtml(hit.title) + "</button>" + (hit.detail ? '<span class="doc-detail">' + escHtml(hit.detail) + "</span>" : "") + "</p>";
         }).join("");
       }
       input.addEventListener("input", run);
@@ -5696,24 +5758,44 @@
       box.querySelectorAll('.sheet-nav button[data-sheet="handoff"]').forEach(function (button) {
         button.setAttribute("data-search", "handoff next officers");
       });
+      box.querySelectorAll(".find-row p").forEach(function (p) {
+        var jump = p.parentElement && p.parentElement.querySelector(".jump");
+        var part = jump ? jump.getAttribute("data-part") || "" : "";
+        if (part === "part-minutes") p.textContent = "Meetings, then Meeting notes, then Save meeting notes.";
+        else if (part === "part-agenda") p.textContent = "Meetings, then Agenda, then Save agenda.";
+        else if (part === "part-treasurer") p.textContent = "Financial, then Treasurer, then Save treasurer report.";
+        else if (part === "part-fundraiser") p.textContent = "Fundraising, then Fundraiser, then Save fundraising report.";
+      });
     }
     function clarifyFolderSteps(box) {
       [
-        ["part-file-signin", "View saved sign-in sheets", "Meeting sign-in", "Save sign-in", "meetings", "part-signin"],
-        ["part-file-agenda", "View saved agendas", "Create an agenda", "Save agenda", "meetings", "part-agenda"],
-        ["part-file-minutes", "View saved meeting notes", "Meeting notes", "Save meeting notes", "meetings", "part-minutes"],
-        ["part-file-votes", "View saved votes", "Motions and votes", "Save votes", "meetings", "part-votes"],
-        ["part-file-treasurer", "View saved treasurer reports", "Create a treasurer report", "Save treasurer report", "meetings", "part-treasurer"],
-        ["part-file-fund", "View saved fundraising reports", "Create a fundraising report", "Save fundraising report", "meetings", "part-fundraiser"]
+        ["part-file-signin", "View saved sign-in sheets", "Meeting sign-in", "Save sign-in", "meetings", "part-signin", "Meetings, then Meeting sign-in, then Save sign-in."],
+        ["part-file-agenda", "View saved agendas", "Agenda", "Save agenda", "meetings", "part-agenda", "Meetings, then Agenda, then Save agenda."],
+        ["part-file-minutes", "View saved meeting notes", "Meeting notes", "Save meeting notes", "meetings", "part-minutes", "Meetings, then Meeting notes, then Save meeting notes."],
+        ["part-file-votes", "View saved votes", "Motions and votes", "Save votes", "meetings", "part-votes", "Meetings, then Motions and votes, then Save votes."],
+        ["part-file-treasurer", "View saved treasurer reports", "Treasurer", "Save treasurer report", "meetings", "part-treasurer", "Financial, then Treasurer, then Save treasurer report."],
+        ["part-file-fund", "View saved fundraising reports", "Fundraiser", "Save fundraising report", "meetings", "part-fundraiser", "Fundraising, then Fundraiser, then Save fundraising report."]
       ].forEach(function (item) {
         var part = box.querySelector("#" + item[0]);
-        if (!part || part.querySelector(".folder-steps")) return;
-        var note = document.createElement("div");
-        note.className = "folder-steps live-only";
-        note.innerHTML = "<p><b>" + item[1] + "</b> are listed in this folder.</p><ol class=\"steps\"><li>To make a new one, open <button type=\"button\" class=\"text-btn js-open-form\" data-open-sheet=\"" + item[4] + "\" data-open-part=\"" + item[5] + "\">" + item[2] + "</button>.</li><li>Click <b>" + item[3] + "</b>.</li></ol>";
-        var heading = part.querySelector("h1");
-        if (heading) heading.insertAdjacentElement("afterend", note);
-        else part.insertBefore(note, part.firstChild);
+        if (!part) return;
+        var note = part.querySelector(".folder-steps");
+        if (!note) {
+          note = document.createElement("div");
+          note.className = "folder-steps live-only";
+          var heading = part.querySelector("h1");
+          if (heading) heading.insertAdjacentElement("afterend", note);
+          else part.insertBefore(note, part.firstChild);
+        }
+        note.innerHTML = "<p><b>" + item[6] + "</b></p><p>" + item[1] + " are listed in this folder.</p><ol class=\"steps\"><li>To make a new one, open <button type=\"button\" class=\"text-btn js-open-form\" data-open-sheet=\"" + item[4] + "\" data-open-part=\"" + item[5] + "\">" + item[2] + "</button>.</li><li>Click <b>" + item[3] + "</b>.</li></ol>";
+      });
+    }
+    function dropOldInstructions(box) {
+      var bad = /Save this meeting|Save this agenda|Save this report|Save who came|Type this meeting, then click|Type the minutes under Meetings|Type the agenda under Meetings|Type the report under Meetings/;
+      box.querySelectorAll("p, li, h2").forEach(function (el) {
+        if (el.closest("#how-to-save") || el.closest("#sheet-bylaws") || el.closest("#sheet-missouri") || el.closest(".folder-steps") || el.closest(".sheet-choice") || el.closest(".clean-form")) return;
+        if (el.querySelector("input, textarea, select, img, button")) return;
+        var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (bad.test(text)) el.remove();
       });
     }
     function handoffItems() {
@@ -5803,13 +5885,36 @@
         if (box.getAttribute("data-watch") === "1") return;
         box.setAttribute("data-watch", "1");
         function check() {
-          var warn = box.nextElementSibling;
-          var cont = warn && warn.nextElementSibling;
-          var overflow = box.scrollHeight > box.clientHeight + 4;
+          var sibling = box.nextElementSibling;
+          while (sibling && !sibling.classList.contains("motion-warn")) sibling = sibling.nextElementSibling;
+          var warn = sibling;
+          var cont = warn ? warn.nextElementSibling : null;
+          var text = box.value || "";
+          var style = window.getComputedStyle(box);
+          var canvas = document.createElement("canvas");
+          var ctx = canvas.getContext("2d");
+          ctx.font = style.font || ((style.fontSize || "16px") + " " + (style.fontFamily || "serif"));
+          var width = Math.max(box.clientWidth - 12, 240);
+          var lines = 0;
+          if (text) {
+            text.split("\n").forEach(function (row) {
+              if (!row) { lines += 1; return; }
+              var line = "";
+              row.split(/\s+/).forEach(function (word) {
+                var next = line ? line + " " + word : word;
+                if (line && ctx.measureText(next).width > width) {
+                  lines += 1;
+                  line = word;
+                } else line = next;
+              });
+              if (line) lines += 1;
+            });
+          }
+          var overflow = lines > 4;
           if (warn && warn.classList.contains("motion-warn")) warn.hidden = !overflow;
           if (cont && cont.classList.contains("print-continue")) {
-            cont.textContent = overflow ? box.value : "";
-            cont.classList.toggle("show-continue", !!(overflow && box.value));
+            cont.textContent = overflow ? text : "";
+            cont.classList.toggle("show-continue", !!(overflow && text));
           }
         }
         box.addEventListener("input", check);
