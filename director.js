@@ -277,16 +277,23 @@
       if (item) touchStory(item, oldDate, newDate, newLabel, detail);
     });
   }
+  function showRequestForm(open) {
+    var box = document.getElementById("ask-boosters");
+    if (!box) return;
+    box.hidden = !open;
+    if (open) {
+      if (box.scrollIntoView) box.scrollIntoView({ block: "start" });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }
   function unlock(pw) {
     if (pw && window.EditorLog) EditorLog.setPassword(pw);
     localStorage.setItem("chsband-director-ok", "1");
     localStorage.setItem("chsband-edit-ok", "1");
     document.getElementById("gate").hidden = true;
-    var askFields = document.getElementById("ask-fields");
-    if (askFields) askFields.hidden = false;
-    var nav = document.getElementById("director-nav");
-    if (nav) nav.hidden = false;
     document.getElementById("ready").hidden = false;
+    showRequestForm(location.hash === "#ask-boosters");
     if (window.EditorLog) {
       EditorLog.fillBox();
       EditorLog.show();
@@ -302,10 +309,7 @@
     } catch (err) {}
     if (window.EditorLog) EditorLog.setPassword("");
     document.getElementById("ready").hidden = true;
-    var askFields = document.getElementById("ask-fields");
-    if (askFields) askFields.hidden = true;
-    var nav = document.getElementById("director-nav");
-    if (nav) nav.hidden = true;
+    showRequestForm(false);
     document.getElementById("gate").hidden = false;
     var pw = document.getElementById("gate-pw");
     if (pw) pw.value = "";
@@ -1114,6 +1118,10 @@
   }
   var askAdd = document.getElementById("ask-add");
   if (askAdd) askAdd.addEventListener("click", function () { sendDirectorRequest(); });
+  var openRequest = document.getElementById("open-request");
+  if (openRequest) openRequest.addEventListener("click", function () { showRequestForm(true); });
+  var closeRequest = document.getElementById("close-request");
+  if (closeRequest) closeRequest.addEventListener("click", function () { showRequestForm(false); });
   var contactSave = document.getElementById("contact-save");
   if (contactSave) contactSave.addEventListener("click", function () { savePrivateContacts(); });
   var contactList = document.getElementById("contact-list");

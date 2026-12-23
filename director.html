@@ -27,31 +27,32 @@
     </div>
   </header>
   <main id="main" class="wrap page">
-    <h1>Directors</h1>
-    <div id="director-nav" hidden>
-      <p class="director-jobs">
-        <a class="gold-btn" href="#ask-boosters">Send a request</a>
+    <section class="key-box" id="gate">
+      <h1>Directors</h1>
+      <p>Log in with your name and the director password. This opens the director page.</p>
+      <label>Your name
+        <input id="editor-name" autocomplete="name">
+      </label>
+      <label>Password
+        <input id="gate-pw" type="password" autocomplete="current-password">
+      </label>
+      <button class="gold-btn" id="gate-go" type="button">Log in</button>
+      <p id="gate-status" class="status"></p>
+    </section>
+
+    <section id="ready" hidden>
+      <h1>Directors</h1>
+      <p class="lede">Choose what you need. Parents do not see requests sent from this page.</p>
+      <p class="director-jobs" id="director-nav">
+        <button class="gold-btn" id="open-request" type="button">Send a request</button>
         <a class="gold-btn" href="committee.html">Committee papers</a>
         <a class="gold-btn" href="update.html#calendar">Parent pages</a>
         <a class="gold-btn" href="#date-list">Calendar</a>
         <button class="text-btn" id="director-logout" type="button">Log out</button>
       </p>
-    </div>
-    <section class="key-box" id="ask-boosters">
-      <h2>Send a request</h2>
-      <p>This is where a director asks the committee for help. Parents do not see it.</p>
-      <div id="gate">
-        <p>Log in with your name and the director password. The request form opens in this box.</p>
-        <label>Your name
-          <input id="editor-name" autocomplete="name">
-        </label>
-        <label>Password
-          <input id="gate-pw" type="password" autocomplete="current-password">
-        </label>
-        <button class="gold-btn" id="gate-go" type="button">Log in</button>
-        <p id="gate-status" class="status"></p>
-      </div>
-      <div id="ask-fields" hidden>
+      <section class="key-box" id="ask-boosters" hidden>
+        <h2>Send a request</h2>
+        <p><button class="gold-btn" id="close-request" type="button">Back to the main page</button></p>
         <p>Type what the band needs, then click Send this request.</p>
         <label>What is needed
           <select id="ask-kind">
@@ -100,10 +101,7 @@
         </label>
         <button class="gold-btn" id="ask-add" type="button">Send this request</button>
         <p class="preview-note">This is saved for the committee only. The public website is not changed. The status shows below after you send it. Refresh this page to see a status the committee just updated.</p>
-      </div>
-    </section>
-
-    <section id="ready" hidden>
+      </section>
       <section class="key-box" id="my-requests">
         <h2>Your requests</h2>
         <div id="request-list"><p>Request status shows here after you log in.</p></div>
@@ -124,6 +122,6 @@
     </div>
   </footer>
   <script src="editor-log.js?v=8"></script>
-  <script src="director.js?v=32"></script>
+  <script src="director.js?v=33"></script>
 </body>
 </html>
