@@ -284,6 +284,8 @@
     document.getElementById("gate").hidden = true;
     var askFields = document.getElementById("ask-fields");
     if (askFields) askFields.hidden = false;
+    var nav = document.getElementById("director-nav");
+    if (nav) nav.hidden = false;
     document.getElementById("ready").hidden = false;
     if (window.EditorLog) {
       EditorLog.fillBox();
@@ -302,6 +304,8 @@
     document.getElementById("ready").hidden = true;
     var askFields = document.getElementById("ask-fields");
     if (askFields) askFields.hidden = true;
+    var nav = document.getElementById("director-nav");
+    if (nav) nav.hidden = true;
     document.getElementById("gate").hidden = false;
     var pw = document.getElementById("gate-pw");
     if (pw) pw.value = "";
@@ -910,16 +914,17 @@
     var mail = item.email ? '<p><a href="mailto:' + esc(item.email) + '">' + esc(item.email) + "</a></p>" : "";
     var phoneHref = String(item.phone || "").replace(/[^\d+]/g, "");
     var phone = item.phone ? '<p><a href="tel:' + esc(phoneHref) + '">' + esc(item.phone) + "</a></p>" : "";
-    return '<article class="key-box" data-contact="' + esc(item.id) + '">'
+    return '<article class="contact-card" data-contact="' + esc(item.id) + '">'
       + "<p><b>" + esc(item.name || "Contact") + (item.role ? " · " + esc(item.role) : "") + "</b></p>"
       + mail + phone
+      + '<p class="contact-actions"><button type="button" class="text-btn js-edit-contact">Change</button> <button type="button" class="text-btn js-remove-contact">Remove</button></p>'
+      + '<div class="contact-edit">'
       + '<label>Name<input class="contact-name" value="' + esc(item.name || "") + '"></label>'
       + '<label>Role<input class="contact-role" value="' + esc(item.role || "") + '"></label>'
       + '<label>Email<input class="contact-email" type="email" value="' + esc(item.email || "") + '"></label>'
       + '<label>Phone<input class="contact-phone" type="tel" value="' + esc(item.phone || "") + '"></label>'
       + '<label>Note<textarea class="contact-note">' + esc(item.note || "") + "</textarea></label>"
-      + '<p><button type="button" class="text-btn js-remove-contact">Remove</button></p>'
-      + "</article>";
+      + "</div></article>";
   }
   function renderPrivateContacts(list) {
     privateContacts = (list || []).slice();
@@ -1113,6 +1118,12 @@
   if (contactSave) contactSave.addEventListener("click", function () { savePrivateContacts(); });
   var contactList = document.getElementById("contact-list");
   if (contactList) contactList.addEventListener("click", function (event) {
+    var edit = event.target.closest(".js-edit-contact");
+    if (edit) {
+      var open = edit.closest("[data-contact]");
+      if (open) open.classList.toggle("is-open");
+      return;
+    }
     var remove = event.target.closest(".js-remove-contact");
     if (!remove) return;
     var card = remove.closest("[data-contact]");

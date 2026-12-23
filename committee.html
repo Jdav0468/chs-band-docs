@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Committee · CHS Band Boosters</title>
-  <link rel="stylesheet" href="styles.css?v=102">
+  <link rel="stylesheet" href="styles.css?v=104">
   <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/favicon-192.png?v=2">
   <link rel="apple-touch-icon" href="/images/apple-touch-icon.png?v=2">
@@ -4473,16 +4473,17 @@
       var mail = item.email ? '<p><a href="mailto:' + escHtml(item.email) + '">' + escHtml(item.email) + "</a></p>" : "";
       var phoneHref = String(item.phone || "").replace(/[^\d+]/g, "");
       var phone = item.phone ? '<p><a href="tel:' + escHtml(phoneHref) + '">' + escHtml(item.phone) + "</a></p>" : "";
-      return '<article class="key-box" data-contact="' + escHtml(item.id) + '">'
+      return '<article class="contact-card" data-contact="' + escHtml(item.id) + '">'
         + "<p><b>" + escHtml(item.name || "Contact") + (item.role ? " · " + escHtml(item.role) : "") + "</b></p>"
         + mail + phone
+        + '<p class="contact-actions"><button type="button" class="text-btn js-edit-contact">Change</button> <button type="button" class="text-btn js-remove-contact">Remove</button></p>'
+        + '<div class="contact-edit">'
         + '<label>Name<input class="contact-name" value="' + escHtml(item.name || "") + '"></label>'
         + '<label>Role<input class="contact-role" value="' + escHtml(item.role || "") + '"></label>'
         + '<label>Email<input class="contact-email" type="email" value="' + escHtml(item.email || "") + '"></label>'
         + '<label>Phone<input class="contact-phone" type="tel" value="' + escHtml(item.phone || "") + '"></label>'
         + '<label>Note<textarea class="contact-note">' + escHtml(item.note || "") + "</textarea></label>"
-        + '<p><button type="button" class="text-btn js-remove-contact">Remove</button></p>'
-        + "</article>";
+        + "</div></article>";
     }
     function paintContacts() {
       var contacts = readDeskBook().contacts || [];
@@ -4497,13 +4498,14 @@
       var open = !tools.hidden;
       tools.innerHTML = '<p class="preview-note">Only people who log in here can see these emails and phone numbers. They are not on the public website. Do not put passwords here.</p>'
         + '<label>Search contacts<input id="contact-search" type="search" placeholder="Name, email, or phone"></label>'
-        + (contacts.length ? contacts.map(contactCard).join("") : "<p>No private contacts yet.</p>")
-        + "<h3>Add a contact</h3>"
+        + '<div class="contact-scroll">' + (contacts.length ? contacts.map(contactCard).join("") : "<p>No private contacts yet.</p>") + "</div>"
+        + '<details class="contact-add"><summary>Add a contact</summary>'
         + '<label>Name<input id="contact-new-name"></label>'
         + '<label>Role<input id="contact-new-role"></label>'
         + '<label>Email<input id="contact-new-email" type="email"></label>'
         + '<label>Phone<input id="contact-new-phone" type="tel"></label>'
-        + '<label>Note<textarea id="contact-new-note"></textarea></label>';
+        + '<label>Note<textarea id="contact-new-note"></textarea></label>'
+        + "</details>";
       tools.hidden = !open;
       tools.setAttribute("data-ready", "true");
       var search = document.getElementById("contact-search");
@@ -4848,6 +4850,12 @@
       if (removeContact) {
         var contactCard = removeContact.closest("[data-contact]");
         if (contactCard) contactCard.remove();
+        return;
+      }
+      var editContact = event.target.closest(".js-edit-contact");
+      if (editContact) {
+        var editCard = editContact.closest("[data-contact]");
+        if (editCard) editCard.classList.toggle("is-open");
         return;
       }
       var emailRequest = event.target.closest(".js-email-request");
