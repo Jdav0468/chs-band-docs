@@ -122,7 +122,7 @@ function section(ctx, words, names, y, tall) {
     if (tall) area(ctx, name, 48, y, 516, h);
     else text(ctx, name, 48, y, 516, 18);
   });
-  return y - 8;
+  return y - 20;
 }
 
 async function signIn() {
@@ -156,7 +156,7 @@ async function agenda() {
     ["Adjourn", ["adjourn"]]
   ];
   blocks.forEach(function (block) {
-    y = section(ctx, block[0], block[1], y, 36);
+    y = section(ctx, block[0], block[1], y, 24);
   });
   ctx.page = ctx.pdf.addPage([612, 792]);
   y = 740;
@@ -267,7 +267,7 @@ async function fundraiser() {
   label(ctx, "Net profit", 48, y, 11);
   y -= 18;
   text(ctx, "left", 48, y - 20, 200, 18);
-  y -= 28;
+  y -= 36;
   ctx.page.drawText("By hand: net profit = gross revenue - total expenses.", { x: 48, y: y, size: 9, font: ctx.font, color: ink });
   y -= 28;
   y = section(ctx, "Where the profit goes", ["goes"], y, 32);
@@ -307,7 +307,7 @@ function motionBlock(ctx, n, y) {
   fact(ctx, "Abstentions", "vote-" + n + "-abstain", 392, y - 40, 172);
   y -= 62;
   fact(ctx, "Result", "vote-" + n + "-passed", 48, y - 40, 250);
-  y -= 48;
+  y -= 58;
   label(ctx, "Continuation of motion " + n, 48, y, 10);
   y -= 64;
   area(ctx, "vote-" + n + "-continued", 48, y, 516, 56, 1500);
