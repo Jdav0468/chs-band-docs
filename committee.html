@@ -400,11 +400,53 @@
       border-radius: 12px;
       padding: 8px 6px 12px;
     }
-    #desk-side .side-group { display: block; width: 100%; }
-    #desk-side h2 { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; margin: 14px 10px 4px; color: #102033; }
+    #desk-side .side-group { display: block; width: 100%; border-top: 1px solid #e1e8f4; }
+    #desk-side .side-group:first-child { border-top: 0; }
+    #desk-side button.side-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: #102033;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 8px;
+      margin: 2px 0 0;
+      padding: 10px 10px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+    #desk-side button.side-toggle span { flex: 1 1 auto; }
+    #desk-side button.side-toggle::after {
+      content: "▾";
+      width: auto;
+      height: auto;
+      border: 0;
+      transform: none;
+      margin: 0 2px 0 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+    #desk-side .side-group.is-open > button.side-toggle::after {
+      content: "▴";
+      transform: none;
+      margin: 0 2px 0 0;
+    }
+    #desk-side .side-items { padding: 0 0 6px; }
+    #desk-side .side-items[hidden] { display: none !important; }
     #desk-side button { display: block; width: 100%; text-align: left; border: 0; background: transparent; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; cursor: pointer; white-space: normal; }
     #desk-side a.side-out { display: flex; align-items: center; width: 100%; box-sizing: border-box; text-align: left; color: var(--navy); font-weight: 700; border-radius: 8px; padding: 8px 10px; min-height: 44px; text-decoration: none; }
-    #desk-side button[aria-current="true"] { background: var(--navy); color: #fff; }
+    #desk-side .side-items button, #desk-side .side-items a.side-out { padding-left: 16px; }
+    #desk-side button[aria-current="true"]:not(.side-toggle) { background: var(--navy); color: #fff; }
     .side-note { font-size: 13px; line-height: 1.4; margin: 12px 10px 4px; color: #24324d; }
     #desk-stage { grid-column: 2; grid-row: 1; min-width: 0; }
     .desk-hello h1 { margin: 0 0 4px; font-size: 28px; color: var(--navy); }
@@ -784,27 +826,30 @@
     function notACharityYet(html) {
       var pairs = [
         ["CHS Band Boosters is a 501(c)(3) charity. Our tax ID is 39-3510537. If we list your company by name and you receive nothing else, the gift can be a charitable contribution. If you would like advertising, part of the payment may be a business expense instead of a gift. Please check with your own tax person. We will send a copy of our IRS letter with your receipt.",
-          "We do not have 501(c)(3) status yet. That can be added later. The tax ID is 39-3510537. A tax ID is not the charity letter. A gift is not a write-off until that letter is here. If you would like advertising, part of the payment may be a business expense instead of a gift. Please check with your own tax person."],
-        ["and the bank keeps a copy of the IRS letter.",
-          "We do not have the 501(c)(3) letter yet. Give the bank a copy when that letter is here."],
+          "The tax ID is 39-3510537. Please check with your own tax person about a gift or advertising."],
+        [", and the bank keeps a copy of the IRS letter.", "."],
+        ["and the bank keeps a copy of the IRS letter.", ""],
         ["files the yearly IRS form. The money year ends May 31. He keeps the articles, the certificate, the signed by-laws, and the IRS letter.",
-          "The money year ends May 31. He keeps the articles, the certificate, and the signed by-laws. We do not have the 501(c)(3) letter yet. Add that when it is here."],
+          "The money year ends May 31. He keeps the articles, the certificate, and the signed by-laws."],
         ["The tax ID, the Missouri charter, the by-laws, the bank account, and the IRS letter do not start over.",
-          "The tax ID, the Missouri charter, the by-laws, and the bank account do not start over. We do not have 501(c)(3) status yet. That can be added later."],
-        ["Tax ID 39-3510537, and the IRS letter.",
-          "Tax ID 39-3510537. We do not have the 501(c)(3) letter yet."],
-        ["His firm files the yearly IRS form.",
-          "His firm can file the yearly IRS form after the 501(c)(3) letter is here."],
-        ["He files the yearly IRS form.",
-          "He can file the yearly IRS form after the 501(c)(3) letter is here."],
-        ["Do not apply to the IRS again when the officers change.",
-          "We do not have 501(c)(3) status yet. That can be added later. A change of officers is not a reason to apply again."],
-        ["Tax ID 39-3510537 and the IRS letter",
-          "Tax ID 39-3510537. The 501(c)(3) letter is not here yet"],
-        ["<td>IRS letter</td><td>On file</td>",
-          "<td>501(c)(3) letter</td><td>Not here yet. Add it later.</td>"],
+          "The tax ID, the Missouri charter, the by-laws, and the bank account do not start over."],
+        ["Tax ID 39-3510537, and the IRS letter.", "Tax ID 39-3510537."],
+        ["His firm files the yearly IRS form.", ""],
+        ["He files the yearly IRS form.", ""],
+        ["Do not apply to the IRS again when the officers change.", ""],
+        ["Tax ID 39-3510537 and the IRS letter", "Tax ID 39-3510537"],
+        ["<td>IRS letter</td><td>On file</td>", '<td data-parked="later">IRS letter</td><td data-parked="later">On file</td>'],
         ["Keep the articles, the by-laws, the tax ID, the IRS letter, and the minutes for good.",
-          "Keep the articles, the by-laws, the tax ID, and the minutes for good. Add the 501(c)(3) letter when it is here."]
+          "Keep the articles, the by-laws, the tax ID, and the minutes for good."],
+        ["This notice is the tax ID. It is not the 501(c)(3) letter. An EIN does not make the boosters tax-exempt.",
+          "This notice is the tax ID."],
+        ["This notice is the tax ID. It is not the 501(c)(3) charity letter.",
+          "This notice is the tax ID."],
+        ["This notice is the tax ID. It is not the charity letter.",
+          "This notice is the tax ID."],
+        ["The IRS tax ID letter is already under 501(c)(3).",
+          "The IRS tax ID letter is already saved. Open EIN letter. Do not add a second copy."],
+        ["The IRS letter is not here yet.", ""]
       ];
       pairs.forEach(function (pair) {
         if (html.indexOf(pair[0]) >= 0) html = html.split(pair[0]).join(pair[1]);
@@ -878,6 +923,51 @@
         }
       });
     }
+    function holdPendingCharity(box) {
+      if (!box) return;
+      var status = box.querySelector("#part-status");
+      if (status) {
+        status.hidden = true;
+        status.setAttribute("data-parked", "later");
+      }
+      box.querySelectorAll('button[data-part="part-status"], .jump[data-part="part-status"]').forEach(function (button) {
+        button.hidden = true;
+        button.setAttribute("data-parked", "later");
+        var row = button.closest(".find-row");
+        if (row) {
+          row.hidden = true;
+          row.setAttribute("data-parked", "later");
+        }
+      });
+      box.querySelectorAll('.sheet-nav button[data-sheet="irs"]').forEach(function (button) {
+        button.textContent = "Tax ID";
+        button.setAttribute("data-search", "ein tax id tax letter");
+      });
+      var irs = box.querySelector("#sheet-irs");
+      if (irs) {
+        var open = irs.querySelector("#part-letter") || irs.querySelector("#part-ein");
+        irs.querySelectorAll(".folder-part").forEach(function (part) {
+          if (part.id === "part-status") return;
+          part.hidden = !open || part !== open;
+        });
+        irs.querySelectorAll(".folder-nav button").forEach(function (button) {
+          if (button.getAttribute("data-parked") === "later") return;
+          button.setAttribute("aria-current", open && button.getAttribute("data-part") === open.id ? "true" : "false");
+        });
+      }
+      box.querySelectorAll("p, li, h1, h2, td, button.jump").forEach(function (el) {
+        if (el.closest("#sheet-bylaws") || el.closest("#how-to-save") || el.closest("[data-parked='later']")) return;
+        var text = (el.textContent || "").replace(/\s+/g, " ");
+        if (/501\s*\(c\)\s*\(3\)/i.test(text) || /charity letter/i.test(text) || /boosters are a charity/i.test(text) || /tax write-off/i.test(text)) {
+          el.setAttribute("data-parked", "later");
+          if (el.classList && el.classList.contains("jump")) {
+            var row = el.closest(".find-row") || el;
+            row.hidden = true;
+            row.setAttribute("data-parked", "later");
+          }
+        }
+      });
+    }
     function helpPageHtml() {
       return `<h1>Website Help & Instructions</h1>
 <section id="how-to-save">
@@ -927,7 +1017,7 @@
     <li>On any public page, the bottom of the page has <b>Committee login</b> and <b>Directors login</b>. The same two links are at the top.</li>
     <li>Committee members use <b>Committee login</b>. Type your name and the committee password, then click <b>Log in</b>.</li>
     <li>Directors use <b>Directors login</b>. Type the director password, then click <b>Log in</b>. That opens the Directors page, not the committee dashboard.</li>
-    <li>After a committee login, the first page is the dashboard. The side list is the menu. On a phone, click <b>Sections</b> to open that menu.</li>
+    <li>After a committee login, the first page is the dashboard. The side list is the menu. Click a heading, such as <b>Meetings</b> or <b>Documents</b>, to open that part. Click the same heading again to close it. <b>Dashboard</b> starts open. On a phone, click <b>Sections</b> to open that menu.</li>
     <li>To get back to the dashboard, open the menu and click <b>Overview</b>.</li>
     <li>Parents, students, and other visitors see only the public pages: Home, Calendar, Parents, Fundraising stories, Volunteers, Store, and Contacts. They do not see this help page, dollar amounts, meeting papers, tasks, requests, or private phone numbers.</li>
     <li>A private save stays inside the login. <b>Save and publish</b> is the only button that changes the public website.</li>
@@ -946,7 +1036,8 @@
     <li>Fundraising has <b>Create a fundraising report</b>, <b>View saved fundraising reports</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. The same two open buttons are under Fundraising in the menu.</li>
     <li>Director requests has <b>Manage Requests</b> for a committee member. <b>Send a request</b> is not the committee button.</li>
     <li>The other cards are Volunteers, Tasks, Private contacts, Treasurer, Documents saved here, and Recent website changes.</li>
-    <li>Click <b>Overview</b> in the menu when you want the cards again. Work you already saved is still saved.</li>
+    <li>The menu is a short list of headings. Click <b>Meetings</b>, <b>Financial</b>, <b>Fundraising</b>, <b>Documents</b>, <b>Website</b>, or <b>Administration</b> to see the buttons under that heading. Click the heading again to close it.</li>
+    <li>Click <b>Overview</b> in the menu when you want the cards again. If Dashboard is closed, click <b>Dashboard</b> first. Work you already saved is still saved.</li>
   </ol>
   <p><b>Who can see this.</b> Only people who are logged in. It is not on the public site.</p>
 </details>
@@ -970,7 +1061,7 @@
   <summary><span class="help-title">Updating public website pages</span></summary>
   <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
   <p><b>What this is for.</b> Change the words parents read on Home, Parents, Fundraising, Contacts, Store, and the other public pages.</p>
-  <p><b>Where to find it.</b> On the dashboard, click <b>Update public website</b>. Or open the menu, then Website, then <b>Update public website</b>.</p>
+  <p><b>Where to find it.</b> On the dashboard, click <b>Update public website</b>. Or open the menu, click <b>Website</b>, then <b>Update public website</b>.</p>
   <ol>
     <li>Type your name and password, then click <b>Open the editor</b>.</li>
     <li>Pick the page you want to change.</li>
@@ -1152,7 +1243,7 @@
     <li>Choose a photo or a PDF from your phone or computer.</li>
     <li>Wait until the page says it is saved. Do not close the page first.</li>
   </ol>
-  <p><b>Where to find it afterward.</b> Use <b>Search documents</b> on Document list. It looks through the section names and the names of saved files you can open, including EIN, IRS, 501, votes, motions, handoff, next officers, and minutes. If nothing matches, the page says <b>No matches found</b> and gives <b>Clear search</b>.</p>
+  <p><b>Where to find it afterward.</b> Use <b>Search documents</b> on Document list. It looks through the section names and the names of saved files you can open, including EIN, votes, motions, handoff, next officers, and minutes. If nothing matches, the page says <b>No matches found</b> and gives <b>Clear search</b>.</p>
   <p><b>Who can see it.</b> Only people who are logged in. Uploading a document does not publish the public website.</p>
 </details>
 
@@ -1307,11 +1398,11 @@
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> The next officers should be able to find the records without a training session. Start with the Handoff page already saved in the committee papers, then use this list.</p>
   <ol>
-    <li>Open the menu and open <b>Handoff</b>. Read the printable checklist first. The boxes on that list are for a pen. A working copy is separate: it keeps the date, who finished each item, and when. Leave the domain renewal date, the officer, and where the notice is blank until you know them.</li>
+    <li>Open the menu, click <b>Administration</b>, then click <b>Handoff</b>. Read the printable checklist first. The boxes on that list are for a pen. A working copy is separate: it keeps the date, who finished each item, and when. Leave the domain renewal date, the officer, and where the notice is blank until you know them.</li>
     <li>Open <b>Website Help & Instructions</b> and print it with <b>Print or save as PDF</b>. Give that copy to the next committee.</li>
     <li>On the dashboard, read Open tasks and Director requests. Finish or reassign anything still open.</li>
     <li>Open <b>View Fundraising Summary</b>. Choose the school year you are leaving, then <b>All years</b> so you can see older reports are still there.</li>
-    <li>Open Documents and confirm agendas, minutes, votes, treasurer reports, and fundraising reports are in the folders.</li>
+    <li>Open the menu, click <b>Documents</b>, and confirm agendas, minutes, votes, treasurer reports, and fundraising reports are in the folders.</li>
     <li>Open <b>Private contacts</b>. Change people who left. Add the new officers. Click <b>Save contacts</b>.</li>
     <li>Meet in person to share the committee password and the director password. Use <b>Change password</b> if the outgoing officers should no longer have the old one. Do not email the password.</li>
     <li>On the calendar editor, add the next year’s booster meetings with <b>Add these meetings</b>, then <b>Save and publish</b> when those dates are real. Do not invent a date.</li>
@@ -1328,7 +1419,7 @@
   <p><b>How do I find last year’s fundraising report?</b> Click <b>View Fundraising Summary</b>. Choose that school year, or choose <b>All years</b>. An older fundraiser with the same name is still its own record.</p>
   <p><b>How do I check the status of a director request?</b> A director refreshes the Directors page and reads Your requests. A committee member clicks <b>Manage Requests</b>.</p>
   <p><b>What happens if I make a mistake?</b> Private forms that have <b>Fix this</b> can be edited. The public site can be published again, or you can use <b>Load the previous publish</b>. See Correcting mistakes.</p>
-  <p><b>How do I get back to the dashboard?</b> Open the menu and click <b>Overview</b>. On a phone, click <b>Sections</b> first. From the public editor, click <b>Dashboard</b>.</p>
+  <p><b>How do I get back to the dashboard?</b> Open the menu, click <b>Dashboard</b> if that part is closed, then click <b>Overview</b>. On a phone, click <b>Sections</b> first. From the public editor, click <b>Dashboard</b>.</p>
   <p><b>I was asked to log in again.</b> A login lasts about 20 minutes after the last click. Log in again. Your saved papers are still there.</p>
   <p><b>The page looks like the old instructions.</b> Refresh the committee page after you log in. This help page replaces the old How to update page.</p>
 </details>
@@ -2357,6 +2448,8 @@
           folder.querySelectorAll(".folder-part").forEach(function (part) {
             part.hidden = part.id !== button.getAttribute("data-part");
           });
+          var sheetId = folder && folder.id ? folder.id.replace(/^sheet-/, "") : "";
+          markSide(sheetId, button.getAttribute("data-part") || "");
           paintEdit();
           setPaperTitle();
         });
@@ -2397,7 +2490,19 @@
       clarifyFolderSteps(box);
       mountHandoff(box);
       bindLongText(box);
+      holdPendingCharity(box);
       buildSide(box);
+      var shownNow = null;
+      box.querySelectorAll("article").forEach(function (article) {
+        if (!article.hidden && article.getAttribute("data-parked") !== "later") shownNow = article;
+      });
+      if (shownNow) {
+        var shownPart = null;
+        shownNow.querySelectorAll(".folder-part").forEach(function (part) {
+          if (!part.hidden) shownPart = part;
+        });
+        markSide(shownNow.id.replace(/^sheet-/, ""), shownPart ? shownPart.id : "");
+      }
       stampEmptyDates(box);
       showSaveSteps(box);
       setPaperTitle();
@@ -4444,6 +4549,10 @@
       side.addEventListener("click", function (event) {
         var button = event.target.closest("button");
         if (!button) return;
+        if (button.classList.contains("side-toggle")) {
+          toggleSideGroup(button.closest(".side-group"));
+          return;
+        }
         var part = button.getAttribute("data-side-part") || "";
         var sheet = button.getAttribute("data-side-sheet") || "";
         if (part === "logout") {
@@ -4472,6 +4581,7 @@
             if (requestPanel.scrollIntoView) requestPanel.scrollIntoView({ block: "nearest" });
           }
           setMenu(false);
+          markSide("", "manage-requests");
           return;
         }
         if (part === "private-contacts") {
@@ -4482,6 +4592,7 @@
             if (contactsPanel.scrollIntoView) contactsPanel.scrollIntoView({ block: "nearest" });
           }
           setMenu(false);
+          markSide("", "private-contacts");
           return;
         }
         openCommitteePart(sheet, part);
@@ -4537,6 +4648,38 @@
       document.body.classList.add("desk-open");
       touchIdle();
     }
+    function sideOpenSaved() {
+      try {
+        var saved = JSON.parse(sessionStorage.getItem("cbb-side-open") || "null");
+        if (saved && typeof saved === "object") return saved;
+      } catch (err) {}
+      return null;
+    }
+    function rememberSideGroups() {
+      var side = document.getElementById("desk-side");
+      if (!side) return;
+      var map = {};
+      side.querySelectorAll(".side-group").forEach(function (group) {
+        var id = group.getAttribute("data-side-group") || "";
+        var toggle = group.querySelector(".side-toggle");
+        if (id && toggle) map[id] = toggle.getAttribute("aria-expanded") === "true";
+      });
+      try { sessionStorage.setItem("cbb-side-open", JSON.stringify(map)); } catch (err) {}
+    }
+    function setSideGroup(group, open) {
+      if (!group) return;
+      var toggle = group.querySelector(".side-toggle");
+      var items = group.querySelector(".side-items");
+      if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      if (items) items.hidden = !open;
+      group.classList.toggle("is-open", !!open);
+    }
+    function toggleSideGroup(group) {
+      if (!group) return;
+      var toggle = group.querySelector(".side-toggle");
+      setSideGroup(group, !(toggle && toggle.getAttribute("aria-expanded") === "true"));
+      rememberSideGroups();
+    }
     function buildSide(box) {
       var side = document.getElementById("desk-side");
       if (!side) return;
@@ -4576,6 +4719,7 @@
         var low = (label + " " + id).toLowerCase();
         var item = { label: label, sheet: id };
         if (id === "files" || id === "find" || id === "list" || /document|file/.test(low)) add("docs", item);
+        else if (/tax id|ein/.test(low)) add("docs", item);
         else if (/fund/.test(low)) add("fund", item);
         else if (/treasur|financ/.test(low)) add("money", item);
         else add("admin", item);
@@ -4594,10 +4738,15 @@
       add("admin", { label: "Log out", part: "logout" });
       add("fund", { label: "Open RaiseRight", href: "https://www.raiseright.com/enroll/8J83VQV27D5Z" });
       add("fund", { label: "Open Zeffy", href: "https://www.zeffy.com/en-US/ticketing/chs-band-store" });
+      var savedOpen = sideOpenSaved();
       var html = "";
       groups.forEach(function (group) {
         if (!group.items.length) return;
-        html += '<section class="side-group"><h2>' + escHtml(group.title) + "</h2>";
+        var open = group.id === "dash";
+        if (savedOpen && Object.prototype.hasOwnProperty.call(savedOpen, group.id)) open = !!savedOpen[group.id];
+        html += '<section class="side-group' + (open ? " is-open" : "") + '" data-side-group="' + escHtml(group.id) + '">';
+        html += '<button type="button" class="side-toggle" aria-expanded="' + (open ? "true" : "false") + '" aria-controls="side-items-' + escHtml(group.id) + '"><span>' + escHtml(group.title) + "</span></button>";
+        html += '<div class="side-items" id="side-items-' + escHtml(group.id) + '"' + (open ? "" : " hidden") + ">";
         group.items.forEach(function (item) {
           if (item.href) {
             html += '<a class="side-out" href="' + escHtml(item.href) + '" target="_blank" rel="noopener">' + escHtml(item.label) + "</a>";
@@ -4605,7 +4754,7 @@
           }
           html += '<button type="button" data-side-sheet="' + escHtml(item.sheet || "") + '" data-side-part="' + escHtml(item.part || "") + '">' + escHtml(item.label) + "</button>";
         });
-        html += "</section>";
+        html += "</div></section>";
       });
       side.innerHTML = html;
     }
@@ -5362,7 +5511,7 @@
       var q = String(query || "").trim().toLowerCase();
       if (q.length < 2) return [];
       var groups = [
-        ["ein", "irs", "501", "tax id", "tax letter", "ein letter"],
+        ["ein", "irs", "tax id", "tax letter", "ein letter"],
         ["vote", "votes", "motion", "motions"],
         ["handoff", "next officers", "new committee", "officer transition"],
         ["minute", "minutes", "meeting notes"]
@@ -5450,7 +5599,7 @@
           el.hidden = true;
         });
         if (!hits.length) {
-          var tax = /ein|irs|501|tax/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
+          var tax = /ein|irs|tax id|tax letter/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
           empty.innerHTML = tax
             ? 'No matches found. No EIN letter is stored where officers can open it. Flagged for review. A tax ID is not that letter. <button type="button" class="text-btn doc-clear">Clear search</button>'
             : 'No matches found. <button type="button" class="text-btn doc-clear">Clear search</button>';
@@ -5485,9 +5634,8 @@
         ["meetings", "part-votes", "Motions and votes", "votes motions"],
         ["files", "part-file-signin", "View saved sign-in sheets", "sign-in attendance"],
         ["meetings", "part-signin", "Meeting sign-in", "sign-in attendance"],
-        ["irs", "part-letter", "EIN letter", "ein irs 501 tax id tax letter"],
-        ["irs", "part-ein", "Tax ID number", "ein irs tax id"],
-        ["irs", "part-status", "501(c)(3)", "501 irs ein tax"],
+        ["irs", "part-letter", "EIN letter", "ein tax id tax letter"],
+        ["irs", "part-ein", "Tax ID number", "ein tax id"],
         ["handoff", "part-handoff", "Next officers", "handoff next officers"],
         ["handoff", "part-checklist", "Handoff checklist", "handoff checklist"]
       ].forEach(function (item) {
@@ -5533,7 +5681,7 @@
         });
       }
       var letter = box.querySelector("#part-letter .kept-file");
-      if (letter) letter.setAttribute("data-search", "ein irs 501 tax id tax letter");
+      if (letter) letter.setAttribute("data-search", "ein tax id tax letter");
       var other = box.querySelector("#part-file-other");
       if (other) {
         other.querySelectorAll("p").forEach(function (p) {
@@ -5543,7 +5691,7 @@
         });
       }
       box.querySelectorAll('.sheet-nav button[data-sheet="irs"]').forEach(function (button) {
-        button.setAttribute("data-search", "ein irs 501 tax letter");
+        button.setAttribute("data-search", "ein tax id tax letter");
       });
       box.querySelectorAll('.sheet-nav button[data-sheet="handoff"]').forEach(function (button) {
         button.setAttribute("data-search", "handoff next officers");
@@ -5580,7 +5728,6 @@
         ["bylaws", "Signed by-laws", "bylaws|"],
         ["missouri", "Missouri articles, certificate, and filing receipt", "missouri|"],
         ["ein", "EIN letter, the saved tax ID notice", "irs|part-letter"],
-        ["letter501", "501(c)(3) determination letter, only if it is on file", "irs|part-status"],
         ["bank", "Bank name, account, and latest statement", ""],
         ["logins", "Email and state login given in person", ""],
         ["passwords", "Committee password and director password given in person", ""],
@@ -5689,12 +5836,18 @@
     function markSide(sheet, part) {
       var side = document.getElementById("desk-side");
       if (!side) return;
-      side.querySelectorAll("button").forEach(function (button) {
+      var current = null;
+      side.querySelectorAll("button:not(.side-toggle)").forEach(function (button) {
         var sameSheet = (button.getAttribute("data-side-sheet") || "") === (sheet || "");
         var samePart = (button.getAttribute("data-side-part") || "") === (part || "");
         var on = sameSheet && (part ? samePart : !button.getAttribute("data-side-part"));
         button.setAttribute("aria-current", on ? "true" : "false");
+        if (on) current = button;
       });
+      if (current) {
+        setSideGroup(current.closest(".side-group"), true);
+        rememberSideGroups();
+      }
     }
     function afterSheetOpen(button) {
       if (!button) return;
