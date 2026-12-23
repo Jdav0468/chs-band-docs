@@ -303,9 +303,9 @@
   }
   function lockDirector() {
     try {
+      if (window.EditorLog) EditorLog.endSession();
       localStorage.removeItem("chsband-director-ok");
       localStorage.removeItem("chsband-edit-ok");
-      sessionStorage.removeItem("chsband-edit-pw");
     } catch (err) {}
     if (window.EditorLog) EditorLog.setPassword("");
     document.getElementById("ready").hidden = true;
@@ -899,7 +899,7 @@
     var box = document.getElementById("request-list");
     var pw = window.EditorLog ? EditorLog.readPassword() : "";
     if (!pw) {
-      if (box) box.innerHTML = "<p>Log out and log in again to see request status. The calendar below still works.</p>";
+      if (box) box.innerHTML = "<p>Request status will show here after the page finishes opening.</p>";
       return;
     }
     try {
@@ -1098,6 +1098,26 @@
     }
   }
   var baseKinds = ["Meals", "Water", "Volunteers", "Equipment", "Uniforms", "Transportation", "Funding", "Competition", "Hospitality"];
+  var kindExamples = {
+    "Meals": "Meals for the competition",
+    "Water": "Cases of bottled water",
+    "Volunteers": "Volunteers to help load equipment",
+    "Equipment": "Replacement music stands",
+    "Uniforms": "Uniform cleaning or repairs",
+    "Transportation": "Transportation for an upcoming event",
+    "Funding": "Funding for new equipment",
+    "Competition": "Help with a competition",
+    "Hospitality": "Food and refreshments for an event"
+  };
+  function syncKindExample() {
+    var select = document.getElementById("ask-kind");
+    var title = document.getElementById("ask-title");
+    var typed = document.getElementById("ask-kind-other");
+    if (!select || !title) return;
+    var custom = typed ? typed.value.trim() : "";
+    var kind = custom || select.value;
+    title.placeholder = kindExamples[kind] || (custom ? custom : "What the band needs");
+  }
   function fillKinds(extra) {
     var select = document.getElementById("ask-kind");
     if (!select) return;
@@ -1110,12 +1130,18 @@
     });
     select.innerHTML = kinds.map(function (name) { return "<option>" + esc(name) + "</option>"; }).join("");
     if (current && kinds.indexOf(current) >= 0) select.value = current;
+    syncKindExample();
   }
   function requestKind() {
     var typed = (document.getElementById("ask-kind-other").value || "").trim();
     if (typed) return typed;
     return (document.getElementById("ask-kind").value || "").trim() || "Volunteers";
   }
+  var kindSelect = document.getElementById("ask-kind");
+  if (kindSelect) kindSelect.addEventListener("change", syncKindExample);
+  var kindTyped = document.getElementById("ask-kind-other");
+  if (kindTyped) kindTyped.addEventListener("input", syncKindExample);
+  syncKindExample();
   var askAdd = document.getElementById("ask-add");
   if (askAdd) askAdd.addEventListener("click", function () { sendDirectorRequest(); });
   var openRequest = document.getElementById("open-request");
@@ -1146,7 +1172,14 @@
       card.hidden = !!query && text.toLowerCase().indexOf(query) < 0;
     });
   });
-  if (localStorage.getItem("chsband-director-ok")) unlock();
+  function resumeDirector() {
+    var pw = window.EditorLog && EditorLog.sessionFresh && EditorLog.sessionFresh() ? EditorLog.readPassword() : "";
+    if (!pw) return;
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function (buf) {
+      if (hex(buf) === PASS) unlock(pw);
+    });
+  }
+  resumeDirector();
   fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     data = JSON.parse(text);

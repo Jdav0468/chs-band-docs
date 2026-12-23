@@ -160,12 +160,40 @@
 
   var SAVE_URL = "https://chs-band-save.netlify.app/.netlify/functions/save";
   var PWKEY = "chsband-edit-pw";
+  var TOUCH = "chsband-session-at";
+  var SESSION_MS = 20 * 60 * 1000;
   function setPassword(value) {
-    try { sessionStorage.setItem(PWKEY, String(value || "")); } catch (err) {}
+    try {
+      sessionStorage.setItem(PWKEY, String(value || ""));
+      sessionStorage.setItem(TOUCH, String(Date.now()));
+    } catch (err) {}
   }
   function readPassword() {
     try { return sessionStorage.getItem(PWKEY) || ""; } catch (err) { return ""; }
   }
+  function touchSession() {
+    try {
+      if (!sessionStorage.getItem(PWKEY)) return;
+      sessionStorage.setItem(TOUCH, String(Date.now()));
+    } catch (err) {}
+  }
+  function sessionFresh() {
+    try {
+      if (!sessionStorage.getItem(PWKEY)) return false;
+      var at = Number(sessionStorage.getItem(TOUCH) || 0);
+      if (!at) return true;
+      return Date.now() - at < SESSION_MS;
+    } catch (err) { return false; }
+  }
+  function endSession() {
+    try {
+      sessionStorage.removeItem(PWKEY);
+      sessionStorage.removeItem(TOUCH);
+    } catch (err) {}
+  }
+  ["click", "keydown", "input", "touchstart"].forEach(function (type) {
+    document.addEventListener(type, touchSession, true);
+  });
   async function publish(password, message, files, meta) {
     meta = meta || {};
     try {
@@ -210,6 +238,9 @@
     setName: setName,
     setPassword: setPassword,
     readPassword: readPassword,
+    touchSession: touchSession,
+    sessionFresh: sessionFresh,
+    endSession: endSession,
     show: show,
     write: write,
     logText: logText,

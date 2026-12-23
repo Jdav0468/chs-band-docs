@@ -157,6 +157,13 @@
     if (/\brequired\b/i.test(text) && !/\bnot required\b/i.test(text)) return "Required";
     return "";
   }
+  function cleanNote(note, need) {
+    var text = String(note || "").trim();
+    if (!text || !need) return text;
+    var only = text.replace(/[.!\s]+$/g, "").trim();
+    if (only.toLowerCase() === String(need).toLowerCase()) return "";
+    return text;
+  }
 
   function current(item) {
     return !happened(item);
@@ -670,7 +677,7 @@
     if (homeMember) {
       var bandHome = moneyAmount(data.bandFee, "35");
       var memberHome = moneyAmount(data.membershipFee, "15");
-      homeMember.innerHTML = "The student band fee is $" + esc(bandHome) + " for each student. The $" + esc(memberHome) + " family membership is optional. <a href=\"parents.html#faq\">How the fees work</a>.";
+      homeMember.innerHTML = "The student band fee is $" + esc(bandHome) + " for each student. The $" + esc(memberHome) + " family membership is optional. <a href=\"parents.html#fee-difference\">How the fees work</a>.";
     }
     var homeBoard = document.getElementById("home-board");
     if (homeBoard && data.people && data.people.length) {
@@ -702,7 +709,7 @@
     if (storeStart) {
       var bandShort = moneyAmount(data.bandFee, "35");
       var memberShort = moneyAmount(data.membershipFee, "15");
-      storeStart.innerHTML = "Pay the $" + esc(bandShort) + " band fee for each student, including Color Guard. The $" + esc(memberShort) + " family membership is optional and is paid once. <a href=\"#faq\">How the two fees differ</a>.";
+      storeStart.innerHTML = "Pay the $" + esc(bandShort) + " band fee for each student, including Color Guard. The $" + esc(memberShort) + " family membership is optional and is paid once. <a href=\"#fee-difference\">How the two fees differ</a>.";
     }
 
     function showHashed() {
@@ -923,36 +930,38 @@
             var href = ev.href || ("calendar.html?d=" + key);
             if (String(href).indexOf("news.html") === 0) href = "";
             var featured = cards.length === 0 ? " next-event" : "";
-            var fundPage = String(href).indexOf("fundraising.html") === 0;
             var bits = [];
-            if (!fundPage && ev.time && !/^(all day|tbd|time not set)$/i.test(ev.time)) bits.push(ev.time);
-            if (!fundPage && ev.location) bits.push(ev.location);
+            if (ev.time && !/^(all day|tbd|time not set)$/i.test(ev.time)) bits.push(ev.time);
+            if (ev.location) bits.push(ev.location);
             var facts = bits.length ? "<p class=\"event-facts\">" + esc(bits.join(" · ")) + "</p>" : "";
             if (story && safeLink(story.link)) facts += '<p><a href="' + esc(safeLink(story.link)) + '">' + esc(story.linkLabel || "Open the link") + "</a></p>";
             var need = attendanceOf(ev, story);
             var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
             var spanPhase = phaseFromKeys(group.start, group.end);
             var phaseHtml = spanPhase ? '<span class="kicker ' + phaseClass(spanPhase) + '">' + esc(spanPhase) + "</span> " : "";
-            var body = "";
-            if (fundPage && story && story.text) {
-              body = String(story.text).split(/\n\n+/).filter(Boolean).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("");
-            } else {
-              var known = [title, when, ev.time, ev.location, ev.note];
-              var blurb = trimKnown(story && story.homeText ? story.homeText : "", known);
-              if (featured && story && story.text) {
-                var chunks = trimKnown(story.text, known).split(/\n\n+/).filter(Boolean);
-                if (chunks.length) {
-                  body = "<p>" + esc(chunks[0]) + "</p>";
-                  if (chunks.length > 1) {
-                    body += '<details class="more-details"><summary>Show the details</summary>' +
-                      chunks.slice(1).map(function (part) { return "<p>" + esc(part) + "</p>"; }).join("") +
-                      "</details>";
-                  }
-                }
-              } else if (blurb) body = "<p>" + esc(blurb) + "</p>";
-            }
+            var known = [title, when, ev.time, ev.location];
+            var chunks = [];
+            if (story && story.homeText) chunks.push(String(story.homeText));
+            if (story && story.text) chunks = chunks.concat(String(story.text).split(/\n\n+/));
+            var sentences = [];
+            chunks.forEach(function (part) {
+              String(part || "").split(/(?<=[.!?])\s+/).forEach(function (sentence) {
+                var plain = trimKnown(sentence, known);
+                if (plain) sentences.push(plain);
+              });
+            });
+            var blurb = "";
+            sentences.forEach(function (sentence) {
+              if (blurb) return;
+              if (/code|flyer|order online|delivery order|gift card/i.test(sentence)) return;
+              if (sentence.length < 12) return;
+              blurb = sentence;
+            });
+            if (blurb.length > 140) blurb = blurb.slice(0, 137).replace(/\s+\S*$/, "") + "…";
+            var body = blurb ? "<p>" + esc(blurb) + "</p>" : "";
+            var detailsLink = href ? '<p><a class="action" href="' + esc(href) + '">View details</a></p>' : "";
             var titleHtml = !href ? esc(title) : '<a href="' + esc(href) + '">' + esc(title) + "</a>";
-            cards.push('<article class="card' + featured + '"><p class="kicker">' + phaseHtml + esc(when) + "</p><h3>" + titleHtml + "</h3>" + badge + facts + body + "</article>");
+            cards.push('<article class="card' + featured + '"><p class="kicker">' + phaseHtml + esc(when) + "</p><h3>" + titleHtml + "</h3>" + badge + facts + body + detailsLink + "</article>");
           });
         });
         homeNews.innerHTML = cards.join("");
@@ -1215,11 +1224,9 @@
           if (again && !again.disabled) again.focus();
         }
         if (focusDate) {
-          var hit = document.getElementById((listView ? "agenda-" : "day-") + focusDate);
-          if (hit && !window.__scrolledDay) {
-            hit.scrollIntoView({ block: "center" });
-            window.__scrolledDay = true;
-          }
+          var agendaBox = document.querySelector(".cal-agenda");
+          var focusRow = document.getElementById("agenda-" + focusDate);
+          if (agendaBox && focusRow) agendaBox.insertBefore(focusRow, agendaBox.firstChild);
         }
       }
       document.querySelectorAll("[data-cal-filter]").forEach(function (btn) {
@@ -1272,7 +1279,7 @@
           var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
           var calendarLink = item.cal ? '<p class="more"><a href="calendar.html?d=' + esc(item.cal) + '">Show it on the calendar</a></p>' : "";
           var known = [item.title, item.when, item.calTime, item.calLocation];
-          var note = trimKnown(item.calNote, known);
+          var note = cleanNote(trimKnown(item.calNote, known), need);
           var write = trimKnown(item.text, known.concat([note]));
           var timeLabel = (item.calls && item.calls.length && item.calTime) ? "Performance" : "Time";
           box.hidden = false;
@@ -1306,7 +1313,7 @@
           var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
           var writeup = ev.href ? '<p><a href="' + esc(ev.href) + '">Full write-up</a></p>' : "";
           var known = [eventName(ev.label), ev.time, ev.location];
-          var note = trimKnown(ev.note, known);
+          var note = cleanNote(trimKnown(ev.note, known), need);
           var timeLabel = (ev.calls && ev.calls.length && ev.time) ? "Performance" : "Time";
           return '<article class="card">' + (kicker ? '<p class="kicker ' + kickerClass + '">' + esc(kicker) + "</p>" : "") +
             "<h3>" + esc(eventName(ev.label)) + "</h3>" + badge +
@@ -1315,9 +1322,22 @@
             (note ? "<p>" + esc(note) + "</p>" : "") + writeup + "</article>";
         }).join("") + '<p class="updated">Times are Central time.</p>';
       }
-      window.addEventListener("hashchange", showEventDetail);
-      showEventDetail();
+      function revealSelected() {
+        if (!focusDate) return;
+        var detail = document.getElementById("event-detail");
+        var row = document.getElementById("agenda-" + focusDate);
+        var target = detail && !detail.hidden ? detail : row;
+        if (!target) return;
+        target.style.scrollMarginTop = "12px";
+        target.scrollIntoView({ block: "start" });
+      }
+      window.addEventListener("hashchange", function () {
+        showEventDetail();
+        revealSelected();
+      });
       drawMonth();
+      showEventDetail();
+      revealSelected();
     }
 
     var panels = document.getElementById("parent-panels");
@@ -1602,15 +1622,29 @@
       location.reload();
     });
   }
+  function openLinkedDetails() {
+    var id = "";
+    try { id = decodeURIComponent(String(location.hash || "").replace(/^#/, "")); } catch (err) { return; }
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    var details = target.tagName === "DETAILS" ? target : target.closest("details");
+    if (!details) return;
+    details.open = true;
+    target.style.scrollMarginTop = "12px";
+    target.scrollIntoView({ block: "start" });
+  }
+  window.addEventListener("hashchange", openLinkedDetails);
   var staged = stagedPreview();
   if (staged) {
     window.__chsPreview = true;
     showPreviewBanner();
     paint(staged);
+    openLinkedDetails();
   } else {
     fetch("updates.json?v=50", { cache: "no-store" })
       .then(function (r) { return r.json(); })
-      .then(paint)
-      .catch(function () {});
+      .then(function (data) { paint(data); openLinkedDetails(); })
+      .catch(function () { openLinkedDetails(); });
   }
 })();

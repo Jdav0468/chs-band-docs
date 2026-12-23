@@ -220,7 +220,7 @@ button.share-fund, a.share-fund {
   border-bottom: 3px solid #d4a017;
   padding-bottom: 2px;
 }
-.home-soon { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.home-soon { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; align-items: start; }
 .announce-head {
   display: flex;
   flex-wrap: wrap;
@@ -237,7 +237,8 @@ button.share-fund, a.share-fund {
   background: #fff8e8;
   border-left: 4px solid #d4a017;
 }
-#home-news { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#home-news { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+.home-soon .card .action { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
 .home-soon .card.next-event {
   background: #fff8e8;
   border-top: 4px solid #d4a017;
@@ -1110,6 +1111,10 @@ button, [role="button"] { cursor: pointer; }
 }
 
 @media (max-width: 760px) {
+  html, body { overflow-x: hidden; }
+  img, svg, video, iframe { max-width: 100%; }
+  .key-box, .card, .panel, main, .wrap { max-width: 100%; }
+  input, select, textarea { max-width: 100%; }
   #about-copy,
   .help-row,
   .people,

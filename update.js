@@ -1917,7 +1917,15 @@
     event.preventDefault();
     document.getElementById("save-all").click();
   });
-  if (localStorage.getItem("chsband-edit-ok")) unlock();
+  function resumeEditor() {
+    var pw = window.EditorLog && EditorLog.sessionFresh && EditorLog.sessionFresh() ? EditorLog.readPassword() : "";
+    if (!pw) return;
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw)).then(function (buf) {
+      var hashed = hex(buf);
+      if (hashed === PASS || hashed === DIRECTOR_PASS) unlock(pw);
+    });
+  }
+  resumeEditor();
   window.addEventListener("beforeunload", function (event) {
     if (!editorDirty) return;
     event.preventDefault();
