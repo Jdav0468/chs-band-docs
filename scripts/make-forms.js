@@ -64,7 +64,7 @@ function label(ctx, words, x, y, size) {
 }
 
 function kindRow(ctx, y) {
-  label(ctx, "Kind of meeting — choose one", 48, y + 18, 10);
+  label(ctx, "Kind of meeting — choose one", 48, y + 20, 10);
   const group = ctx.form.createRadioGroup("meeting-kind");
   [["Regular meeting", 48], ["March meeting", 220], ["Special meeting", 390]].forEach(function (item) {
     group.addOptionToPage(item[0], ctx.page, {
@@ -75,8 +75,18 @@ function kindRow(ctx, y) {
       borderWidth: 1,
       borderColor: ink
     });
-    ctx.page.drawText(item[0].replace(" meeting", ""), { x: item[1] + 16, y: y, size: 10, font: ctx.font, color: ink });
+    ctx.page.drawText(item[0].replace(" meeting", ""), { x: item[1] + 18, y: y, size: 10, font: ctx.font, color: ink });
   });
+  return y - 24;
+}
+
+function dateRow(ctx, y) {
+  fact(ctx, "Date", "date", 48, y - 42, 220);
+  return y - 88;
+}
+
+function noteLine(ctx, words, x, y) {
+  ctx.page.drawText(words, { x: x, y: y, size: 9, font: ctx.font, color: muted });
 }
 
 function fact(ctx, words, name, x, y, w) {
@@ -84,7 +94,7 @@ function fact(ctx, words, name, x, y, w) {
   text(ctx, name, x, y, w, 18);
 }
 
-function area(ctx, name, x, y, w, h) {
+function area(ctx, name, x, y, w, h, cap) {
   const field = ctx.form.createTextField(name);
   field.addToPage(ctx.page, {
     x: x,
@@ -97,6 +107,9 @@ function area(ctx, name, x, y, w, h) {
   });
   field.enableMultiline();
   field.setFontSize(10);
+  const lines = Math.max(1, Math.floor(h / 12));
+  const fit = Math.max(80, Math.floor((w - 8) / 5.4) * lines);
+  field.setMaxLength(cap || fit);
   return field;
 }
 
@@ -114,10 +127,9 @@ function section(ctx, words, names, y, tall) {
 
 async function signIn() {
   const ctx = await start("Meeting sign-in");
-  let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 40, 180);
-  kindRow(ctx, y - 18);
-  y -= 70;
+  let y = dateRow(ctx, ctx.y());
+  y = kindRow(ctx, y);
+  y -= 8;
   label(ctx, "Name", 48, y, 11);
   y -= 8;
   for (let i = 1; i <= 18; i++) {
@@ -130,10 +142,11 @@ async function signIn() {
 
 async function agenda() {
   const ctx = await start("Agenda");
-  let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 40, 180);
-  kindRow(ctx, y - 18);
-  y -= 78;
+  let y = dateRow(ctx, ctx.y());
+  y = kindRow(ctx, y);
+  y -= 8;
+  noteLine(ctx, "If a line fills up, finish it under Continuation. Keep any dollar amount in the text.", 48, y);
+  y -= 16;
   const blocks = [
     ["Call to order", ["call"]],
     ["Minutes from the last meeting", ["minutes"]],
@@ -147,8 +160,8 @@ async function agenda() {
   });
   ctx.page = ctx.pdf.addPage([612, 792]);
   y = 740;
-  label(ctx, "Continuation — if a line above was cut off, finish it here", 48, y, 10);
-  area(ctx, "continued", 48, y - 120, 516, 110);
+  label(ctx, "Continuation — if a line above was cut off, finish it here. Keep any dollar amount.", 48, y, 10);
+  area(ctx, "continued", 48, y - 160, 516, 146, 1500);
   return ctx.pdf;
 }
 
@@ -159,32 +172,34 @@ async function notes() {
   fact(ctx, "Started", "started", 200, y - 40, 100);
   fact(ctx, "Ended", "ended", 312, y - 40, 100);
   fact(ctx, "Number present", "present", 424, y - 40, 140);
-  y -= 62;
+  y -= 68;
   fact(ctx, "Led by", "led", 48, y - 40, 240);
   fact(ctx, "Secretary", "secretary", 304, y - 40, 260);
-  y -= 58;
-  kindRow(ctx, y);
-  y -= 36;
+  y -= 90;
+  y = kindRow(ctx, y);
+  y -= 12;
+  noteLine(ctx, "If a note fills its box, finish it in Continuation. Keep any dollar amount in the text.", 48, y);
+  y -= 20;
   y = section(ctx, "Call to order", ["call"], y, 36);
   label(ctx, "Minutes from the last meeting", 48, y, 11);
-  y -= 18;
+  y -= 28;
   check(ctx, "minutes-approved", 48, y);
   ctx.page.drawText("Approved", { x: 66, y: y + 1, size: 10, font: ctx.font, color: ink });
-  check(ctx, "minutes-corrected", 160, y);
-  ctx.page.drawText("Corrected", { x: 178, y: y + 1, size: 10, font: ctx.font, color: ink });
-  y -= 8;
+  check(ctx, "minutes-corrected", 190, y);
+  ctx.page.drawText("Corrected", { x: 208, y: y + 1, size: 10, font: ctx.font, color: ink });
+  y -= 28;
   y = section(ctx, "Notes", ["minutes"], y, 48);
   y = section(ctx, "Old business", ["old-1"], y, 40);
   y = section(ctx, "New business", ["new-1"], y, 40);
-  if (y < 160) {
+  if (y < 180) {
     ctx.page = ctx.pdf.addPage([612, 792]);
     y = 740;
   }
   y = section(ctx, "Announcements", ["announcements"], y, 40);
   y = section(ctx, "Adjourn", ["adjourn"], y, 28);
-  label(ctx, "Continuation — if a note above was cut off, finish it here", 48, y, 10);
-  area(ctx, "continued", 48, y - 78, 516, 70);
-  y -= 100;
+  label(ctx, "Continuation — if a note above was cut off, finish it here. Keep any dollar amount.", 48, y, 10);
+  area(ctx, "continued", 48, y - 90, 516, 80, 1500);
+  y -= 112;
   fact(ctx, "Next meeting", "next", 48, y - 40, 250);
   fact(ctx, "Secretary signature", "secretary-sign", 320, y - 40, 244);
   return ctx.pdf;
@@ -280,7 +295,7 @@ async function fundraiser() {
 function motionBlock(ctx, n, y) {
   label(ctx, "Motion " + n, 48, y, 12);
   y -= 16;
-  label(ctx, "Motion — use the continuation box if this fills up, and keep any dollar limit", 48, y, 9);
+  label(ctx, "Motion — if this fills up, finish it in Continuation below. Keep any dollar limit.", 48, y, 9);
   y -= 86;
   area(ctx, "vote-" + n + "-what", 48, y, 516, 80);
   y -= 28;
@@ -295,7 +310,7 @@ function motionBlock(ctx, n, y) {
   y -= 48;
   label(ctx, "Continuation of motion " + n, 48, y, 10);
   y -= 64;
-  area(ctx, "vote-" + n + "-continued", 48, y, 516, 56);
+  area(ctx, "vote-" + n + "-continued", 48, y, 516, 56, 1500);
   y -= 22;
   label(ctx, "Notes", 48, y, 10);
   y -= 48;
@@ -305,10 +320,9 @@ function motionBlock(ctx, n, y) {
 
 async function votes() {
   const ctx = await start("Motions and votes");
-  let y = ctx.y();
-  fact(ctx, "Date", "date", 48, y - 40, 180);
-  kindRow(ctx, y - 18);
-  y -= 78;
+  let y = dateRow(ctx, ctx.y());
+  y = kindRow(ctx, y);
+  y -= 16;
   y = motionBlock(ctx, 1, y);
   ctx.page = ctx.pdf.addPage([612, 792]);
   y = 740;
