@@ -791,7 +791,16 @@
     }).join("");
     if (current) select.value = current;
   }
+  function looksLikeEmail(address) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
+  }
   function selectedAskEmail() {
+    var typedAddress = (document.getElementById("ask-email-typed").value || "").trim();
+    var typedName = (document.getElementById("ask-email-name").value || "").trim();
+    if (typedAddress || typedName) {
+      if (!looksLikeEmail(typedAddress)) return { invalid: true };
+      return { name: typedName || typedAddress, role: "", address: typedAddress, via: "" };
+    }
     var select = document.getElementById("ask-email");
     var option = select && select.options[select.selectedIndex];
     if (!option || !option.getAttribute("data-address")) return null;
@@ -888,6 +897,8 @@
     if (!who) { say("Type your name so we know who sent this.", true); return; }
     var pw = window.EditorLog ? EditorLog.readPassword() : "";
     if (!pw) { say("Log out and log in again, then send the request.", true); return; }
+    var mail = selectedAskEmail();
+    if (mail && mail.invalid) { say("Type a full email address for that person, like name@school.org.", true); return; }
     var button = document.getElementById("ask-add");
     if (button) button.disabled = true;
     say("Saving. Please wait.");
@@ -896,7 +907,6 @@
       var book = readDeskFromPlain(opened.plain);
       book.requests = book.requests || [];
       book.tasks = book.tasks || [];
-      var mail = selectedAskEmail();
       var item = {
         id: "req-" + Date.now(),
         kind: (document.getElementById("ask-kind").value || "Volunteers"),
@@ -924,7 +934,7 @@
         say(saved.status === 401 ? "That password is not right. Log in again, then send the request." : "It did not save. The public website was not changed.", true);
         return;
       }
-      ["ask-title", "ask-date", "ask-qty", "ask-due", "ask-notes"].forEach(function (id) {
+      ["ask-title", "ask-date", "ask-qty", "ask-due", "ask-notes", "ask-email-name", "ask-email-typed"].forEach(function (id) {
         var field = document.getElementById(id);
         if (field) field.value = "";
       });
