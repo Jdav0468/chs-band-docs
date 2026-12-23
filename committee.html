@@ -415,7 +415,37 @@
     #papers .signin-count { font-weight: 700; margin: 4px 0 8px; }
     #papers .signin-count.warn { color: #7a1f1f; }
     #papers .product-row { display: grid; grid-template-columns: 1.4fr repeat(3, .8fr); gap: 8px; margin: 0 0 8px; }
-    #papers .doc-filter { width: 100%; min-height: 44px; margin: 0 0 12px; font: inherit; padding: 8px 10px; border: 1px solid #c5d0e4; border-radius: 8px; box-sizing: border-box; }
+    #how-to-save .help-lead { margin-top: 0; }
+    #how-to-save .help-find { display: block; margin: 0 0 12px; font-weight: 700; }
+    #how-to-save #help-search { display: block; width: 100%; min-height: 44px; margin-top: 4px; font: inherit; padding: 8px 10px; border: 1px solid #c5d0e4; border-radius: 8px; box-sizing: border-box; }
+    #how-to-save .help-toc { background: #f4f7fc; border-radius: 8px; padding: 8px 14px 12px; margin: 0 0 16px; }
+    #how-to-save .help-toc ol { margin: 0; columns: 2; column-gap: 24px; }
+    #how-to-save .help-toc a { color: var(--navy); }
+    #how-to-save .help-topic { border-top: 1px solid #e1e8f4; margin: 0; }
+    #how-to-save .help-topic summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; font-weight: 700; color: var(--navy); }
+    #how-to-save .help-topic summary::-webkit-details-marker { margin-right: 8px; }
+    #how-to-save .help-flag { font-size: 13px; font-weight: 700; letter-spacing: .01em; margin: 8px 0; }
+    #how-to-save li { margin: 4px 0; }
+    @media (max-width: 800px) {
+      #how-to-save .help-toc ol { columns: 1; }
+    }
+    @media print {
+      body.print-help { page: help-sheet; }
+      body.print-help #how-to-save .help-find,
+      body.print-help #help-empty { display: none !important; }
+      body.print-help #how-to-save .help-topic { display: block !important; }
+      body.print-help #how-to-save .help-topic > * { display: block !important; }
+      body.print-help #how-to-save h1,
+      body.print-help #how-to-save .help-title,
+      body.print-help #how-to-save p,
+      body.print-help #how-to-save li,
+      body.print-help #how-to-save summary { break-inside: avoid; page-break-inside: avoid; }
+      body.print-help #how-to-save .help-toc { break-after: page; page-break-after: always; }
+    }
+    @page help-sheet {
+      margin: 0.7in 0.7in 0.85in;
+      @bottom-center { content: "Page " counter(page); }
+    }
     #papers .filter-out { display: none !important; }
     #papers .login-warning { background: #fff8e8; border-left: 4px solid var(--gold); padding: 8px 10px; margin: 0 0 12px; }
     body.desk-open #papers .sheet-nav { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -657,8 +687,8 @@
         ["Save this report stores it under Files, on Treasurer reports, then clears this sheet.", "Two ways. Fill in this form, then click Save this report. Or click Upload a handwritten sheet and choose a photo or a PDF. To correct a form you already saved, open it under Files and click Fix this."],
         ["Save this report stores it under Files, on Fundraising reports, then clears this sheet. To correct one you already saved, open it under Files and click Fix this.", "Two ways. Fill in this form, then click Save this report. Or click Upload a handwritten sheet and choose a photo or a PDF. To correct a form you already saved, open it under Files and click Fix this."],
         ["Save this report stores it under Files, on Fundraising reports, then clears this sheet.", "Two ways. Fill in this form, then click Save this report. Or click Upload a handwritten sheet and choose a photo or a PDF. To correct a form you already saved, open it under Files and click Fix this."],
-        ["Save this meeting stores it under Files, on Minutes, then clears this sheet. A mistake is corrected in the next meeting, not by changing this one.", "Two ways. Fill in this form, then click Save this meeting. Or click Upload a handwritten sheet and choose a photo or a PDF. A mistake in typed notes is corrected in the next meeting, not by changing this one."],
-        ["Save this meeting stores it under Files, on Minutes, then clears this sheet.", "Two ways. Fill in this form, then click Save this meeting. Or click Upload a handwritten sheet and choose a photo or a PDF. A mistake in typed notes is corrected in the next meeting, not by changing this one."]
+        ["Save this meeting stores it under Files, on Minutes, then clears this sheet. A mistake is corrected in the next meeting, not by changing this one.", "Two ways. Fill in this form, then click Save meeting notes. Or click Upload a handwritten sheet and choose a photo or a PDF. A mistake in typed notes is corrected in the next meeting, not by changing this one."],
+        ["Save this meeting stores it under Files, on Minutes, then clears this sheet.", "Two ways. Fill in this form, then click Save meeting notes. Or click Upload a handwritten sheet and choose a photo or a PDF. A mistake in typed notes is corrected in the next meeting, not by changing this one."]
       ];
       others.forEach(function (pair) {
         if (html.indexOf(pair[0]) >= 0) html = html.split(pair[0]).join(pair[1]);
@@ -671,7 +701,7 @@
         ["save-agenda", "Save this agenda", "part-file-agenda", "Agendas", "agenda"],
         ["save-treasurer", "Save this report", "part-file-treasurer", "Treasurer reports", "treasurer report"],
         ["save-fundraiser", "Save this report", "part-file-fund", "Fundraising reports", "fundraiser report"],
-        ["save-meeting", "Save this meeting", "part-file-minutes", "Minutes", "meeting notes"]
+        ["save-meeting", "Save meeting notes", "part-file-minutes", "Minutes", "meeting notes"]
       ];
       choices.forEach(function (item) {
         if (html.indexOf('data-file="' + item[2] + '"') >= 0) return;
@@ -806,6 +836,488 @@
         }
       });
     }
+    function helpPageHtml() {
+      return `<h1>Website Help & Instructions</h1>
+<section id="how-to-save">
+<p class="help-lead">Use this page to learn one job at a time. You do not need to read it all. Open the topic you need, or type a word in the search box.</p>
+<label class="help-find no-print">Find a topic
+  <input id="help-search" type="search" placeholder="Try calendar, vote, or password">
+</label>
+<p id="help-empty" class="preview-note" hidden>No topic uses those words. Try a shorter word, such as meeting or save.</p>
+<nav class="help-toc" aria-label="Topics">
+  <p><b>Topics</b></p>
+  <ol>
+    <li><a href="#help-start">Getting started</a></li>
+    <li><a href="#help-desk">Committee dashboard</a></li>
+    <li><a href="#help-director">Director dashboard</a></li>
+    <li><a href="#help-pages">Updating public website pages</a></li>
+    <li><a href="#help-calendar">Adding, editing, and removing calendar events</a></li>
+    <li><a href="#help-repeat">Recurring events and monthly meetings</a></li>
+    <li><a href="#help-public-fund">Creating public fundraisers</a></li>
+    <li><a href="#help-fund-money">Recording fundraising financial reports</a></li>
+    <li><a href="#help-volunteer">Volunteer sign-ups</a></li>
+    <li><a href="#help-agenda">Meeting agendas</a></li>
+    <li><a href="#help-attendance">Meeting attendance</a></li>
+    <li><a href="#help-minutes">Meeting minutes</a></li>
+    <li><a href="#help-votes">Recording motions and votes</a></li>
+    <li><a href="#help-treasurer">Treasurer reports</a></li>
+    <li><a href="#help-upload">Uploading documents</a></li>
+    <li><a href="#help-files">Finding and downloading saved documents</a></li>
+    <li><a href="#help-contacts">Managing private contacts</a></li>
+    <li><a href="#help-tasks">Creating and assigning committee tasks</a></li>
+    <li><a href="#help-tasks-done">Completing and reviewing tasks</a></li>
+    <li><a href="#help-ask">Submitting director requests</a></li>
+    <li><a href="#help-review">Reviewing and responding to director requests</a></li>
+    <li><a href="#help-preview">Previewing website changes</a></li>
+    <li><a href="#help-publish">Saving and publishing</a></li>
+    <li><a href="#help-fix">Correcting mistakes</a></li>
+    <li><a href="#help-restore">Restoring previous publications</a></li>
+    <li><a href="#help-handoff">Transitioning to a new committee</a></li>
+    <li><a href="#help-trouble">Troubleshooting</a></li>
+  </ol>
+</nav>
+
+<details class="help-topic" id="help-start" open>
+  <summary><span class="help-title">Getting started</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> This tells you where to start and what parents can see.</p>
+  <ol>
+    <li>On any public page, the bottom of the page has <b>Committee login</b> and <b>Directors login</b>. The same two links are at the top.</li>
+    <li>Committee members use <b>Committee login</b>. Type your name and the committee password, then click <b>Log in</b>.</li>
+    <li>Directors use <b>Directors login</b>. Type the director password, then click <b>Log in</b>. That opens the Directors page, not the committee dashboard.</li>
+    <li>After a committee login, the first page is the dashboard. The side list is the menu. On a phone, click <b>Sections</b> to open that menu.</li>
+    <li>To get back to the dashboard, open the menu and click <b>Overview</b>.</li>
+    <li>Parents, students, and other visitors see only the public pages: Home, Calendar, Parents, Fundraising stories, Volunteers, Store, and Contacts. They do not see this help page, dollar amounts, meeting papers, tasks, requests, or private phone numbers.</li>
+    <li>A private save stays inside the login. <b>Save and publish</b> is the only button that changes the public website.</li>
+  </ol>
+  <p><b>Who can see this.</b> Anyone with the committee password or the director password. Do not email a password. To change one, use <b>Change password</b> under Administration and tell the other officers in person.</p>
+</details>
+
+<details class="help-topic" id="help-desk">
+  <summary><span class="help-title">Committee dashboard</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> The dashboard is the committee home page. Each card is one job.</p>
+  <p><b>Where to find it.</b> Log in with <b>Committee login</b>. You land here.</p>
+  <ol>
+    <li>Read the card for the job. The buttons on that card are the ones to use.</li>
+    <li>Upcoming meetings has <b>Create Agenda</b>, <b>Meeting Notes</b>, and <b>Attendance</b>.</li>
+    <li>Fundraising has <b>Enter Report</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, and <b>Print</b>.</li>
+    <li>Director requests has <b>Manage Requests</b> for a committee member. <b>Send a request</b> is not the committee button.</li>
+    <li>The other cards are Volunteers, Tasks, Private contacts, Treasurer, Documents saved here, and Recent website changes.</li>
+    <li>Click <b>Overview</b> in the menu when you want the cards again. Work you already saved is still saved.</li>
+  </ol>
+  <p><b>Who can see this.</b> Only people who are logged in. It is not on the public site.</p>
+</details>
+
+<details class="help-topic" id="help-director">
+  <summary><span class="help-title">Director dashboard</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Directors send a request and check its status. They do not start on the committee dashboard.</p>
+  <p><b>Where to find it.</b> <b>Directors login</b>.</p>
+  <ol>
+    <li>Click <b>Log in</b> after the password.</li>
+    <li>The main page shows <b>Send a request</b>, <b>Committee papers</b>, <b>Parent pages</b>, <b>Calendar</b>, and <b>Log out</b>.</li>
+    <li>Click <b>Send a request</b> only when you are ready to write one. <b>Back to the main page</b> closes the form.</li>
+    <li>Your requests, under the form, shows the status after you send one. Refresh the page to see a status the committee just changed.</li>
+    <li><b>Committee papers</b> opens the committee dashboard if you also have that password. A committee member still uses <b>Manage Requests</b> there.</li>
+  </ol>
+  <p><b>Who can see this.</b> A director who is logged in. Parents cannot see requests.</p>
+</details>
+
+<details class="help-topic" id="help-pages">
+  <summary><span class="help-title">Updating public website pages</span></summary>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>What this is for.</b> Change the words parents read on Home, Parents, Fundraising, Contacts, Store, and the other public pages.</p>
+  <p><b>Where to find it.</b> On the dashboard, click <b>Update public website</b>. Or open the menu, then Website, then <b>Update public website</b>.</p>
+  <ol>
+    <li>Type your name and password, then click <b>Open the editor</b>.</li>
+    <li>Pick the page you want to change.</li>
+    <li>Click the words and type the new words. Use <b>Move up</b> or <b>Move down</b> to change the order. <b>Take this off</b> removes that box from the public page after you publish.</li>
+    <li>Look at <b>Desktop preview</b> or <b>Phone preview</b> before you publish.</li>
+    <li>Click <b>Save and publish</b>. The public site updates in about a minute.</li>
+  </ol>
+  <p><b>Who can see it.</b> Nobody new sees it until <b>Save and publish</b>. After that, every visitor can see it.</p>
+  <p><b>How to correct it.</b> Change the words again and click <b>Save and publish</b>. If the last publish was wrong, see Restoring previous publications.</p>
+</details>
+
+<details class="help-topic" id="help-calendar">
+  <summary><span class="help-title">Adding, editing, and removing calendar events</span></summary>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>What this is for.</b> Put a band date on the public calendar.</p>
+  <p><b>Where to find it.</b> Dashboard card Upcoming events, then <b>Add Event</b> or <b>Manage Calendar</b>. Both open the calendar editor on the current month.</p>
+  <ol>
+    <li>Click <b>Today</b> if you need to get back to the current month.</li>
+    <li>Under Add an event, pick the Date. Type the Event name only. Do not put the time in the name.</li>
+    <li>Put the time in <b>Starts</b> and <b>Ends</b>. Leave both empty for an all-day date. Leave <b>Ends</b> empty if you do not know when it ends.</li>
+    <li>Type the Place. Type a Note for parents only if parents need one.</li>
+    <li>Open <b>Call times, uniform, bus, and files</b> only if you need call times, a uniform, transportation, or a return time.</li>
+    <li>Click <b>Save and publish</b>. Parents see the date after that. This does not save a committee task or a director request.</li>
+    <li>To change a date, click that date under Change a date, or click the day on the month. Change the words, then click <b>Save and publish</b>.</li>
+    <li>To remove it, click <b>Take this off the calendar</b>, then <b>Save and publish</b>.</li>
+  </ol>
+  <p><b>Who can see it.</b> Parents see it only after you publish. A school-district day uses the checkbox that says it is a school district day. Leave that box off for band events.</p>
+</details>
+
+<details class="help-topic" id="help-repeat">
+  <summary><span class="help-title">Recurring events and monthly meetings</span></summary>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>What this is for.</b> Add the same event each week, or the booster meeting each month. Nothing is added until you type the dates and publish.</p>
+  <ol>
+    <li>For a weekly date, fill in the event first. Then use <b>Repeat every week until</b> and pick the last day. Click <b>Add the weekly dates</b> if that button is on the day you already saved. Then click <b>Save and publish</b>.</li>
+    <li>For booster meetings, find Monthly booster meetings on the calendar editor.</li>
+    <li>Type the First meeting day, the Time, and the Place.</li>
+    <li>Type the last month in <b>Add that day each month through</b>.</li>
+    <li>Click <b>Add these meetings</b>.</li>
+    <li>Click <b>Save and publish</b>. Until you do that, the meetings are not on the public calendar.</li>
+  </ol>
+  <p><b>How to correct one.</b> Open that one date and change it, or click <b>Take this off the calendar</b> for the one that should not be there. Then publish again.</p>
+</details>
+
+<details class="help-topic" id="help-public-fund">
+  <summary><span class="help-title">Creating public fundraisers</span></summary>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>What this is for.</b> Tell parents about a fundraiser. This is the story, the date, and the flyer. It is not the dollar report.</p>
+  <p><b>Where to find it.</b> Menu, Website, <b>Public fundraisers</b>. Or open <b>Update public website</b> and choose Fundraising.</p>
+  <ol>
+    <li>At the top, add a fundraiser. Pick the Date. Type the name in Title. Type what parents should do in Details.</li>
+    <li>If you have a logo or a flyer, add the Picture. Check <b>This is a logo</b> only for a logo. Leave it unchecked for a flyer parents can open.</li>
+    <li>Add a Link only if parents should open another page.</li>
+    <li>Leave <b>Draft only</b> unchecked when you want parents to see it. See the Draft label under Saving and publishing.</li>
+    <li>Click <b>Save and publish</b>.</li>
+  </ol>
+  <p><b>How to correct it.</b> Change the words and publish again. <b>Copy for another year</b> makes a new public card. It does not replace the older year. <b>Take this off</b> removes it after you publish.</p>
+  <p><b>Who can see it.</b> Visitors see the story after you publish. They do not see the money. Money stays in the fundraising report.</p>
+</details>
+
+<details class="help-topic" id="help-fund-money">
+  <summary><span class="help-title">Recording fundraising financial reports</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Record gross revenue, expenses, and the net for one fundraiser. Each saved report keeps its own record.</p>
+  <p><b>Where to find it.</b> Dashboard, Fundraising, <b>Enter Report</b>. The form is Fundraising report under Meetings in the menu.</p>
+  <ol>
+    <li>Type the name, the date, the school year, the gross revenue, and the expenses. Fill the other lines you have.</li>
+    <li>Click <b>Save fundraising report</b>. That updates this record. It does not make a second copy of the same report.</li>
+    <li>Chipotle in one school year and Chipotle in another year are two records. Use <b>Copy this fundraiser for another year</b> when you start the next one. Do not type over the old one.</li>
+    <li>Click <b>View Fundraising Summary</b> to see the name, date, gross, expenses, net, and profit margin, plus school-year totals.</li>
+    <li>Use the School year list and the Fundraiser list to look at one year or one name. <b>All years</b> shows the history.</li>
+    <li><b>Download Excel</b> or <b>Print</b> makes a copy for the committee.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in. Dollar amounts are not on the public site.</p>
+  <p><b>How to correct it.</b> Open Files, Fundraising reports, and click <b>Fix this</b> on that report. Change the numbers. Click <b>Save this edit</b>.</p>
+</details>
+
+<details class="help-topic" id="help-volunteer">
+  <summary><span class="help-title">Creating and managing volunteer sign-ups</span></summary>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>What this is for.</b> Ask parents to help at an event.</p>
+  <p><b>Where to find it.</b> Dashboard, Volunteers, <b>Manage Volunteers</b>.</p>
+  <ol>
+    <li>Click <b>Add a volunteer opportunity</b>.</li>
+    <li>Type the Event, Date, Type of help, Volunteers needed, and Shift. Paste a Sign-up link if you have one.</li>
+    <li>Set <b>Take it off the public page after</b> to the day it should disappear. Set Status to Open, or Filled when you have enough people.</li>
+    <li>Type Instructions if parents need them.</li>
+    <li>Click <b>Save and publish</b>. An open sign-up that has not expired shows on the public Volunteer page.</li>
+    <li>To remove one, click <b>Take this off</b>, then <b>Save and publish</b>.</li>
+  </ol>
+  <p><b>Who can see it.</b> Parents see it only after you publish, and only while it is Open and the end date has not passed. A filled or expired sign-up comes off the public page.</p>
+</details>
+
+<details class="help-topic" id="help-agenda">
+  <summary><span class="help-title">Meeting agendas</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Write the agenda before the meeting.</p>
+  <p><b>Where to find it.</b> Dashboard, Upcoming meetings, <b>Create Agenda</b>. In the menu it is under Meetings, then <b>Agenda</b>.</p>
+  <ol>
+    <li>Type the date and the meeting. Type the agenda lines.</li>
+    <li>Click <b>Save agenda</b>. It is stored under Files, on Agendas. The form clears after a good save.</li>
+    <li>You can also click <b>Upload a handwritten sheet</b> and choose a photo or a PDF.</li>
+  </ol>
+  <p><b>Where to find it afterward.</b> Menu, Documents, then Agendas. Or Files, then Agendas.</p>
+  <p><b>Who can see it.</b> Only people who are logged in.</p>
+  <p><b>How to correct it.</b> Open that saved agenda and click <b>Fix this</b>. Change it, then click <b>Save this edit</b>.</p>
+</details>
+
+<details class="help-topic" id="help-attendance">
+  <summary><span class="help-title">Meeting attendance</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Record who came.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Attendance</b>. In the menu it is under Meetings, then <b>Meeting sign-in</b>.</p>
+  <ol>
+    <li>A paper at the door still works. Click <b>Upload a handwritten sheet</b> and choose a photo or a PDF.</li>
+    <li>Or type the names on the form.</li>
+    <li>Click <b>Save sign-in</b>.</li>
+  </ol>
+  <p><b>Where to find it afterward.</b> Files, Sign-in sheets.</p>
+  <p><b>Who can see it.</b> Only people who are logged in.</p>
+  <p><b>How to correct it.</b> Open that sign-in and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
+</details>
+
+<details class="help-topic" id="help-minutes">
+  <summary><span class="help-title">Meeting minutes</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Save what was said at the meeting. A vote is not typed on this form.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Meeting Notes</b>. In the menu it is under Meetings, then <b>Meeting notes</b>.</p>
+  <ol>
+    <li>Type the date first.</li>
+    <li>Type the notes, or click <b>Upload a handwritten sheet</b> and choose a photo or a PDF.</li>
+    <li>Click <b>Save meeting notes</b>. That is the button on this form.</li>
+  </ol>
+  <p><b>Where to find it afterward.</b> Files, Minutes.</p>
+  <p><b>Who can see it.</b> Only people who are logged in. It is not on the public site.</p>
+  <p><b>How to correct it.</b> A saved set of typed notes is not reopened. Correct the mistake in the notes for the next meeting.</p>
+</details>
+
+<details class="help-topic" id="help-votes">
+  <summary><span class="help-title">Recording motions and votes</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Record one motion: who made it, who seconded it, the counts, and whether it passed. This page does not print with the meeting notes.</p>
+  <p><b>Where to find it.</b> Open the menu. Under Meetings, click <b>Votes</b>. It is not a button on the Upcoming meetings card.</p>
+  <ol>
+    <li>Type the meeting date.</li>
+    <li>For each motion, type the Motion description, Proposed by, Seconded by, Votes in favor, Votes against, Abstentions, and Result. Result is Passed or failed.</li>
+    <li>Click <b>Save votes</b>.</li>
+    <li>A handwritten sheet can be uploaded with <b>Upload a handwritten sheet</b>. The saved file is under Files, on Votes.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in.</p>
+  <p><b>How to correct it.</b> Open Files, Votes, and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
+</details>
+
+<details class="help-topic" id="help-treasurer">
+  <summary><span class="help-title">Treasurer reports</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Save the treasurer’s report for a meeting. The amounts stay off the public website.</p>
+  <p><b>Where to find it.</b> Dashboard, Treasurer, <b>Enter Report</b>. In the menu it is under Financial.</p>
+  <ol>
+    <li>Type the date and the amounts.</li>
+    <li>Click <b>Save treasurer report</b>.</li>
+    <li>Click <b>View Reports</b> on the Treasurer card to open the saved reports. They are under Files, Treasurer reports.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in.</p>
+  <p><b>How to correct it.</b> Open that report and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
+</details>
+
+<details class="help-topic" id="help-upload">
+  <summary><span class="help-title">Uploading documents</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Keep a scan or a PDF with the committee papers.</p>
+  <ol>
+    <li>Open the form for that kind of paper, such as Agenda, Meeting notes, or Votes.</li>
+    <li>Click <b>Upload a handwritten sheet</b>.</li>
+    <li>Choose a photo or a PDF from your phone or computer.</li>
+    <li>Wait until the page says it is saved. Do not close the page first.</li>
+  </ol>
+  <p><b>Where to find it afterward.</b> The Files page for that kind of paper. Use <b>Search these documents</b> on that page.</p>
+  <p><b>Who can see it.</b> Only people who are logged in. Uploading a document does not publish the public website.</p>
+</details>
+
+<details class="help-topic" id="help-files">
+  <summary><span class="help-title">Finding and downloading saved documents</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Open a paper you already saved.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Open documents</b>. Or the menu group Documents.</p>
+  <ol>
+    <li>Click the folder: Agendas, Minutes, Sign-in sheets, Votes, Treasurer reports, or Fundraising reports.</li>
+    <li>Type a word in <b>Search these documents</b> if the list is long.</li>
+    <li>Open the file. You can print it or save it on your own computer from the file view.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in. If you do not see a file, you are on the public site or you are not logged in.</p>
+</details>
+
+<details class="help-topic" id="help-contacts">
+  <summary><span class="help-title">Managing private contacts</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Keep committee and director emails and phone numbers where parents cannot see them.</p>
+  <p><b>Where to find it.</b> Dashboard, Private contacts, <b>Manage contacts</b>. The menu item is <b>Private contacts</b>.</p>
+  <ol>
+    <li>Click <b>Add a contact</b>. Type the name, role, email, and phone. A note is optional.</li>
+    <li>Click <b>Save contacts</b>.</li>
+    <li>To change someone, click <b>Change</b> on that person, edit the lines, then click <b>Save contacts</b> again.</li>
+    <li><b>Remove</b> takes that person off the private list after you save.</li>
+    <li>Use Search contacts to find a name, email, or phone.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in. The public Contacts page is a different list. Do not put passwords in private contacts.</p>
+  <p><b>Where it is used.</b> A director’s <b>Who to email</b> list can use these people. The list is not printed again under the request.</p>
+</details>
+
+<details class="help-topic" id="help-tasks">
+  <summary><span class="help-title">Creating and assigning committee tasks</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Give a committee member a job and a due date.</p>
+  <p><b>Where to find it.</b> Dashboard, Tasks, <b>Add Task</b>.</p>
+  <ol>
+    <li>Type the Task, the Due date, and Assigned to. Use the person’s name the same way they type it at login.</li>
+    <li>Click <b>Save changes</b> on the Tasks card. That saves the task. It does not publish the public website.</li>
+    <li>My Tasks on the dashboard uses the name typed at login. Type the name before you log in if you want to see only your tasks.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in.</p>
+</details>
+
+<details class="help-topic" id="help-tasks-done">
+  <summary><span class="help-title">Completing and reviewing tasks</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> Mark a task done and look back at finished work.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Manage Tasks</b>.</p>
+  <ol>
+    <li>Open the task. Set Progress to Not started, In progress, or Complete.</li>
+    <li>When it is done, set Progress to Complete and type the Completed date.</li>
+    <li>Click <b>Save changes</b>.</li>
+    <li>An overdue task is shown in red. A due date within seven days is shown in gold. A completed task is shown in green.</li>
+    <li>Finished tasks stay under Completed history. Use <b>Search completed tasks</b> to find an old one.</li>
+  </ol>
+  <p><b>Who can see it.</b> Only people who are logged in. Saving a task does not change the public website.</p>
+</details>
+
+<details class="help-topic" id="help-ask">
+  <summary><span class="help-title">Submitting director requests</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> A director asks the boosters for help, such as meals, water, or volunteers.</p>
+  <p><b>Where to find it.</b> <b>Directors login</b>, then <b>Send a request</b>.</p>
+  <ol>
+    <li>Choose What is needed, or type a new item in <b>Or type a new item</b>.</li>
+    <li>Type the Request, Event date, Quantity, Needed by, and Notes.</li>
+    <li>Email is optional. Choose someone in <b>Who to email</b>, or type a name and an email. Leave it on <b>Do not email</b> if the committee only needs to see it here.</li>
+    <li>Click <b>Send this request</b>. The status starts as Submitted.</li>
+    <li>Click <b>Back to the main page</b> when you are done. Refresh later to see the committee’s status under Your requests.</li>
+  </ol>
+  <p><b>Who can see it.</b> The director and the committee. It is not on the public site. Sending a request does not publish the website.</p>
+</details>
+
+<details class="help-topic" id="help-review">
+  <summary><span class="help-title">Reviewing and responding to director requests</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> The committee answers a director’s request.</p>
+  <p><b>Where to find it.</b> Committee dashboard, <b>Manage Requests</b>. A committee login does not use <b>Send a request</b>.</p>
+  <ol>
+    <li>Open the request.</li>
+    <li>Set Status to Under Review, Approved, In Progress, Completed, or Declined.</li>
+    <li>Type the Assigned committee member and a Committee response. Type a Completion date when it is done.</li>
+    <li>Click <b>Save changes</b> on Director requests.</li>
+    <li>If an email address is saved, <b>Email about this request</b> opens a message. Email is optional.</li>
+  </ol>
+  <p><b>Where the director sees it.</b> On the Directors page, under Your requests, after a refresh.</p>
+  <p><b>Who can see it.</b> Only people who are logged in.</p>
+</details>
+
+<details class="help-topic" id="help-preview">
+  <summary><span class="help-title">Previewing website changes</span></summary>
+  <p class="help-flag">DRAFT – Not currently visible to the public.</p>
+  <p><b>What this is for.</b> See the parent page before you publish.</p>
+  <p><b>Where to find it.</b> On the public page editor, after <b>Open the editor</b>. The dashboard button <b>Preview public pages</b> opens that editor.</p>
+  <ol>
+    <li>Click <b>Desktop preview</b> for a wide screen, or <b>Phone preview</b> for a phone.</li>
+    <li><b>Open preview in a tab</b> opens that view in its own tab.</li>
+    <li>The note “You have changes that are not on the public site yet” means parents still see the old page.</li>
+    <li>Click <b>Save and publish</b> only when the preview looks right.</li>
+  </ol>
+  <p><b>Who can see the preview.</b> Only you, until you publish.</p>
+</details>
+
+<details class="help-topic" id="help-publish">
+  <summary><span class="help-title">Saving and publishing</span></summary>
+  <p><b>What this is for.</b> There are two kinds of save. They are not the same.</p>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p>These buttons save a private record. Parents cannot see it. They do not change the public website:</p>
+  <ul>
+    <li><b>Save agenda</b>, <b>Save meeting notes</b>, <b>Save sign-in</b>, <b>Save votes</b></li>
+    <li><b>Save treasurer report</b>, <b>Save fundraising report</b></li>
+    <li><b>Save contacts</b> and <b>Save changes</b> on tasks or director requests</li>
+  </ul>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>Save and publish</b> is the public button. It is on the public page editor. Use it for page words, calendar dates, public fundraiser stories, and volunteer sign-ups.</p>
+  <p class="help-flag">DRAFT – Not currently visible to the public.</p>
+  <p>Check <b>Draft only. It stays off the public site.</b> when a story or fundraiser should not be public yet. You can still click <b>Save and publish</b>. The draft stays hidden. Uncheck it and publish again when it should appear.</p>
+  <p>After a public publish, wait about a minute, then refresh the public page.</p>
+</details>
+
+<details class="help-topic" id="help-fix">
+  <summary><span class="help-title">Correcting mistakes</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <ol>
+    <li>If you have not saved yet, change the words on the form and then save.</li>
+    <li>For a saved agenda, sign-in, vote sheet, treasurer report, or fundraising report, open it under Files and click <b>Fix this</b>. The save button says <b>Save this edit</b>.</li>
+    <li>Saved meeting notes are not reopened. Write the correction in the next meeting’s notes.</li>
+    <li>For a public page or calendar date, change it in the editor and click <b>Save and publish</b> again.</li>
+    <li>A wrong private contact: click <b>Change</b>, fix the lines, then <b>Save contacts</b>.</li>
+    <li>A wrong task or request: open it, change it, then <b>Save changes</b>.</li>
+  </ol>
+  <p>Fixing a private record does not publish the public website.</p>
+</details>
+
+<details class="help-topic" id="help-restore">
+  <summary><span class="help-title">Restoring previous publications</span></summary>
+  <p class="help-flag">PUBLIC – Visible to website visitors after publishing.</p>
+  <p><b>What this is for.</b> Put back the last public website you published. This does not undo private papers, tasks, contacts, or fundraising reports.</p>
+  <ol>
+    <li>Open <b>Update public website</b> and click <b>Open the editor</b>.</li>
+    <li>Click <b>Load the previous publish</b>.</li>
+    <li>Look at the preview.</li>
+    <li>Click <b>Save and publish</b> if that older copy is the one parents should see.</li>
+  </ol>
+  <p>Loading the previous publish does not by itself change the live site. Parents change only after <b>Save and publish</b>.</p>
+</details>
+
+<details class="help-topic" id="help-handoff">
+  <summary><span class="help-title">Transitioning to a new committee</span></summary>
+  <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
+  <p><b>What this is for.</b> The next officers should be able to find the records without a training session. Start with the Handoff page already saved in the committee papers, then use this list.</p>
+  <ol>
+    <li>Log in with <b>Committee login</b>. Open the menu and open <b>Handoff</b>. That page is the handoff list stored with the papers. Read it before you change anything.</li>
+    <li>Open <b>Website Help & Instructions</b> and print it with <b>Print or save as PDF</b>. Give that copy to the next committee.</li>
+    <li>On the dashboard, read Open tasks and Director requests. Finish or reassign anything still open.</li>
+    <li>Open <b>View Fundraising Summary</b>. Choose the school year you are leaving, then <b>All years</b> so you can see older reports are still there.</li>
+    <li>Open Documents and confirm agendas, minutes, votes, treasurer reports, and fundraising reports are in the folders.</li>
+    <li>Open <b>Private contacts</b>. Change people who left. Add the new officers. Click <b>Save contacts</b>.</li>
+    <li>Meet in person to share the committee password and the director password. Use <b>Change password</b> if the outgoing officers should no longer have the old one. Do not email the password.</li>
+    <li>On the calendar editor, add the next year’s booster meetings with <b>Add these meetings</b>, then <b>Save and publish</b> when those dates are real. Do not invent a date.</li>
+    <li>Leave old fundraiser reports in place. Start a new report for a new year with <b>Copy this fundraiser for another year</b> or a new <b>Enter Report</b>.</li>
+  </ol>
+  <p><b>Who can see the records.</b> The next person who has the password. Public pages stay public. Private papers stay private.</p>
+</details>
+
+<details class="help-topic" id="help-trouble">
+  <summary><span class="help-title">Troubleshooting</span></summary>
+  <p><b>Why are my changes not showing on the website?</b> A private save does not change the public site. Open the public page editor and click <b>Save and publish</b>. Then wait about a minute and refresh. If <b>Draft only</b> is checked, that item stays hidden on purpose.</p>
+  <p><b>Where did my saved document go?</b> It is under Files, in the folder for that paper: Agendas, Minutes, Sign-in sheets, Votes, Treasurer reports, or Fundraising reports. Type a word in <b>Search these documents</b>. It is not on the public website.</p>
+  <p><b>How do I correct an incorrect date?</b> On the calendar editor, open that date, change the Date, and click <b>Save and publish</b>. A date on a private form is corrected with <b>Fix this</b>, except meeting notes, which are corrected at the next meeting.</p>
+  <p><b>How do I find last year’s fundraising report?</b> Click <b>View Fundraising Summary</b>. Choose that school year, or choose <b>All years</b>. An older fundraiser with the same name is still its own record.</p>
+  <p><b>How do I check the status of a director request?</b> A director refreshes the Directors page and reads Your requests. A committee member clicks <b>Manage Requests</b>.</p>
+  <p><b>What happens if I make a mistake?</b> Private forms that have <b>Fix this</b> can be edited. The public site can be published again, or you can use <b>Load the previous publish</b>. See Correcting mistakes.</p>
+  <p><b>How do I get back to the dashboard?</b> Open the menu and click <b>Overview</b>. On a phone, click <b>Sections</b> first. From the public editor, click <b>Dashboard</b>.</p>
+  <p><b>I was asked to log in again.</b> A login lasts about 20 minutes after the last click. Log in again. Your saved papers are still there.</p>
+  <p><b>The page looks like the old instructions.</b> Refresh the committee page after you log in. This help page replaces the old How to update page.</p>
+</details>
+</section>
+`;
+    }
+    function bindHelp(sheet) {
+      if (!sheet) return;
+      var search = sheet.querySelector("#help-search");
+      var empty = sheet.querySelector("#help-empty");
+      var topics = sheet.querySelectorAll(".help-topic");
+      function apply() {
+        var query = search ? search.value.trim().toLowerCase() : "";
+        var shown = 0;
+        topics.forEach(function (topic) {
+          var on = !query || (topic.textContent || "").toLowerCase().indexOf(query) >= 0;
+          topic.hidden = !on;
+          if (on) shown += 1;
+          if (on && query) topic.open = true;
+        });
+        if (empty) empty.hidden = shown > 0;
+      }
+      if (search) search.addEventListener("input", apply);
+      sheet.querySelectorAll(".help-toc a").forEach(function (link) {
+        link.addEventListener("click", function (event) {
+          var id = link.getAttribute("href") || "";
+          var topic = id.charAt(0) === "#" ? sheet.querySelector(id) : null;
+          if (!topic) return;
+          event.preventDefault();
+          topic.hidden = false;
+          topic.open = true;
+          if (topic.scrollIntoView) topic.scrollIntoView({ block: "start" });
+        });
+      });
+    }
     function showSaveSteps(box) {
       if (!box) return;
       var hand = box.querySelector("#sheet-handoff");
@@ -824,7 +1336,7 @@
       if (nav && !nav.querySelector('[data-sheet="website"]')) {
         var tab = document.createElement("button");
         tab.type = "button";
-        tab.textContent = "How to update";
+        tab.textContent = "Website Help & Instructions";
         tab.setAttribute("data-sheet", "website");
         var passwordTab = nav.querySelector('[data-sheet="password"]');
         if (passwordTab) nav.insertBefore(tab, passwordTab);
@@ -832,34 +1344,13 @@
       }
       if (nav) {
         nav.querySelectorAll('[data-sheet="website"]').forEach(function (button) {
-          button.textContent = "How to update";
+          button.textContent = "Website Help & Instructions";
         });
       }
       sheet.className = "doc-sheet";
       sheet.removeAttribute("data-parked");
-      sheet.innerHTML = "<h1>How to update</h1><section id=\"how-to-save\">" + "<h2>How this site works now</h2>"
-        + "<p>Committee members start on the committee dashboard. Directors start on the Directors page. They do not land on the same editing page. The public page editor is a separate page, and it changes only what parents see.</p>"
-        + "<h2>Committee dashboard</h2>"
-        + "<p>Overview shows meetings, events, fundraising, volunteers, director requests, tasks, private contacts, and treasurer reports. Use the button named on that card. Committee forms open here. You do not go through the public page editor to open one.</p>"
-        + "<h2>Meetings, notes, and votes</h2>"
-        + "<p>On Upcoming meetings, Create Agenda, Meeting Notes, and Attendance open those forms. Record a vote from the Meetings menu. The save button on that form stores it with the committee papers. It is not on the public site. Overview in the menu returns to the dashboard. Saved papers stay saved.</p>"
-        + "<h2>Fundraising reports</h2>"
-        + "<p>Enter Report opens the fundraising form. Type the name, date, gross revenue, and total expenses. Each saved report has its own record. Save fundraising report updates that record. It does not add a second copy of the same report. Copy this fundraiser for another year, or a fundraiser in a different month or school year, is a new record. Chipotle one year does not replace Chipotle another year. View Fundraising Summary shows the name, date, gross, expenses, net, and profit margin from saved reports, plus school-year totals. Filter by school year or fundraiser. Download Excel or Print makes a copy for the committee. Dollar amounts stay on this page.</p>"
-        + "<h2>Treasurer reports</h2>"
-        + "<p>On Treasurer, Enter Report opens the treasurer form. View Reports opens the saved treasurer reports. Those amounts are not posted on the public site.</p>"
-        + "<h2>Private contacts</h2>"
-        + "<p>Private contacts stay on the committee dashboard. Add a name, email, and phone number, then Save contacts. That list is not on the public website, and it is not repeated under a director request. The director picks a person from Who to email. The public Contacts page still shows only the emails already published there.</p>"
-        + "<h2>Director requests</h2>"
-        + "<p>A director logs in on the Directors page and lands on the main director page. Send a request is a button on that page. It opens the form. The button at the bottom of the form is Send this request. Back to the main page closes the form. On the committee dashboard, a committee member uses Manage Requests. That opens the request list on this page. A director who logged in with the director password still sees Send a request, and that opens the director form. It is not sent from the public page editor. It shows here as Submitted. Emailing someone about the request is optional. Manage Requests is where a committee member sets Under Review, Approved, In Progress, Completed, or Declined, assigns a person, writes a committee response, and can email that person again. Save changes on Director requests stores it. The director sees that status on the Directors page after refreshing. It is not on the public site.</p>"
-        + "<h2>Volunteers</h2>"
-        + "<p>Manage Volunteers opens the volunteer list. A sign-up stays on the public Volunteer page only after Save and publish. Filled and expired sign-ups come off the public page.</p>"
-        + "<h2>Committee tasks</h2>"
-        + "<p>Add Task and Manage Tasks are on the dashboard. Assign a person, set a due date, and mark the progress complete. Overdue tasks are red. A due date within seven days is gold. Completed tasks are green. My Tasks uses the name typed at login. Completed tasks stay in the history box and can be searched. Save changes on Tasks does not publish the public website.</p>"
-        + "<h2>Calendar events</h2>"
-        + "<p>Add Event and Manage Calendar open the public calendar editor on the current month. Today returns to that month. Type the event name only. Put the time in Starts and Ends. Do not put the time in the event name. Leave the times empty for an all-day date. Repeat every week uses the last day you pick. Open Call times, uniform, bus, and files for call times, the uniform, transportation, and the return time. Monthly booster meetings use the first meeting day, the time, the place, and the last month. Nothing is added until those are typed. Save and publish is the separate step that shows a date to parents. It does not save committee tasks or director requests.</p>"
-        + "<h2>Public website</h2>"
-        + "<p>Update public website and Preview public pages open the public page editor. Desktop preview and Phone preview show the parent page before you publish. Draft only keeps that story or fundraiser off the public site. Other edits stay in the editor until Save and publish. That is the only step that changes what parents see. Saving a task, a director request, a private contact, a treasurer report, or a fundraising report does not publish the public website.</p>"
-        + "<p>To change a password, use Change password. Tell the other officers in person. Do not email a password.</p>" + "</section>";
+      sheet.innerHTML = helpPageHtml();
+      bindHelp(sheet);
     }
     function openWebsiteSheet() {
       var box = document.getElementById("papers");
@@ -1706,7 +2197,7 @@
         ["part-agenda", "Save this agenda", "part-file-agenda", "Agendas", "agenda"],
         ["part-treasurer", "Save this report", "part-file-treasurer", "Treasurer reports", "treasurer report"],
         ["part-fundraiser", "Save this report", "part-file-fund", "Fundraising reports", "fundraiser report"],
-        ["part-minutes", "Save this meeting", "part-file-minutes", "Minutes", "meeting notes"]
+        ["part-minutes", "Save meeting notes", "part-file-minutes", "Minutes", "meeting notes"]
       ].forEach(function (item) {
         var part = box.querySelector("#" + item[0]);
         if (!part || part.querySelector(".sheet-choice") || part.querySelector("#sign-choice")) return;
@@ -1740,7 +2231,7 @@
         if (!note || !button) return;
         var where = button.getAttribute("data-where") || "Files";
         var kind = button.getAttribute("data-kind") || "sheet";
-        var saveName = kind === "agenda" ? "Save this agenda" : kind === "meeting notes" ? "Save this meeting" : "Save this report";
+        var saveName = kind === "agenda" ? "Save agenda" : kind === "meeting notes" ? "Save meeting notes" : kind === "votes" ? "Save votes" : kind === "treasurer report" ? "Save treasurer report" : kind === "fundraiser report" ? "Save fundraising report" : "Save this report";
         note.innerHTML = "<b>" + where + ".</b> <ol class=\"steps\"><li>Click Upload a handwritten sheet.</li><li>Choose a photo or a PDF.</li><li>Or type this sheet, then click " + saveName + ".</li></ol>";
       });
       document.getElementById("committee-picks").hidden = false;
@@ -1773,7 +2264,7 @@
       var buttons = box.querySelectorAll(".sheet-nav button");
       buttons.forEach(function (button) {
         button.addEventListener("click", function () {
-          if (button.getAttribute("data-sheet") === "website" || (button.textContent || "").replace(/\s+/g, " ").trim() === "How to update") {
+          if (button.getAttribute("data-sheet") === "website" || (button.textContent || "").replace(/\s+/g, " ").trim() === "Website Help & Instructions") {
             openWebsiteSheet();
             return;
           }
@@ -3057,7 +3548,7 @@
       if (!form) return;
       var date = fieldText(form, "date");
       if (!date) {
-        sayPaper("Type the meeting date, then click Save this meeting.", true);
+        sayPaper("Type the meeting date, then click Save meeting notes.", true);
         var dateBox = form.querySelector('[name="date"]');
         if (dateBox) dateBox.focus();
         return;
@@ -3072,16 +3563,16 @@
       try {
         pendingDocs[id] = await sealFile(new TextEncoder().encode(buildMinutesHtml(form)), "text/html");
       } catch (err) {
-        sayPaper("It did not save. Wait a minute and click Save this meeting again.", true);
+        sayPaper("It did not save. Wait a minute and click Save meeting notes again.", true);
         return;
       }
       addLibraryFile(folder, id, date + " minutes", "text/html");
-      var ok = await savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Save this meeting again." });
+      var ok = await savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Save meeting notes again." });
       if (!ok) {
         var block = folder.querySelector('.kept-file[data-id="' + id + '"]');
         if (block) block.remove();
         delete pendingDocs[id];
-        sayPaper("It did not save. What you typed is still here. Click Save this meeting again.", true);
+        sayPaper("It did not save. What you typed is still here. Click Save meeting notes again.", true);
         return;
       }
       form.querySelectorAll("input, textarea").forEach(function (el) {
@@ -3892,7 +4383,7 @@
           window.location.href = "update.html" + hash;
           return;
         }
-        if (sheet === "website" || (button.textContent || "").replace(/\s+/g, " ").trim() === "How to update") {
+        if (sheet === "website" || (button.textContent || "").replace(/\s+/g, " ").trim() === "Website Help & Instructions") {
           openWebsiteSheet();
           setMenu(false);
           return;
@@ -3988,7 +4479,7 @@
           { label: "Update public website", part: "update" },
           { label: "Add a calendar event", part: "update-calendar" },
           { label: "Public fundraisers", part: "update-fund" },
-          { label: "How to update", sheet: "website" }
+          { label: "Website Help & Instructions", sheet: "website" }
         ] },
         { id: "admin", title: "Administration", items: [] }
       ];
