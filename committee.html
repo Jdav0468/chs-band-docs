@@ -155,6 +155,27 @@
     #papers .pdf-actions .gold-btn { margin: 0; }
     #papers .paper-extra { margin: 2px 0 14px; font-size: 15px; }
     #papers .paper-extra button { background: none; border: 0; padding: 0; color: var(--navy); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+    #papers .doc-search { margin: 0 0 14px; max-width: 36rem; }
+    #papers .doc-search label { display: block; font-weight: 700; }
+    #papers .doc-filter { display: block; width: 100%; min-height: 44px; margin-top: 4px; }
+    #papers .doc-empty { background: #fff8e8; border: 1px solid #e0c36a; padding: 10px 12px; }
+    #papers .doc-results p { margin: 6px 0; }
+    #papers .folder-steps { background: #f4f7fb; border: 1px solid #d5deee; border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; max-width: 40rem; }
+    #papers .folder-steps .steps { margin: 6px 0; }
+    #papers .print-label { max-width: 40rem; }
+    #papers .handoff-live { max-width: 40rem; border-top: 1px solid #d5deee; margin-top: 16px; padding-top: 8px; }
+    #papers .handoff-copy { border: 1px solid #d5deee; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
+    #papers .handoff-item { margin: 0 0 10px; }
+    #papers .mo-section { margin: 0 0 8px; }
+    #papers .clean-form textarea.long-text { height: 88px; min-height: 88px; line-height: 22px; background: #fff; border: 1px solid #222; resize: vertical; overflow: auto; }
+    #papers .motion-warn { color: #8a1c1c; font-weight: 700; margin: 4px 0; }
+    #papers .print-continue { display: none; white-space: pre-wrap; border: 1px solid #111; padding: 6px; margin: 4px 0 8px; }
+    #papers .clean-fact { flex-direction: column; align-items: stretch; gap: 4px; }
+    #papers .clean-block h2 { margin: 12px 0 6px; }
+    @media print {
+      #papers .print-continue.show-continue { display: block !important; }
+      #papers .motion-warn, #papers .doc-search, #papers .folder-steps, #papers .handoff-live { display: none !important; }
+    }
     @media print {
       .bar, footer, .no-print, .sheet-nav, .folder-nav { display: none !important; }
       #papers .form-break { break-before: page; page-break-before: always; margin-top: 0; }
@@ -729,16 +750,27 @@
       html = html.split("website password").join("committee password");
       return html;
     }
+    function taxLetterPresent(box) {
+      var article = box.querySelector("#sheet-irs");
+      if (!article) return false;
+      if (article.querySelector("img, .paper-doc, .kept-file")) return true;
+      var text = (article.textContent || "").replace(/\s+/g, " ").trim();
+      if (/not here yet|do not have/i.test(text) && text.length < 500) return false;
+      return text.length > 80;
+    }
     function showMissouriArticles(box) {
       var article = box.querySelector("#sheet-missouri");
       if (!article) return;
-      var pages = "";
-      for (var n = 1; n <= 3; n++) {
-        pages += '<img class="paper-doc" alt="Missouri articles of incorporation, page ' + n + '" src="images/mo-articles-' + n + '.jpg">';
-      }
-      pages += '<p class="no-print">This is the filing receipt from November 10, 2026. The $25 fee was paid.</p>';
-      pages += '<img class="paper-doc" alt="Missouri filing receipt, November 10, 2026" src="images/mo-receipt-1.jpg">';
-      article.innerHTML = '<h1 class="no-print">Missouri</h1><p class="no-print">These are the Articles of Incorporation filed with Missouri on November 10, 2026.</p><div class="mo-articles">' + pages + "</div>";
+      article.innerHTML = '<h1 class="no-print">Missouri filings</h1><p class="no-print">These are the original scans from November 10, 2026. The certificate is its own item. It is not a third page of the articles.</p><p class="folder-nav no-print"><button type="button" data-mo="mo-articles">Articles of Incorporation</button><button type="button" data-mo="mo-certificate">Certificate of Incorporation</button><button type="button" data-mo="mo-receipt">Filing receipt</button></p><section class="mo-section" id="mo-articles" data-search="articles of incorporation missouri charter"><h2>Articles of Incorporation</h2><p>Filed with Missouri on November 10, 2026.</p><img class="paper-doc" alt="Articles of Incorporation, page 1" src="images/mo-articles-1.jpg"><img class="paper-doc" alt="Articles of Incorporation, page 2" src="images/mo-articles-2.jpg"></section><section class="mo-section" id="mo-certificate" data-search="certificate of incorporation"><h2>Certificate of Incorporation</h2><p>This is the certificate. It is not a third page of the articles.</p><img class="paper-doc" alt="Certificate of Incorporation, November 10, 2026" src="images/mo-articles-3.jpg"></section><section class="mo-section" id="mo-receipt" data-search="filing receipt order summary"><h2>Filing receipt</h2><p>Order summary from November 10, 2026.</p><img class="paper-doc" alt="Missouri filing receipt, November 10, 2026" src="images/mo-receipt-1.jpg"></section>';
+      article.querySelectorAll("[data-mo]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var target = document.getElementById(button.getAttribute("data-mo"));
+          if (target && target.scrollIntoView) target.scrollIntoView({ block: "start" });
+        });
+      });
+      box.querySelectorAll('.sheet-nav button[data-sheet="missouri"]').forEach(function (button) {
+        button.textContent = "Missouri filings";
+      });
     }
     function showJulyBylaws(box) {
       var article = box.querySelector("#sheet-bylaws");
@@ -780,7 +812,23 @@
       return html;
     }
     function parkLaterPapers(box) {
-      ["sponsor", "irs", "trip"].forEach(function (id) {
+      function unpark(id) {
+        box.querySelectorAll('.sheet-nav button[data-sheet="' + id + '"]').forEach(function (button) {
+          button.hidden = false;
+          button.removeAttribute("data-parked");
+        });
+        var article = box.querySelector("#sheet-" + id);
+        if (article) article.removeAttribute("data-parked");
+        box.querySelectorAll('.jump[data-go="' + id + '"]').forEach(function (button) {
+          var row = button.closest(".find-row") || button;
+          row.hidden = false;
+          row.removeAttribute("data-parked");
+        });
+      }
+      var parkIds = ["sponsor", "trip"];
+      if (taxLetterPresent(box)) unpark("irs");
+      else parkIds.push("irs");
+      parkIds.forEach(function (id) {
         box.querySelectorAll('.sheet-nav button[data-sheet="' + id + '"]').forEach(function (button) {
           button.hidden = true;
           button.setAttribute("data-parked", "later");
@@ -796,6 +844,7 @@
           row.setAttribute("data-parked", "later");
         });
       });
+      if (taxLetterPresent(box)) return;
       var hand = box.querySelector("#sheet-handoff");
       if (!hand) return;
       var lines = [
@@ -824,14 +873,6 @@
         var left = (shown.textContent || "").replace(/[\s.,;]+/g, "");
         if (!left) {
           var row = el.closest("tr") || el;
-          row.hidden = true;
-          row.setAttribute("data-parked", "later");
-        }
-      });
-      hand.querySelectorAll("tr").forEach(function (row) {
-        var label = row.querySelector("td");
-        var name = label ? (label.textContent || "").replace(/\s+/g, " ").trim() : "";
-        if (name === "IRS letter" || name === "501(c)(3) letter") {
           row.hidden = true;
           row.setAttribute("data-parked", "later");
         }
@@ -901,8 +942,8 @@
   <p><b>Where to find it.</b> Log in with <b>Committee login</b>. You land here.</p>
   <ol>
     <li>Read the card for the job. The buttons on that card are the ones to use.</li>
-    <li>Upcoming meetings has <b>Create Agenda</b>, <b>Meeting Notes</b>, and <b>Attendance</b>.</li>
-    <li>Fundraising has <b>Enter Report</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. The same two open buttons are under Fundraising in the menu.</li>
+    <li>Upcoming meetings has <b>Create an agenda</b>, <b>View saved agendas</b>, <b>Meeting notes</b>, <b>View saved meeting notes</b>, <b>Meeting sign-in</b>, <b>Motions and votes</b>, and <b>View saved votes</b>.</li>
+    <li>Fundraising has <b>Create a fundraising report</b>, <b>View saved fundraising reports</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. The same two open buttons are under Fundraising in the menu.</li>
     <li>Director requests has <b>Manage Requests</b> for a committee member. <b>Send a request</b> is not the committee button.</li>
     <li>The other cards are Volunteers, Tasks, Private contacts, Treasurer, Documents saved here, and Recent website changes.</li>
     <li>Click <b>Overview</b> in the menu when you want the cards again. Work you already saved is still saved.</li>
@@ -995,7 +1036,7 @@
   <summary><span class="help-title">Recording fundraising financial reports</span></summary>
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> Record gross revenue, expenses, and the net for one fundraiser. Each saved report keeps its own record.</p>
-  <p><b>Where to find it.</b> Dashboard, Fundraising, <b>Enter Report</b>. The form is Fundraising report under Meetings in the menu.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Create a fundraising report</b>. In the menu it is Fundraising, then <b>Fundraiser</b>. Click <b>Save fundraising report</b>. Saved copies are under <b>View saved fundraising reports</b>.</p>
   <ol>
     <li>Type the name, the date, the school year, the gross revenue, and the expenses. Fill the other lines you have.</li>
     <li>Click <b>Save fundraising report</b>. That updates this record. It does not make a second copy of the same report.</li>
@@ -1029,13 +1070,13 @@
   <summary><span class="help-title">Meeting agendas</span></summary>
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> Write the agenda before the meeting.</p>
-  <p><b>Where to find it.</b> Dashboard, Upcoming meetings, <b>Create Agenda</b>. In the menu it is under Meetings, then <b>Agenda</b>.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Create an agenda</b>. In the menu it is Meetings, then <b>Agenda</b>. Click <b>Save agenda</b>.</p>
   <ol>
     <li>Type the date and the meeting. Type the agenda lines.</li>
     <li>Click <b>Save agenda</b>. It is stored under Files, on Agendas. The form clears after a good save.</li>
     <li>You can also click <b>Upload a handwritten sheet</b> and choose a photo or a PDF.</li>
   </ol>
-  <p><b>Where to find it afterward.</b> Menu, Documents, then Agendas. Or Files, then Agendas.</p>
+  <p><b>Where to find it afterward.</b> <b>View saved agendas</b>. That is under Documents in the menu, and on the dashboard.</p>
   <p><b>Who can see it.</b> Only people who are logged in.</p>
   <p><b>How to correct it.</b> Open that saved agenda and click <b>Fix this</b>. Change it, then click <b>Save this edit</b>.</p>
 </details>
@@ -1044,13 +1085,13 @@
   <summary><span class="help-title">Meeting attendance</span></summary>
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> Record who came.</p>
-  <p><b>Where to find it.</b> Dashboard, <b>Attendance</b>. In the menu it is under Meetings, then <b>Meeting sign-in</b>.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Meeting sign-in</b>. In the menu it is Meetings, then <b>Meeting sign-in</b>. Click <b>Save sign-in</b>.</p>
   <ol>
     <li>A paper at the door still works. Click <b>Upload a handwritten sheet</b> and choose a photo or a PDF.</li>
     <li>Or type the names on the form.</li>
     <li>Click <b>Save sign-in</b>.</li>
   </ol>
-  <p><b>Where to find it afterward.</b> Files, Sign-in sheets.</p>
+  <p><b>Where to find it afterward.</b> <b>View saved sign-in sheets</b>.</p>
   <p><b>Who can see it.</b> Only people who are logged in.</p>
   <p><b>How to correct it.</b> Open that sign-in and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
 </details>
@@ -1059,13 +1100,13 @@
   <summary><span class="help-title">Meeting minutes</span></summary>
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> Save what was said at the meeting. A vote is not typed on this form.</p>
-  <p><b>Where to find it.</b> Dashboard, <b>Meeting Notes</b>. In the menu it is under Meetings, then <b>Meeting notes</b>.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Meeting notes</b>. In the menu it is Meetings, then <b>Meeting notes</b>. Click <b>Save meeting notes</b>.</p>
   <ol>
     <li>Type the date first.</li>
     <li>Type the notes, or click <b>Upload a handwritten sheet</b> and choose a photo or a PDF.</li>
     <li>Click <b>Save meeting notes</b>. That is the button on this form.</li>
   </ol>
-  <p><b>Where to find it afterward.</b> Files, Minutes.</p>
+  <p><b>Where to find it afterward.</b> <b>View saved meeting notes</b>.</p>
   <p><b>Who can see it.</b> Only people who are logged in. It is not on the public site.</p>
   <p><b>How to correct it.</b> A saved set of typed notes is not reopened. Correct the mistake in the notes for the next meeting.</p>
 </details>
@@ -1074,26 +1115,28 @@
   <summary><span class="help-title">Recording motions and votes</span></summary>
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> Record one motion: who made it, who seconded it, the counts, and whether it passed. This page does not print with the meeting notes.</p>
-  <p><b>Where to find it.</b> Open the menu. Under Meetings, click <b>Votes</b>. It is not a button on the Upcoming meetings card.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Motions and votes</b>. In the menu it is Meetings, then <b>Motions and votes</b>. Document list has the same shortcut. You do not have to print and scan a vote.</p>
   <ol>
-    <li>Type the meeting date.</li>
-    <li>For each motion, type the Motion description, Proposed by, Seconded by, Votes in favor, Votes against, Abstentions, and Result. Result is Passed or failed.</li>
+    <li>Type the meeting date and choose one kind of meeting.</li>
+    <li>For each motion, type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. Use <b>Add a motion</b> for another one.</li>
+    <li>If the motion does not fit in the box, the page says so. The rest prints in the continuation area. Keep any dollar limit in the text.</li>
     <li>Click <b>Save votes</b>.</li>
-    <li>A handwritten sheet can be uploaded with <b>Upload a handwritten sheet</b>. The saved file is under Files, on Votes.</li>
+    <li>A paper sheet is optional. Use <b>Upload a handwritten sheet</b> only if you already have one. Saved votes are under <b>View saved votes</b>.</li>
   </ol>
   <p><b>Who can see it.</b> Only people who are logged in.</p>
-  <p><b>How to correct it.</b> Open Files, Votes, and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
+  <p><b>How to correct it.</b> Open <b>View saved votes</b> and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
 </details>
 
 <details class="help-topic" id="help-treasurer">
   <summary><span class="help-title">Treasurer reports</span></summary>
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> Save the treasurer’s report for a meeting. The amounts stay off the public website.</p>
-  <p><b>Where to find it.</b> Dashboard, Treasurer, <b>Enter Report</b>. In the menu it is under Financial.</p>
+  <p><b>Where to find it.</b> Dashboard, <b>Create a treasurer report</b>. In the menu it is Financial, then <b>Treasurer</b>. Click <b>Save treasurer report</b>.</p>
   <ol>
-    <li>Type the date and the amounts.</li>
+    <li>Type the date, the account, and the amounts.</li>
+    <li>By hand, ending balance is the beginning balance, plus income, minus expenses. The page also shows that total.</li>
     <li>Click <b>Save treasurer report</b>.</li>
-    <li>Click <b>View Reports</b> on the Treasurer card to open the saved reports. They are under Files, Treasurer reports.</li>
+    <li>Click <b>View saved treasurer reports</b> to open a saved report.</li>
   </ol>
   <p><b>Who can see it.</b> Only people who are logged in.</p>
   <p><b>How to correct it.</b> Open that report and click <b>Fix this</b>. Then click <b>Save this edit</b>.</p>
@@ -1109,7 +1152,7 @@
     <li>Choose a photo or a PDF from your phone or computer.</li>
     <li>Wait until the page says it is saved. Do not close the page first.</li>
   </ol>
-  <p><b>Where to find it afterward.</b> The Files page for that kind of paper. Use <b>Search these documents</b> on that page.</p>
+  <p><b>Where to find it afterward.</b> Use <b>Search documents</b> on Document list. It looks through the section names and the names of saved files you can open, including EIN, IRS, 501, votes, motions, handoff, next officers, and minutes. If nothing matches, the page says <b>No matches found</b> and gives <b>Clear search</b>.</p>
   <p><b>Who can see it.</b> Only people who are logged in. Uploading a document does not publish the public website.</p>
 </details>
 
@@ -1119,8 +1162,8 @@
   <p><b>What this is for.</b> Open a paper you already saved.</p>
   <p><b>Where to find it.</b> Dashboard, <b>Open documents</b>. Or the menu group Documents.</p>
   <ol>
-    <li>Click the folder: Agendas, Minutes, Sign-in sheets, Votes, Treasurer reports, or Fundraising reports.</li>
-    <li>Type a word in <b>Search these documents</b> if the list is long.</li>
+    <li>On Document list, type a word in <b>Search documents</b>. Or open the folder: <b>View saved agendas</b>, <b>View saved meeting notes</b>, <b>View saved sign-in sheets</b>, <b>View saved votes</b>, <b>View saved treasurer reports</b>, or <b>View saved fundraising reports</b>.</li>
+    <li>The EIN letter is not in Other. Open <b>EIN letter</b> on Document list, or the EIN letter button on the dashboard. That opens the saved notice. Do not add a second copy.</li>
     <li>Open the file. You can print it or save it on your own computer from the file view.</li>
   </ol>
   <p><b>Who can see it.</b> Only people who are logged in. If you do not see a file, you are on the public site or you are not logged in.</p>
@@ -1264,7 +1307,7 @@
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> The next officers should be able to find the records without a training session. Start with the Handoff page already saved in the committee papers, then use this list.</p>
   <ol>
-    <li>Log in with <b>Committee login</b>. Open the menu and open <b>Handoff</b>. That page is the handoff list stored with the papers. Read it before you change anything.</li>
+    <li>Open the menu and open <b>Handoff</b>. Read the printable checklist first. The boxes on that list are for a pen. A working copy is separate: it keeps the date, who finished each item, and when. Leave the domain renewal date, the officer, and where the notice is blank until you know them.</li>
     <li>Open <b>Website Help & Instructions</b> and print it with <b>Print or save as PDF</b>. Give that copy to the next committee.</li>
     <li>On the dashboard, read Open tasks and Director requests. Finish or reassign anything still open.</li>
     <li>Open <b>View Fundraising Summary</b>. Choose the school year you are leaving, then <b>All years</b> so you can see older reports are still there.</li>
@@ -1272,7 +1315,7 @@
     <li>Open <b>Private contacts</b>. Change people who left. Add the new officers. Click <b>Save contacts</b>.</li>
     <li>Meet in person to share the committee password and the director password. Use <b>Change password</b> if the outgoing officers should no longer have the old one. Do not email the password.</li>
     <li>On the calendar editor, add the next year’s booster meetings with <b>Add these meetings</b>, then <b>Save and publish</b> when those dates are real. Do not invent a date.</li>
-    <li>Leave old fundraiser reports in place. Start a new report for a new year with <b>Copy this fundraiser for another year</b> or a new <b>Enter Report</b>.</li>
+    <li>Leave old fundraiser reports in place. Start a new report for a new year with <b>Copy this fundraiser for another year</b> or a new <b>Create a fundraising report</b>.</li>
   </ol>
   <p><b>Who can see the records.</b> The next person who has the password. Public pages stay public. Private papers stay private.</p>
 </details>
@@ -1280,7 +1323,7 @@
 <details class="help-topic" id="help-trouble">
   <summary><span class="help-title">Troubleshooting</span></summary>
   <p><b>Why are my changes not showing on the website?</b> A private save does not change the public site. Open the public page editor and click <b>Save and publish</b>. Then wait about a minute and refresh. If <b>Draft only</b> is checked, that item stays hidden on purpose.</p>
-  <p><b>Where did my saved document go?</b> It is under Files, in the folder for that paper: Agendas, Minutes, Sign-in sheets, Votes, Treasurer reports, or Fundraising reports. Type a word in <b>Search these documents</b>. It is not on the public website.</p>
+  <p><b>Where did my saved document go?</b> Open Document list and search the file name. Agendas, meeting notes, sign-in sheets, votes, treasurer reports, and fundraising reports each have a View saved button. The EIN letter opens from Document list or the dashboard. It is not on the public website.</p>
   <p><b>How do I correct an incorrect date?</b> On the calendar editor, open that date, change the Date, and click <b>Save and publish</b>. A date on a private form is corrected with <b>Fix this</b>, except meeting notes, which are corrected at the next meeting.</p>
   <p><b>How do I find last year’s fundraising report?</b> Click <b>View Fundraising Summary</b>. Choose that school year, or choose <b>All years</b>. An older fundraiser with the same name is still its own record.</p>
   <p><b>How do I check the status of a director request?</b> A director refreshes the Directors page and reads Your requests. A committee member clicks <b>Manage Requests</b>.</p>
@@ -1499,7 +1542,7 @@
         if (el) part.appendChild(el.cloneNode(true));
       });
       var title = document.createElement("h1");
-      title.textContent = "Votes";
+      title.textContent = "Motions and votes";
       part.appendChild(title);
       var dateRow = document.createElement("div");
       dateRow.className = "fill-row";
@@ -1518,7 +1561,7 @@
         var btn = document.createElement("button");
         btn.type = "button";
         btn.setAttribute("data-part", "part-votes");
-        btn.textContent = "Votes";
+        btn.textContent = "Motions and votes";
         nav.appendChild(btn);
       }
       var files = box.querySelector("#sheet-files");
@@ -1528,7 +1571,7 @@
           var fileBtn = document.createElement("button");
           fileBtn.type = "button";
           fileBtn.setAttribute("data-part", "part-file-votes");
-          fileBtn.textContent = "Votes";
+          fileBtn.textContent = "View saved votes";
           var minBtn = fileNav.querySelector('[data-part="part-file-minutes"]');
           if (minBtn) minBtn.insertAdjacentElement("afterend", fileBtn);
           else fileNav.appendChild(fileBtn);
@@ -1539,14 +1582,15 @@
         filePart.className = "folder-part";
         filePart.setAttribute("data-kind", "votes");
         filePart.hidden = true;
-        filePart.innerHTML = '<h1>Votes</h1><p class="no-print">Print the vote sheet from Meetings, on Votes. Upload the scan here.</p><div class="file-list"></div>';
+        filePart.innerHTML = '<h1>View saved votes</h1><p class="no-print">Saved votes are listed here. To record one, open Meetings, then Motions and votes, and click Save votes. You do not have to print and scan a vote. Uploading a paper sheet is optional.</p><div class="file-list"></div>';
         var minutesFile = box.querySelector("#part-file-minutes");
         if (minutesFile) minutesFile.insertAdjacentElement("afterend", filePart);
         else files.appendChild(filePart);
       }
-      openWriteSheet(part, "How to use the votes page", "Votes", directionList([
-        "Use this page only when something was voted.",
-        "Write the motion, who proposed it, who seconded it, and the result the committee agreed to."
+      openWriteSheet(part, "How to record a vote", "Motions and votes", directionList([
+        "Open Meetings, then Motions and votes.",
+        "Type the motion, who proposed it, who seconded it, the counts, the result, and notes.",
+        "Click Save votes. A paper upload is optional."
       ]));
       var choice = document.createElement("div");
       choice.className = "sheet-choice no-print";
@@ -1573,7 +1617,7 @@
       guide.textContent = guideTitle;
       directions.appendChild(guide);
       var lead = document.createElement("p");
-      lead.textContent = "These steps stay on the site. They do not print. Print the form, write on the lines, then scan it and upload the scan.";
+      lead.textContent = "These steps stay on the site. They do not print. Type the form, then use the save button named below. A paper upload is optional.";
       directions.appendChild(lead);
       if (directionNode) directions.appendChild(directionNode);
       var sheet = document.createElement("section");
@@ -1969,6 +2013,9 @@
       function line(name, extra, cls) {
         return '<input class="line' + (cls ? " " + cls : "") + '" autocomplete="off"' + (name ? ' name="' + name + '"' : "") + (extra || "") + ">";
       }
+      function area(extra) {
+        return '<textarea class="line long-text" rows="4" autocomplete="off"' + (extra || "") + '></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text, including any amount, prints in the continuation area.</p><p class="print-continue"></p>';
+      }
       function block(title, inner) {
         return '<section class="clean-block"><h2>' + title + "</h2>" + inner + "</section>";
       }
@@ -2032,7 +2079,7 @@
         var list = '<ol class="agenda-order clean-order">';
         parts.forEach(function (part) {
           list += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
-          for (var n = 0; n < part[1]; n++) list += line("", ' data-agenda="' + part[0] + '"');
+          for (var n = 0; n < part[1]; n++) list += area(' data-agenda="' + part[0] + '"');
           list += "</li>";
         });
         mount(agenda, "Agenda", facts([["Date", "date"]]) + list + "</ol>");
@@ -2043,8 +2090,8 @@
         var order = '<ol class="minutes-order clean-order">';
         notes.forEach(function (part, index) {
           order += '<li class="minutes-block"><p class="minutes-title">' + part[0] + "</p>";
-          if (part[1] === "approve") order += '<p class="clean-kind"><label><input type="checkbox"><i></i> Approved</label><label><input type="checkbox"><i></i> Corrected</label></p>' + line("note-" + (index + 1));
-          else for (var n = 0; n < part[1]; n++) order += line("note-" + (index + 1) + (n ? String.fromCharCode(97 + n) : ""));
+          if (part[1] === "approve") order += '<p class="clean-kind"><label><input type="checkbox"><i></i> Approved</label><label><input type="checkbox"><i></i> Corrected</label></p>' + area(' name="note-' + (index + 1) + '"');
+          else for (var n = 0; n < part[1]; n++) order += area(' name="note-' + (index + 1) + (n ? String.fromCharCode(97 + n) : "") + '"');
           order += "</li>";
         });
         order += "</ol>";
@@ -2052,16 +2099,16 @@
       }
       var treasurer = box.querySelector("#part-treasurer");
       if (treasurer) {
-        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Account</span>' + line("which") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + '<p class="money-banner"><span>Beginning balance</span>' + line("start", ' inputmode="decimal"') + "</p>" + '<section class="money-card"><h2>Income</h2>' + moneyRows("in", 4) + '<p class="money-sum"><span>Total income</span><b data-total="in">$0.00</b></p></section>' + '<section class="money-card"><h2>Expenses</h2>' + moneyRows("out", 4) + '<p class="money-sum"><span>Total expenses</span><b data-total="out">$0.00</b></p></section>' + '<p class="money-banner left"><span>Ending balance</span><b data-total="left">$0.00</b></p><p class="money-hint">Ending balance is the beginning balance, plus income, minus expenses. This report does not change the bank.</p>' + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
+        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Account</span>' + line("which") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + '<p class="money-banner"><span>Beginning balance</span>' + line("start", ' inputmode="decimal"') + "</p>" + '<section class="money-card"><h2>Income</h2>' + moneyRows("in", 4) + '<p class="money-sum"><span>Total income</span><b data-total="in">$0.00</b></p></section>' + '<section class="money-card"><h2>Expenses</h2>' + moneyRows("out", 4) + '<p class="money-sum"><span>Total expenses</span><b data-total="out">$0.00</b></p></section>' + '<p class="money-banner left"><span>Ending balance</span><b data-total="left">$0.00</b></p><p class="money-hint">By hand: add the income amounts, add the expense amounts, then ending balance = beginning balance + income − expenses. The total above uses that same math. This report does not change the bank.</p>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
-        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line" name="note"></textarea>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span><p class="money-hint">By hand: net profit = gross revenue − total expenses. The total above uses that same math.</p>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Product details are optional. Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
       }
       var votes = box.querySelector("#part-votes");
       if (votes) {
         function vote(n) {
-          return '<section class="clean-block" data-vote="' + n + '"><h2>Motion ' + n + "</h2>" + block("Motion description", line("", ' data-field="what"')) + block("Proposed by", line("", ' data-field="by"')) + block("Seconded by", line("", ' data-field="second"')) + '<div class="clean-meta"><label class="clean-fact"><span>Votes in favor</span>' + line("", ' data-field="yes" inputmode="numeric"') + '</label><label class="clean-fact"><span>Votes against</span>' + line("", ' data-field="no" inputmode="numeric"') + '</label><label class="clean-fact"><span>Abstentions</span>' + line("", ' data-field="abstain" inputmode="numeric"') + "</label></div>" + block("Result", line("", ' data-field="passed" placeholder="Passed or failed"')) + block("Notes", line("", ' data-field="note"')) + (n > 1 ? '<p class="no-print"><button type="button" class="text-btn remove-motion">Remove</button></p>' : "") + "</section>";
+          return '<section class="clean-block" data-vote="' + n + '"><h2>Motion ' + n + "</h2>" + block("Motion", area(' data-field="what"')) + block("Proposed by", line("", ' data-field="by"')) + block("Seconded by", line("", ' data-field="second"')) + '<div class="clean-meta"><label class="clean-fact"><span>Votes for</span>' + line("", ' data-field="yes" inputmode="numeric"') + '</label><label class="clean-fact"><span>Votes against</span>' + line("", ' data-field="no" inputmode="numeric"') + '</label><label class="clean-fact"><span>Abstentions</span>' + line("", ' data-field="abstain" inputmode="numeric"') + "</label></div>" + block("Result", line("", ' data-field="passed" placeholder="Passed or failed"')) + block("Notes", area(' data-field="note"')) + (n > 1 ? '<p class="no-print"><button type="button" class="text-btn remove-motion">Remove</button></p>' : "") + "</section>";
         }
         mount(votes, "Motions and votes", facts([["Date", "date"]]) + '<p class="money-hint no-print">Add every motion from this meeting. Type the result the committee agreed to. This page does not decide pass or fail, because the bylaws are not stored here as a voting rule.</p>' + vote(1) + vote(2));
         var voteActions = votes.querySelector(".clean-actions");
@@ -2346,6 +2393,11 @@
       hidePrintedInstructions(box);
       offerPdfForms(box);
       nameSaveLikeTab(box);
+      nameDocumentLists(box);
+      clarifyFolderSteps(box);
+      mountHandoff(box);
+      bindLongText(box);
+      buildSide(box);
       stampEmptyDates(box);
       showSaveSteps(box);
       setPaperTitle();
@@ -2355,9 +2407,9 @@
         ["part-signin", "Meeting sign-in", "save-signin", "Save sign-in"],
         ["part-agenda", "Agenda", "save-agenda", "Save agenda"],
         ["part-minutes", "Meeting notes", "save-meeting", "Save meeting notes"],
-        ["part-treasurer", "Treasurer report", "save-treasurer", "Save treasurer report"],
-        ["part-fundraiser", "Fundraising report", "save-fundraiser", "Save fundraising report"],
-        ["part-votes", "Votes", "save-votes", "Save votes"]
+        ["part-treasurer", "Treasurer", "save-treasurer", "Save treasurer report"],
+        ["part-fundraiser", "Fundraiser", "save-fundraiser", "Save fundraising report"],
+        ["part-votes", "Motions and votes", "save-votes", "Save votes"]
       ].forEach(function (item) {
         var tab = box.querySelector('#sheet-meetings .folder-nav button[data-part="' + item[0] + '"]');
         if (tab) tab.textContent = item[1];
@@ -2367,12 +2419,12 @@
     }
     function offerPdfForms(box) {
       [
-        ["part-signin", "forms/meeting-sign-in.pdf", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in"],
-        ["part-agenda", "forms/agenda.pdf", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda"],
-        ["part-minutes", "forms/meeting-notes.pdf", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes"],
-        ["part-treasurer", "forms/treasurer-report.pdf", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report"],
-        ["part-fundraiser", "forms/fundraising-report.pdf", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report"],
-        ["part-votes", "forms/votes.pdf", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes"]
+        ["part-signin", "forms/meeting-sign-in.pdf", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in", "Meeting sign-in, then Save sign-in.", "Type the date, choose one kind of meeting, and type the names.", "View saved sign-in sheets"],
+        ["part-agenda", "forms/agenda.pdf", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda", "Meetings, then Agenda, then Save agenda.", "Type the date, choose one kind of meeting, and type the agenda lines.", "View saved agendas"],
+        ["part-minutes", "forms/meeting-notes.pdf", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes", "Meetings, then Meeting notes, then Save meeting notes.", "Type the date, choose one kind of meeting, and type the notes.", "View saved meeting notes"],
+        ["part-treasurer", "forms/treasurer-report.pdf", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the date and the amounts. By hand, ending balance = beginning balance + income − expenses.", "View saved treasurer reports"],
+        ["part-fundraiser", "forms/fundraising-report.pdf", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
+        ["part-votes", "forms/votes.pdf", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes", "Meetings, then Motions and votes, then Save votes.", "Type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. You do not have to print and scan a vote.", "View saved votes"]
       ].forEach(function (item) {
         var part = box.querySelector("#" + item[0]);
         if (!part) return;
@@ -2386,7 +2438,7 @@
         var file = old ? old.getAttribute("data-file") : item[4];
         var where = old ? old.getAttribute("data-where") : item[5];
         var kind = old ? old.getAttribute("data-kind") : item[6];
-        choice.innerHTML = '<p><b>Type in the boxes, then click ' + item[7] + '.</b> It is stored under Files, on ' + where + '.</p><p class="paper-extra">A paper copy is optional. <a href="' + item[1] + '" download="' + item[2] + '">Download a blank form</a>, fill it in, then <button type="button" class="upload-sheet" data-file="' + file + '" data-where="' + where + '" data-kind="' + kind + '">upload it</button>.</p><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
+        choice.innerHTML = '<div class="folder-steps"><p><b>' + item[8] + '</b></p><ol class="steps"><li>' + item[9] + '</li><li>Click <b>' + item[7] + '</b>. It is stored under <button type="button" class="text-btn js-open-form" data-open-sheet="files" data-open-part="' + item[4] + '">' + item[10] + '</button>.</li></ol><p class="paper-extra">A paper copy is optional. You do not have to print and scan this. <a href="' + item[1] + '" download="' + item[2] + '">Download a blank form</a>, fill it in, then <button type="button" class="upload-sheet" data-file="' + file + '" data-where="' + where + '" data-kind="' + kind + '">upload it</button>.</p></div><input class="sheet-photo" type="file" accept="application/pdf,image/*" hidden>';
       });
     }
     var paperPassword = "";
@@ -2768,7 +2820,8 @@
       form.querySelectorAll(".minutes-order li").forEach(function (li) {
         var title = li.querySelector(".minutes-title");
         var bits = [];
-        li.querySelectorAll("input").forEach(function (input) {
+        li.querySelectorAll("input, textarea").forEach(function (input) {
+          if (input.type === "checkbox" || input.type === "radio") return;
           if (input.value.trim()) bits.push(input.value.trim());
         });
         if (title && bits.length) sectionNotes += "<p><strong>" + escHtml(title.textContent) + ".</strong> " + escHtml(bits.join(" ")) + "</p>";
@@ -2868,7 +2921,7 @@
         if (prod) {
           var rows = readProducts(liveFund);
           var bad = rows.some(function (row) { return !moneyOk(row.price) || !moneyOk(row.vendor) || !moneyOk(row.qty); });
-          if (!rows.length) prod.textContent = "Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.";
+          if (!rows.length) prod.textContent = "Product details are optional. Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.";
           else if (bad) prod.textContent = "Type product amounts as numbers, like 50 or 50.00.";
           else {
             var sum = 0;
@@ -3224,6 +3277,10 @@
       var id = fixing || newDocId();
       try {
         pendingDocs[id] = await sealFile(new TextEncoder().encode(html), "text/html");
+        if (window.__BAND_LAB === "isolated") {
+          window.__BAND_LAB_SHEETS = window.__BAND_LAB_SHEETS || {};
+          window.__BAND_LAB_SHEETS[id] = html;
+        }
         var block = folder.querySelector('.kept-file[data-id="' + id + '"]');
         if (!block) addLibraryFile(folder, id, title, "text/html", formId);
         else {
@@ -3339,7 +3396,8 @@
       form.querySelectorAll(".agenda-order li").forEach(function (li) {
         var title = li.querySelector(".minutes-title");
         var name = title ? title.textContent : "";
-        li.querySelectorAll("input").forEach(function (input) {
+        li.querySelectorAll("input, textarea").forEach(function (input) {
+          if (input.type === "checkbox" || input.type === "radio") return;
           var value = input.value.trim();
           agenda.push(value);
           if (value) items.push((name || "Item") + ": " + value);
@@ -3350,7 +3408,7 @@
       }
       if (!items.length) {
         sayPaper("Type at least one agenda item.", true);
-        var box = form.querySelector(".agenda-order input") || form.querySelector('[name="items"]');
+        var box = form.querySelector(".agenda-order textarea, .agenda-order input") || form.querySelector('[name="items"]');
         if (box) box.focus();
         return;
       }
@@ -3368,7 +3426,7 @@
         setField(form, "meeting", meeting);
         setField(form, "items", typed);
         if (agenda.length) {
-          form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
+          form.querySelectorAll(".agenda-order input, .agenda-order textarea").forEach(function (input, index) {
             input.value = agenda[index] || "";
           });
         }
@@ -3565,6 +3623,10 @@
       var id = newDocId();
       try {
         pendingDocs[id] = await sealFile(new TextEncoder().encode(buildMinutesHtml(form)), "text/html");
+        if (window.__BAND_LAB === "isolated") {
+          window.__BAND_LAB_SHEETS = window.__BAND_LAB_SHEETS || {};
+          window.__BAND_LAB_SHEETS[id] = buildMinutesHtml(form);
+        }
       } catch (err) {
         sayPaper("It did not save. Wait a minute and click Save meeting notes again.", true);
         return;
@@ -3582,7 +3644,7 @@
         if (el.type === "radio" || el.type === "checkbox") el.checked = false;
         else el.value = "";
       });
-      sayPaper("Saved " + date + " minutes under Files, on Minutes. This sheet is blank for the next meeting.");
+      sayPaper("Saved " + date + " minutes under View saved meeting notes. This sheet is blank for the next meeting.");
     }
     async function savePapers(opts) {
       if (!opts) opts = {};
@@ -3608,7 +3670,13 @@
       clone.querySelectorAll("[contenteditable]").forEach(function (el) { el.removeAttribute("contenteditable"); });
       clone.querySelectorAll(".add-row").forEach(function (el) { el.remove(); });
       clone.querySelectorAll("#sheet-desk").forEach(function (el) { el.remove(); });
+      clone.querySelectorAll(".live-only").forEach(function (el) { el.remove(); });
+      clone.querySelectorAll(".doc-search").forEach(function (el) { el.remove(); });
       var plain = clone.innerHTML;
+      if (window.__BAND_LAB === "isolated") {
+        window.__BAND_LAB_PACK = plain;
+        return true;
+      }
       try {
         var iv = crypto.getRandomValues(new Uint8Array(12));
         var cipher = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, contentKey, new TextEncoder().encode(plain)));
@@ -3875,7 +3943,7 @@
         setField(form, "items", data.items);
         setKind(form, data.kind);
         if (data.agenda) {
-          form.querySelectorAll(".agenda-order input").forEach(function (input, index) {
+          form.querySelectorAll(".agenda-order input, .agenda-order textarea").forEach(function (input, index) {
             input.value = data.agenda[index] || "";
           });
         }
@@ -4193,6 +4261,7 @@
         row.appendChild(line);
       }
       sample.insertAdjacentElement("afterend", row);
+      bindLongText(row);
     }
     function removeMotion(button) {
       var row = button.closest("[data-vote]");
@@ -4442,15 +4511,15 @@
         return '<button type="button" class="text-btn" data-desk-go="' + sheet + '" data-desk-part="' + part + '">' + label + "</button>";
       }
       article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-grid">'
-        + deskCard("card-meetings", "Upcoming meetings", "desk-meetings", deskBtn("Create Agenda", "meetings", "part-agenda") + deskBtn("Meeting Notes", "meetings", "part-minutes") + deskBtn("Attendance", "meetings", "part-signin"))
+        + deskCard("card-meetings", "Upcoming meetings", "desk-meetings", deskBtn("Create an agenda", "meetings", "part-agenda") + deskBtn("View saved agendas", "files", "part-file-agenda") + deskBtn("Meeting notes", "meetings", "part-minutes") + deskBtn("View saved meeting notes", "files", "part-file-minutes") + deskBtn("Meeting sign-in", "meetings", "part-signin") + deskBtn("Motions and votes", "meetings", "part-votes") + deskBtn("View saved votes", "files", "part-file-votes"))
         + deskCard("card-events", "Upcoming events", "desk-events", deskBtn("Add Event", "", "update-calendar") + deskBtn("Manage Calendar", "", "update-calendar"))
-        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Enter Report", "meetings", "part-fundraiser") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener">Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
+        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Create a fundraising report", "meetings", "part-fundraiser") + deskBtn("View saved fundraising reports", "files", "part-file-fund") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener">Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
         + deskCard("card-deadlines", "Deadlines", "desk-deadlines", "")
         + deskCard("card-help", "Volunteers", "desk-help", deskBtn("Manage Volunteers", "", "update-work"))
         + deskCard("card-requests", "Director requests", "desk-requests", (loginRole === "director" ? '<a class="gold-btn" href="director.html#ask-boosters">Send a request</a>' : deskBtn("Manage Requests", "panel", "desk-request-tools")) + (loginRole === "director" ? deskBtn("Manage Requests", "panel", "desk-request-tools") : "") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
         + deskCard("card-contacts", "Private contacts", "desk-contacts", '<button type="button" class="text-btn" data-desk-go="panel" data-desk-part="desk-contact-tools">Manage contacts</button><button type="button" class="gold-btn js-save-contacts">Save contacts</button>', '<div id="desk-contact-tools" class="desk-tools" hidden></div>')
         + deskCard("card-tasks", "Tasks", "desk-tasks", deskBtn("Add Task", "panel", "desk-task-tools") + deskBtn("Manage Tasks", "panel", "desk-task-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-task-tools" class="desk-tools" hidden></div>')
-        + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Enter Report", "meetings", "part-treasurer") + deskBtn("View Reports", "files", "part-file-treasurer"))
+        + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Create a treasurer report", "meetings", "part-treasurer") + deskBtn("View saved treasurer reports", "files", "part-file-treasurer"))
         + deskCard("card-docs", "Documents saved here", "desk-docs", deskBtn("Open documents", "files", ""))
         + deskCard("card-site", "Recent website changes", "desk-site", deskBtn("Update public website", "", "update") + deskBtn("Preview public pages", "", "update"))
         + '</div><p id="desk-save-note" class="preview-note"></p>';
@@ -4591,14 +4660,25 @@
         });
       }
       var docs = [];
-      document.querySelectorAll("#papers .kept-file .file-label").forEach(function (el) {
-        var name = (el.textContent || "").replace(/\s+/g, " ").trim();
-        if (name) docs.push(escHtml(name));
+      document.querySelectorAll("#papers .kept-file").forEach(function (row) {
+        if (row.closest("[data-parked='later']")) return;
+        var label = row.querySelector(".file-label");
+        var name = label ? (label.textContent || "").replace(/\s+/g, " ").trim() : "";
+        if (!name) return;
+        var article = row.closest("article");
+        var folder = row.closest(".folder-part");
+        docs.push({
+          name: name,
+          sheet: article ? article.id.replace(/^sheet-/, "") : "files",
+          part: folder ? folder.id : ""
+        });
       });
       var docBox = document.getElementById("desk-docs");
       if (docBox) {
         docBox.innerHTML = docs.length
-          ? "<p>" + docs.length + (docs.length === 1 ? " saved document." : " saved documents.") + " Open Documents to search them.</p>" + listHtml(docs.slice(0, 6))
+          ? "<p>" + docs.length + (docs.length === 1 ? " saved document." : " saved documents.") + " Open a name to go to that record.</p>" + docs.map(function (item) {
+            return '<p><button type="button" class="text-btn" data-desk-go="' + escHtml(item.sheet) + '" data-desk-part="' + escHtml(item.part) + '">' + escHtml(item.name) + "</button></p>";
+          }).join("")
           : "<p>No saved documents are in the folders yet.</p>";
       }
       paintContacts();
@@ -4888,6 +4968,8 @@
       var stored = readDeskBook();
       stored.requests = requests;
       stored.tasks = tasks;
+      var handoffs = readHandoffCopies();
+      if (handoffs.length) stored.handoffs = handoffs;
       var contacts = collectContactRecords();
       if (contacts && !contacts.error) stored.contacts = contacts;
       return stored;
@@ -5276,22 +5358,316 @@
       }
       paintDeskWork(data);
     }
+    function searchWords(query) {
+      var q = String(query || "").trim().toLowerCase();
+      if (q.length < 2) return [];
+      var groups = [
+        ["ein", "irs", "501", "tax id", "tax letter", "ein letter"],
+        ["vote", "votes", "motion", "motions"],
+        ["handoff", "next officers", "new committee", "officer transition"],
+        ["minute", "minutes", "meeting notes"]
+      ];
+      var words = [q];
+      groups.forEach(function (group) {
+        if (group.some(function (word) { return q.indexOf(word) >= 0 || word.indexOf(q) >= 0; })) words = words.concat(group);
+      });
+      return words;
+    }
+    function searchHit(text, query) {
+      var hay = String(text || "").toLowerCase();
+      return searchWords(query).some(function (word) { return word && hay.indexOf(word) >= 0; });
+    }
     function ensureDocFilter(article) {
-      if (!article || article.querySelector(":scope > .doc-filter")) return;
-      if (!article.querySelector(".kept-file, .find-row")) return;
-      var input = document.createElement("input");
-      input.className = "doc-filter no-print";
-      input.type = "search";
-      input.placeholder = "Search these documents";
-      input.setAttribute("aria-label", "Search these documents");
-      input.addEventListener("input", function () {
-        var query = input.value.trim().toLowerCase();
-        article.querySelectorAll(".kept-file, .find-row").forEach(function (row) {
-          var text = (row.textContent || "").toLowerCase();
-          row.classList.toggle("filter-out", !!query && text.indexOf(query) < 0);
+      if (!article || article.querySelector(":scope > .doc-search")) return;
+      var list = article.id === "sheet-home" || article.id === "sheet-find" || article.id === "sheet-list" || article.querySelector(".find-row");
+      var files = article.id === "sheet-files" || article.querySelector(".kept-file");
+      if (!list && !files) return;
+      var wrap = document.createElement("div");
+      wrap.className = "doc-search no-print live-only";
+      wrap.innerHTML = '<label>Search documents<input class="doc-filter" type="search" placeholder="EIN, votes, handoff, minutes"></label><p class="doc-empty" hidden>No matches found. <button type="button" class="text-btn doc-clear">Clear search</button></p><div class="doc-results" hidden></div>';
+      var heading = article.querySelector("h1");
+      if (heading) heading.insertAdjacentElement("afterend", wrap);
+      else article.insertBefore(wrap, article.firstChild);
+      var input = wrap.querySelector(".doc-filter");
+      var empty = wrap.querySelector(".doc-empty");
+      var results = wrap.querySelector(".doc-results");
+      function restore() {
+        article.querySelectorAll("h2, .find-row, .kept-file, .folder-nav").forEach(function (el) { el.hidden = false; });
+        empty.hidden = true;
+        results.hidden = true;
+        results.innerHTML = "";
+      }
+      function run() {
+        var query = input.value.trim();
+        restore();
+        if (query.length < 2) return;
+        var hits = [];
+        document.querySelectorAll("#papers .sheet-nav button, #papers .folder-nav button").forEach(function (button) {
+          if (button.hidden || button.getAttribute("data-parked") === "later") return;
+          if (button.getAttribute("data-mo")) return;
+          var label = (button.textContent || "").replace(/\s+/g, " ").trim();
+          var extra = button.getAttribute("data-search") || "";
+          if (!searchHit(label + " " + extra, query)) return;
+          var home = button.closest("article");
+          hits.push({
+            label: label,
+            sheet: button.getAttribute("data-sheet") || (home ? home.id.replace("sheet-", "") : ""),
+            part: button.getAttribute("data-part") || ""
+          });
+        });
+        document.querySelectorAll("#papers .kept-file").forEach(function (row) {
+          if (row.closest("[data-parked='later']")) return;
+          var label = (row.querySelector(".file-label") || row).textContent.replace(/\s+/g, " ").trim();
+          var extra = row.getAttribute("data-search") || "";
+          if (!searchHit(label + " " + extra, query)) return;
+          var folder = row.closest(".folder-part");
+          var home = row.closest("article");
+          hits.push({ label: label, sheet: home ? home.id.replace("sheet-", "") : "files", part: folder ? folder.id : "" });
+        });
+        document.querySelectorAll("#papers .find-row").forEach(function (row) {
+          if (row.hidden || row.getAttribute("data-parked") === "later") return;
+          var label = (row.textContent || "").replace(/\s+/g, " ").trim();
+          var jump = row.querySelector(".jump");
+          var extra = (jump && jump.getAttribute("data-search")) || "";
+          if (!searchHit(label + " " + extra, query)) return;
+          hits.push({ label: label, sheet: jump ? jump.getAttribute("data-go") : "", part: jump ? jump.getAttribute("data-part") || "" : "" });
+        });
+        document.querySelectorAll("#papers [data-search]").forEach(function (el) {
+          if (el.closest("[data-parked='later']")) return;
+          if (!searchHit(el.getAttribute("data-search") + " " + (el.textContent || ""), query)) return;
+          var heading = el.querySelector("h2");
+          hits.push({ label: heading ? heading.textContent : (el.getAttribute("data-search") || ""), sheet: el.id && el.id.indexOf("mo-") === 0 ? "missouri" : "", part: el.id || "" });
+        });
+        var seen = {};
+        hits = hits.filter(function (hit) {
+          var key = hit.label + "|" + hit.sheet + "|" + hit.part;
+          if (!hit.label || seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+        article.querySelectorAll("h2, .find-row, .kept-file, .folder-nav").forEach(function (el) {
+          if (el.closest(".doc-search")) return;
+          el.hidden = true;
+        });
+        if (!hits.length) {
+          var tax = /ein|irs|501|tax/.test(query.toLowerCase()) && !taxLetterPresent(document.getElementById("papers"));
+          empty.innerHTML = tax
+            ? 'No matches found. No EIN letter is stored where officers can open it. Flagged for review. A tax ID is not that letter. <button type="button" class="text-btn doc-clear">Clear search</button>'
+            : 'No matches found. <button type="button" class="text-btn doc-clear">Clear search</button>';
+          empty.hidden = false;
+          return;
+        }
+        results.hidden = false;
+        results.innerHTML = hits.map(function (hit) {
+          return '<p><button type="button" class="text-btn js-open-form" data-open-sheet="' + escHtml(hit.sheet || "") + '" data-open-part="' + escHtml(hit.part || "") + '">' + escHtml(hit.label) + "</button></p>";
+        }).join("");
+      }
+      input.addEventListener("input", run);
+      wrap.addEventListener("click", function (event) {
+        if (event.target.classList.contains("doc-clear")) {
+          input.value = "";
+          restore();
+          input.focus();
+        }
+      });
+    }
+    function nameDocumentLists(box) {
+      [
+        ["files", "part-file-agenda", "View saved agendas", "agenda agendas"],
+        ["meetings", "part-agenda", "Create an agenda", "agenda"],
+        ["files", "part-file-treasurer", "View saved treasurer reports", "treasurer"],
+        ["meetings", "part-treasurer", "Create a treasurer report", "treasurer"],
+        ["files", "part-file-fund", "View saved fundraising reports", "fundraising fundraiser"],
+        ["meetings", "part-fundraiser", "Create a fundraising report", "fundraising fundraiser"],
+        ["files", "part-file-minutes", "View saved meeting notes", "minutes meeting notes"],
+        ["meetings", "part-minutes", "Meeting notes", "minutes meeting notes"],
+        ["files", "part-file-votes", "View saved votes", "votes motions"],
+        ["meetings", "part-votes", "Motions and votes", "votes motions"],
+        ["files", "part-file-signin", "View saved sign-in sheets", "sign-in attendance"],
+        ["meetings", "part-signin", "Meeting sign-in", "sign-in attendance"],
+        ["irs", "part-letter", "EIN letter", "ein irs 501 tax id tax letter"],
+        ["irs", "part-ein", "Tax ID number", "ein irs tax id"],
+        ["irs", "part-status", "501(c)(3)", "501 irs ein tax"],
+        ["handoff", "part-handoff", "Next officers", "handoff next officers"],
+        ["handoff", "part-checklist", "Handoff checklist", "handoff checklist"]
+      ].forEach(function (item) {
+        box.querySelectorAll('.jump[data-go="' + item[0] + '"][data-part="' + item[1] + '"]').forEach(function (button) {
+          button.textContent = item[2];
+          button.setAttribute("data-search", item[3]);
+        });
+        var folderSel = item[1].indexOf("part-file-") === 0 ? '#sheet-files .folder-nav button[data-part="' + item[1] + '"]' : "";
+        if (folderSel) {
+          box.querySelectorAll(folderSel).forEach(function (button) {
+            button.textContent = item[2];
+            button.setAttribute("data-search", item[3]);
+          });
+        }
+        box.querySelectorAll('#sheet-irs .folder-nav button[data-part="' + item[1] + '"]').forEach(function (button) {
+          button.textContent = item[2];
+          button.setAttribute("data-search", item[3]);
+        });
+        box.querySelectorAll('#sheet-handoff .folder-nav button[data-part="' + item[1] + '"]').forEach(function (button) {
+          button.textContent = item[2];
+          button.setAttribute("data-search", item[3]);
+        });
+        box.querySelectorAll('#sheet-meetings .folder-nav button[data-part="' + item[1] + '"]').forEach(function (button) {
+          button.setAttribute("data-search", item[3]);
         });
       });
-      article.insertBefore(input, article.firstChild);
+      var home = box.querySelector("#sheet-home") || box.querySelector("#sheet-find") || box.querySelector("#sheet-list");
+      if (!home) {
+        var anyRow = box.querySelector(".find-row");
+        home = anyRow ? anyRow.closest("article") : null;
+      }
+      if (home && !home.querySelector('[data-part="part-votes"]')) {
+        var row = document.createElement("div");
+        row.className = "find-row live-only";
+        row.innerHTML = '<button type="button" class="jump" data-go="meetings" data-part="part-votes" data-search="votes motions">Motions and votes</button><p>Record a motion, then click Save votes. Saved votes are under View saved votes.</p>';
+        var anchor = home.querySelector('.jump[data-go="meetings"][data-part="part-minutes"]');
+        var holder = anchor && anchor.closest(".find-row");
+        if (holder) holder.insertAdjacentElement("afterend", row);
+        else home.appendChild(row);
+        var button = row.querySelector(".jump");
+        button.addEventListener("click", function () {
+          openCommitteePart("meetings", "part-votes");
+        });
+      }
+      var letter = box.querySelector("#part-letter .kept-file");
+      if (letter) letter.setAttribute("data-search", "ein irs 501 tax id tax letter");
+      var other = box.querySelector("#part-file-other");
+      if (other) {
+        other.querySelectorAll("p").forEach(function (p) {
+          if ((p.textContent || "").indexOf("already under 501") >= 0) {
+            p.textContent = "The IRS tax ID letter is already saved. Open EIN letter on Document list. Do not add a second copy in Other.";
+          }
+        });
+      }
+      box.querySelectorAll('.sheet-nav button[data-sheet="irs"]').forEach(function (button) {
+        button.setAttribute("data-search", "ein irs 501 tax letter");
+      });
+      box.querySelectorAll('.sheet-nav button[data-sheet="handoff"]').forEach(function (button) {
+        button.setAttribute("data-search", "handoff next officers");
+      });
+    }
+    function clarifyFolderSteps(box) {
+      [
+        ["part-file-signin", "View saved sign-in sheets", "Meeting sign-in", "Save sign-in", "meetings", "part-signin"],
+        ["part-file-agenda", "View saved agendas", "Create an agenda", "Save agenda", "meetings", "part-agenda"],
+        ["part-file-minutes", "View saved meeting notes", "Meeting notes", "Save meeting notes", "meetings", "part-minutes"],
+        ["part-file-votes", "View saved votes", "Motions and votes", "Save votes", "meetings", "part-votes"],
+        ["part-file-treasurer", "View saved treasurer reports", "Create a treasurer report", "Save treasurer report", "meetings", "part-treasurer"],
+        ["part-file-fund", "View saved fundraising reports", "Create a fundraising report", "Save fundraising report", "meetings", "part-fundraiser"]
+      ].forEach(function (item) {
+        var part = box.querySelector("#" + item[0]);
+        if (!part || part.querySelector(".folder-steps")) return;
+        var note = document.createElement("div");
+        note.className = "folder-steps live-only";
+        note.innerHTML = "<p><b>" + item[1] + "</b> are listed in this folder.</p><ol class=\"steps\"><li>To make a new one, open <button type=\"button\" class=\"text-btn js-open-form\" data-open-sheet=\"" + item[4] + "\" data-open-part=\"" + item[5] + "\">" + item[2] + "</button>.</li><li>Click <b>" + item[3] + "</b>.</li></ol>";
+        var heading = part.querySelector("h1");
+        if (heading) heading.insertAdjacentElement("afterend", note);
+        else part.insertBefore(note, part.firstChild);
+      });
+    }
+    function handoffItems() {
+      return [
+        ["bank-statement", "Latest bank statement", ""],
+        ["signers", "List of who can sign checks", ""],
+        ["bills", "Bills that are still unpaid", ""],
+        ["records", "Records gathered in one set", ""],
+        ["minutes-names", "New officers written in the minutes", "files|part-file-minutes"],
+        ["two-signers", "Two people named who can sign checks", ""],
+        ["mail", "New mail person named only if the current mail person is leaving", ""],
+        ["bylaws", "Signed by-laws", "bylaws|"],
+        ["missouri", "Missouri articles, certificate, and filing receipt", "missouri|"],
+        ["ein", "EIN letter, the saved tax ID notice", "irs|part-letter"],
+        ["letter501", "501(c)(3) determination letter, only if it is on file", "irs|part-status"],
+        ["bank", "Bank name, account, and latest statement", ""],
+        ["logins", "Email and state login given in person", ""],
+        ["passwords", "Committee password and director password given in person", ""],
+        ["bank-update", "Bank updated. Same account. Old signers taken off.", ""],
+        ["cpa", "CPA emailed with the new treasurer’s name", ""],
+        ["director", "Band director told who the new officers are", ""],
+        ["returned", "Old officers do not keep the checkbook, card, or papers", ""],
+        ["domain-date", "Domain renewal date", "blank"],
+        ["domain-who", "Officer responsible for the domain renewal", "blank"],
+        ["domain-notice", "Where to find the renewal notice", "blank"]
+      ];
+    }
+    function handoffCopyHtml(copy) {
+      var items = handoffItems();
+      var saved = {};
+      (copy.items || []).forEach(function (item) { saved[item.id] = item; });
+      var rows = items.map(function (item) {
+        var prior = saved[item[0]] || {};
+        var link = "";
+        if (item[2] && item[2] !== "blank") {
+          var bits = item[2].split("|");
+          link = ' <button type="button" class="text-btn js-open-form" data-open-sheet="' + escHtml(bits[0]) + '" data-open-part="' + escHtml(bits[1] || "") + '">Open it</button>';
+        }
+        var value = prior.value || "";
+        var field = item[2] === "blank"
+          ? '<label>' + escHtml(item[1]) + '<input class="ho-value" data-item="' + escHtml(item[0]) + '" value="' + escHtml(value) + '" placeholder="Leave blank if unknown"></label>'
+          : '<label><input class="ho-done" type="checkbox" data-item="' + escHtml(item[0]) + '"' + (prior.done ? " checked" : "") + "> " + escHtml(item[1]) + "</label>" + link + '<label>Completed by <input class="ho-who" data-item="' + escHtml(item[0]) + '" value="' + escHtml(prior.who || "") + '"></label><label>When <input class="ho-when" type="date" data-item="' + escHtml(item[0]) + '" value="' + escHtml(prior.when || "") + '"></label>';
+        return '<div class="handoff-item">' + field + "</div>";
+      }).join("");
+      return '<article class="handoff-copy" data-handoff="' + escHtml(copy.id) + '"><h2>Working copy ' + escHtml(copy.started || "") + '</h2><p>This dated copy is only for this officer transition. It does not change the printable checklist.</p><label>Transition date <input class="ho-started" type="date" value="' + escHtml(copy.started || "") + '"></label>' + rows + '<p><button type="button" class="gold-btn js-save-handoff">Save this transition</button></p></article>';
+    }
+    function readHandoffCopies() {
+      var copies = [];
+      document.querySelectorAll(".handoff-copy").forEach(function (card) {
+        var items = [];
+        handoffItems().forEach(function (item) {
+          var done = card.querySelector('.ho-done[data-item="' + item[0] + '"]');
+          var who = card.querySelector('.ho-who[data-item="' + item[0] + '"]');
+          var when = card.querySelector('.ho-when[data-item="' + item[0] + '"]');
+          var value = card.querySelector('.ho-value[data-item="' + item[0] + '"]');
+          items.push({
+            id: item[0],
+            done: !!(done && done.checked),
+            who: who ? who.value.trim() : "",
+            when: when ? when.value : "",
+            value: value ? value.value.trim() : ""
+          });
+        });
+        var started = card.querySelector(".ho-started");
+        copies.push({ id: card.getAttribute("data-handoff"), started: started ? started.value : "", items: items });
+      });
+      return copies;
+    }
+    function mountHandoff(box) {
+      var list = box.querySelector("#part-checklist");
+      if (!list || list.querySelector(".handoff-live")) return;
+      var label = document.createElement("p");
+      label.className = "print-label";
+      label.innerHTML = "<b>Printable checklist.</b> The boxes below are printed symbols for a pen. They are not saved when you check them on the screen.";
+      var heading = list.querySelector("h1");
+      if (heading) heading.insertAdjacentElement("afterend", label);
+      else list.insertBefore(label, list.firstChild);
+      var live = document.createElement("div");
+      live.className = "handoff-live no-print live-only";
+      var book = readDeskBook();
+      var copies = Array.isArray(book.handoffs) ? book.handoffs : [];
+      live.innerHTML = "<h2>Working copies</h2><p>Each officer transition gets its own dated copy. The domain renewal date, the officer responsible, and where to find the renewal notice stay blank until someone knows them.</p>" + copies.map(handoffCopyHtml).join("") + '<p><button type="button" class="gold-btn" id="new-handoff">Start a new officer transition</button></p>';
+      list.appendChild(live);
+    }
+    function bindLongText(root) {
+      if (!root) return;
+      root.querySelectorAll("textarea.long-text").forEach(function (box) {
+        if (box.getAttribute("data-watch") === "1") return;
+        box.setAttribute("data-watch", "1");
+        function check() {
+          var warn = box.nextElementSibling;
+          var cont = warn && warn.nextElementSibling;
+          var overflow = box.scrollHeight > box.clientHeight + 4;
+          if (warn && warn.classList.contains("motion-warn")) warn.hidden = !overflow;
+          if (cont && cont.classList.contains("print-continue")) {
+            cont.textContent = overflow ? box.value : "";
+            cont.classList.toggle("show-continue", !!(overflow && box.value));
+          }
+        }
+        box.addEventListener("input", check);
+        check();
+      });
     }
     function ensureLoginWarning(article) {
       if (!article || article.querySelector(".login-warning")) return;
@@ -5371,7 +5747,38 @@
         if (shownSheet && shownSheet.scrollIntoView) shownSheet.scrollIntoView({ block: "start" });
         return;
       }
-      if (event.target.closest(".js-save-desk")) { saveDeskWork(); return; }
+      if (event.target.closest(".js-save-handoff")) {
+        var book = readDeskBook();
+        book.handoffs = readHandoffCopies();
+        writeDeskBook(book);
+        savePapers({ quiet: true, again: "This phone has not saved before. Check the password, then click Save this transition again." }).then(function (ok) {
+          sayPaper(ok ? "Saved this transition. The public website was not published." : "It did not save. The public website was not published.", !ok);
+        });
+        return;
+      }
+      if (event.target.closest("#new-handoff")) {
+        var live = document.querySelector(".handoff-live");
+        if (!live) return;
+        var copy = { id: "handoff-" + Date.now(), started: chicagoDayKey(), items: [] };
+        var holder = document.createElement("div");
+        holder.innerHTML = handoffCopyHtml(copy);
+        var button = document.getElementById("new-handoff");
+        if (button && button.parentNode) button.parentNode.insertAdjacentElement("beforebegin", holder.firstChild);
+        return;
+      }
+      var openHit = event.target.closest(".js-open-form");
+      if (openHit) {
+        var openSheet = openHit.getAttribute("data-open-sheet") || "";
+        var openPart = openHit.getAttribute("data-open-part") || "";
+        if (openPart.indexOf("mo-") === 0) {
+          openCommitteePart("missouri", "");
+          var moTarget = document.getElementById(openPart);
+          if (moTarget && moTarget.scrollIntoView) moTarget.scrollIntoView({ block: "start" });
+          return;
+        }
+        openCommitteePart(openSheet, openPart);
+        return;
+      }
       if (event.target.closest(".js-save-contacts")) { saveContacts(); return; }
       var removeContact = event.target.closest(".js-remove-contact");
       if (removeContact) {
