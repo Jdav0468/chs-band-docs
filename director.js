@@ -1020,6 +1020,8 @@
     if (!pw) { say("Log out and log in again, then send the request.", true); return; }
     var mail = selectedAskEmail();
     if (mail && mail.invalid) { say("Type a full email address for that person, like name@school.org.", true); return; }
+    var kind = requestKind();
+    if (!kind) { say("Type the new item, or pick one from the list.", true); return; }
     var button = document.getElementById("ask-add");
     if (button) button.disabled = true;
     say("Saving. Please wait.");
@@ -1030,7 +1032,7 @@
       book.tasks = book.tasks || [];
       var item = {
         id: "req-" + Date.now(),
-        kind: (document.getElementById("ask-kind").value || "Volunteers"),
+        kind: kind,
         title: title,
         submitted: todayKey(),
         date: (document.getElementById("ask-date").value || "").trim(),
@@ -1055,10 +1057,14 @@
         say(saved.status === 401 ? "That password is not right. Log in again, then send the request." : "It did not save. The public website was not changed.", true);
         return;
       }
-      ["ask-title", "ask-date", "ask-qty", "ask-due", "ask-notes", "ask-email-name", "ask-email-typed"].forEach(function (id) {
+      ["ask-title", "ask-date", "ask-qty", "ask-due", "ask-notes", "ask-email-name", "ask-email-typed", "ask-kind-other"].forEach(function (id) {
         var field = document.getElementById(id);
         if (field) field.value = "";
       });
+      var kindPick = document.getElementById("ask-kind");
+      var kindLabel = document.getElementById("ask-kind-other-label");
+      if (kindPick) kindPick.value = "Meals";
+      if (kindLabel) kindLabel.hidden = true;
       var emailPick = document.getElementById("ask-email");
       if (emailPick) emailPick.value = "";
       renderRequests(mergeRequests(book));
@@ -1070,7 +1076,21 @@
       if (button) button.disabled = false;
     }
   }
+  function requestKind() {
+    var kind = (document.getElementById("ask-kind").value || "").trim();
+    if (kind !== "other") return kind || "Volunteers";
+    return (document.getElementById("ask-kind-other").value || "").trim();
+  }
+  function watchKindField() {
+    var select = document.getElementById("ask-kind");
+    var label = document.getElementById("ask-kind-other-label");
+    if (!select || !label) return;
+    function show() { label.hidden = select.value !== "other"; }
+    select.addEventListener("change", show);
+    show();
+  }
   var askAdd = document.getElementById("ask-add");
+  watchKindField();
   if (askAdd) askAdd.addEventListener("click", function () { sendDirectorRequest(); });
   var contactSave = document.getElementById("contact-save");
   if (contactSave) contactSave.addEventListener("click", function () { savePrivateContacts(); });
