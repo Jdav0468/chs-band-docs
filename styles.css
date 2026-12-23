@@ -474,6 +474,20 @@ footer a.director-tab {
   border-radius: 999px;
   text-decoration: none;
 }
+.staff-logins { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; }
+.bar a.committee-tab,
+.bar a.director-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bar a.committee-tab { background: #fff; color: var(--navy); }
+.bar a.director-tab { background: #f3d27a; color: var(--navy); }
 .committee-picks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .committee-picks[hidden] { display: none !important; }
 .committee-picks a {
