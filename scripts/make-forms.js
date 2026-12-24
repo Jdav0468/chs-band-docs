@@ -38,7 +38,7 @@ async function start(title) {
   return { pdf, page, font, bold, form, y: () => y, setY: (n) => { y = n; } };
 }
 
-function text(ctx, name, x, y, w, h) {
+function text(ctx, name, x, y, w, h, cap) {
   const field = ctx.form.createTextField(name);
   field.addToPage(ctx.page, {
     x: x,
@@ -52,8 +52,8 @@ function text(ctx, name, x, y, w, h) {
   field.setFontSize(11);
   field.disableScrolling();
   const wide = ctx.font.widthOfTextAtSize("W", 11);
-  const limit = Math.max(1, Math.floor((w - 8) / wide));
-  field.setMaxLength(limit);
+  const fit = Math.max(1, Math.floor((w - 8) / wide));
+  field.setMaxLength(cap ? Math.min(cap, fit) : fit);
   return field;
 }
 
@@ -247,9 +247,9 @@ async function treasurer() {
   const green = rgb(0.11, 0.42, 0.23);
   let y = ctx.y();
   fact(ctx, "Date", "date", 48, y - 40, 196);
-  fact(ctx, "Account", "which", 252, y - 40, 140);
-  fact(ctx, "Prepared by", "by", 400, y - 40, 164);
-  y -= 78;
+  fact(ctx, "Account", "which", 256, y - 40, 308);
+  fact(ctx, "Prepared by", "by", 48, y - 88, 516);
+  y -= 126;
   ctx.page.drawRectangle({ x: 48, y: y - 8, width: 516, height: 36, color: navy });
   ctx.page.drawText("Beginning balance", { x: 58, y: y + 6, size: 11, font: ctx.bold, color: rgb(1, 1, 1) });
   text(ctx, "start", 400, y - 2, 148, 20);
@@ -310,16 +310,16 @@ async function fundraiser() {
   label(ctx, "Products — optional. Leave blank for a restaurant night.", 48, y, 10);
   y -= 16;
   ctx.page.drawText("Product", { x: 48, y: y, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Selling price", { x: 220, y: y, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Vendor cost", { x: 340, y: y, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Quantity", { x: 470, y: y, size: 9, font: ctx.bold, color: muted });
+  ctx.page.drawText("Selling price", { x: 294, y: y, size: 9, font: ctx.bold, color: muted });
+  ctx.page.drawText("Vendor cost", { x: 398, y: y, size: 9, font: ctx.bold, color: muted });
+  ctx.page.drawText("Quantity", { x: 502, y: y, size: 9, font: ctx.bold, color: muted });
   y -= 8;
   for (let i = 1; i <= 3; i++) {
     y -= 26;
-    text(ctx, "product-" + i, 48, y, 160, 18);
-    text(ctx, "price-" + i, 220, y, 100, 18);
-    text(ctx, "vendor-" + i, 340, y, 110, 18);
-    text(ctx, "qty-" + i, 470, y, 94, 18);
+    text(ctx, "product-" + i, 48, y, 240, 18, 20);
+    text(ctx, "price-" + i, 294, y, 98, 18);
+    text(ctx, "vendor-" + i, 398, y, 98, 18);
+    text(ctx, "qty-" + i, 502, y, 62, 18);
   }
   ctx.page = ctx.pdf.addPage([612, 792]);
   y = 740;
