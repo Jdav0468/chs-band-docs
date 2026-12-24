@@ -1863,7 +1863,7 @@
     if (bandBox) bandBox.value = data.bandFee || "35";
     if (memberBox) memberBox.value = data.membershipFee || "15";
     if (urlLabel) urlLabel.hidden = !box.checked;
-    if (note) note.textContent = box.checked ? "The store is open. Parents can buy and pay." : "The store is closed. Parents cannot buy or pay.";
+    if (note) note.textContent = box.checked ? "The store is open. Parents can buy and pay on Zeffy. Zeffy is also used for fundraisers." : "The store is closed. Parents cannot buy or pay. Zeffy is still used for fundraisers.";
   }
   function hex(buf) {
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
@@ -1885,7 +1885,7 @@
     var urlLabel = document.getElementById("store-url-label");
     var note = document.getElementById("store-switch-note");
     if (urlLabel) urlLabel.hidden = !this.checked;
-    if (note) note.textContent = this.checked ? "The store is open. Parents can buy and pay. Tap Save and publish." : "The store is closed. Parents cannot buy or pay. Tap Save and publish.";
+    if (note) note.textContent = this.checked ? "The store is open. Parents can buy and pay on Zeffy. Zeffy is also used for fundraisers. Tap Save and publish." : "The store is closed. Parents cannot buy or pay. Zeffy is still used for fundraisers. Tap Save and publish.";
   });
   document.getElementById("gate-go").addEventListener("click", function () {
     var nameField = document.getElementById("editor-name");
