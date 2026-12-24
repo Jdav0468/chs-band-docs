@@ -1242,8 +1242,8 @@
   <p><b>What this is for.</b> Save the treasurer’s report for a meeting. The amounts stay off the public website.</p>
   <p><b>Where to find it.</b> Dashboard, <b>Create a treasurer report</b>. In the menu it is Financial, then <b>Treasurer</b>. Click <b>Save treasurer report</b>.</p>
   <ol>
-    <li>Type the date, the account, and the amounts.</li>
-    <li>By hand, ending balance is the beginning balance, plus income, minus expenses. The page also shows that total.</li>
+    <li>Type the date, the report title, each item, and the two balances.</li>
+    <li>Use the note for checks that have not cleared.</li>
     <li>Click <b>Save treasurer report</b>.</li>
     <li>Click <b>View saved treasurer reports</b> to open a saved report.</li>
   </ol>
@@ -2064,9 +2064,9 @@
       addSignLine(box.querySelector("#part-treasurer"), "Signed");
       addSignLine(box.querySelector("#part-fundraiser"), "Signed");
       setGuide(box.querySelector("#part-treasurer"), [
-        "This is the account, not the money lines on the meeting notes.",
-        "Write amounts as numbers, like 50 or 50.00.",
-        "Income is what came in. Expenses are what was spent."
+        "Write the date and the report title.",
+        "Each item is what happened, then the amount.",
+        "The two balances are the accounts on this date. The note is for checks that have not cleared."
       ]);
       setGuide(box.querySelector("#part-fundraiser"), [
         "Fill this in when a fundraiser is done.",
@@ -2210,7 +2210,11 @@
       }
       var treasurer = box.querySelector("#part-treasurer");
       if (treasurer) {
-        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Account</span>' + line("which") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + '<p class="money-banner"><span>Beginning balance</span>' + line("start", ' inputmode="decimal"') + "</p>" + '<section class="money-card"><h2>Income</h2>' + moneyRows("in", 4) + '<p class="money-sum"><span>Total income</span><b data-total="in">$0.00</b></p></section>' + '<section class="money-card"><h2>Expenses</h2>' + moneyRows("out", 4) + '<p class="money-sum"><span>Total expenses</span><b data-total="out">$0.00</b></p></section>' + '<p class="money-banner left"><span>Ending balance</span><b data-total="left">$0.00</b></p><p class="money-hint">By hand: add the income amounts, add the expense amounts, then ending balance = beginning balance + income − expenses. The total above uses that same math. This report does not change the bank.</p>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
+        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + block("Report title", line("title", ' placeholder="October Treasurer Report"')) + '<p class="money-hint">Write what happened, then the amount. Leave a line blank if you do not need it.</p>' + [1, 2, 3, 4].map(function (n) { return block("Item " + n, line("item-" + n + "-what", ' placeholder="What happened"') + line("item-" + n + "-detail", ' placeholder="Amount"')); }).join("") + [1, 2].map(function (n) { return block("Balance " + n, line("balance-" + n + "-name", ' placeholder="Account and date"') + line("balance-" + n + "-amount", ' placeholder="Amount"')); }).join("") + block("Note", '<p class="money-hint">Checks that have not cleared go here.</p><textarea class="line long-text" name="note" rows="10"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
+        treasurer.querySelectorAll("button").forEach(function (btn) {
+          var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
+          if (label === "Add money in" || label === "Add money out") btn.remove();
+        });
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
@@ -2260,9 +2264,9 @@
           "Leave a line blank if it does not come up."
         ]],
         ["part-treasurer", "How to write the treasurer report", "Treasurer report", [
-          "This is the account, not the money lines on the meeting notes.",
-          "Write amounts as numbers, like 50 or 50.00.",
-          "Income is what came in. Expenses are what was spent."
+          "Write the date and the report title.",
+          "Each item is what happened, then the amount.",
+          "The two balances are the accounts on this date. The note is for checks that have not cleared."
         ]],
         ["part-fundraiser", "How to write the fundraising report", "Fundraising report", [
           "Fill this in when a fundraiser is done.",
@@ -3565,54 +3569,56 @@
     async function saveTreasurer() {
       var form = document.getElementById("part-treasurer");
       if (!form) return;
-      var date = needDate(form);
+      var live = formLive(form);
+      var date = needDate(live);
       if (!date) return;
-      var startRaw = fieldText(form, "start");
-      if (!startRaw) {
-        sayPaper("Type the beginning balance. Use 0 if the account is empty.", true);
-        var startBox = form.querySelector('[name="start"]');
-        if (startBox) startBox.focus();
+      var by = fieldText(live, "by");
+      var titleText = fieldText(live, "title");
+      var items = [];
+      for (var i = 1; i <= 4; i++) {
+        var what = fieldText(live, "item-" + i + "-what");
+        var detail = fieldText(live, "item-" + i + "-detail");
+        if (what || detail) items.push({ what: what, detail: detail });
+      }
+      var balances = [];
+      for (var b = 1; b <= 2; b++) {
+        var name = fieldText(live, "balance-" + b + "-name");
+        var amount = fieldText(live, "balance-" + b + "-amount");
+        if (name || amount) balances.push({ name: name, amount: amount });
+      }
+      var note = fieldText(live, "note");
+      if (!titleText && !items.length && !balances.length && !note) {
+        sayPaper("Type the report title, an item, or a balance.", true);
+        var titleBox = live.querySelector('[name="title"]');
+        if (titleBox) titleBox.focus();
         return;
       }
-      if (!moneyOk(startRaw)) {
-        sayPaper("Type the beginning balance as a number, like 50 or 50.00.", true);
-        form.querySelector('[name="start"]').focus();
-        return;
-      }
-      var which = fieldText(form, "which");
-      var by = fieldText(form, "by");
-      var moneyIn = readLines(form, "in");
-      var moneyOut = readLines(form, "out");
-      if (moneyIn.concat(moneyOut).some(function (item) { return !moneyOk(item.amount); })) {
-        sayPaper("Type each amount as a number, like 50 or 50.00.", true);
-        return;
-      }
-      var dupLine = duplicateMoney(moneyIn.concat(moneyOut));
-      if (dupLine) {
-        sayPaper("Two lines use the same description and amount (" + dupLine + "). Change one if it was entered twice.", true);
-        return;
-      }
-      var note = fieldText(form, "note");
-      var start = readMoney(startRaw);
-      var inn = sumRows(moneyIn);
-      var out = sumRows(moneyOut);
-      var title = date + (which ? " " + which : "") + " treasurer";
-      var page = embedSheet(sheetPage(title, labeled("Date", date) + labeled("Account", which) + labeled("Prepared by", by) + labeled("Beginning balance", moneyText(start)) + "<h2>Income</h2>" + lineTable(moneyIn) + labeled("Total income", moneyText(inn)) + "<h2>Expenses</h2>" + lineTable(moneyOut) + labeled("Total expenses", moneyText(out)) + labeled("Ending balance", moneyText(start + inn - out)) + noteBlock(note)), { sheet: "treasurer", date: date, which: which, by: by, start: startRaw, note: note, moneyIn: moneyIn, moneyOut: moneyOut });
-      var result = await saveFilledSheet("part-file-treasurer", "part-file-treasurer", title, page, function () {
+      var body = labeled("Date", date) + labeled("Prepared by", by) + labeled("Report title", titleText);
+      items.forEach(function (item, index) {
+        body += "<h2>Item " + (index + 1) + "</h2>" + labeled("What happened", item.what) + labeled("Amount", item.detail);
+      });
+      balances.forEach(function (item, index) {
+        body += "<h2>Balance " + (index + 1) + "</h2>" + labeled("Account", item.name) + labeled("Amount", item.amount);
+      });
+      body += noteBlock(note);
+      var heading = date + (titleText ? " " + titleText : " treasurer");
+      var page = embedSheet(sheetPage(heading, body), { sheet: "treasurer", date: date, by: by, title: titleText, items: items, balances: balances, note: note });
+      var result = await saveFilledSheet("part-file-treasurer", "part-file-treasurer", heading, page, function () {
         clearFields(form);
-        writeLines(document.getElementById("money-in-rows"), [], 3);
-        writeLines(document.getElementById("money-out-rows"), [], 3);
-        paintMoneyForms();
       }, "part-treasurer");
       if (result === "restore") {
-        form.querySelector('[name="date"]').value = date;
-        form.querySelector('[name="which"]').value = which;
-        if (form.querySelector('[name="by"]')) form.querySelector('[name="by"]').value = by;
-        form.querySelector('[name="start"]').value = startRaw;
-        form.querySelector('[name="note"]').value = note;
-        writeLines(document.getElementById("money-in-rows"), moneyIn, 3);
-        writeLines(document.getElementById("money-out-rows"), moneyOut, 3);
-        paintMoneyForms();
+        setField(live, "date", date);
+        setField(live, "by", by);
+        setField(live, "title", titleText);
+        setField(live, "note", note);
+        items.forEach(function (item, index) {
+          setField(live, "item-" + (index + 1) + "-what", item.what);
+          setField(live, "item-" + (index + 1) + "-detail", item.detail);
+        });
+        balances.forEach(function (item, index) {
+          setField(live, "balance-" + (index + 1) + "-name", item.name);
+          setField(live, "balance-" + (index + 1) + "-amount", item.amount);
+        });
       }
     }
     async function saveFundraiser() {
@@ -4075,13 +4081,29 @@
         }
       } else if (sheet === "treasurer") {
         setField(form, "date", data.date);
-        setField(form, "which", data.which);
         setField(form, "by", data.by);
-        setField(form, "start", data.start);
         setField(form, "note", data.note);
-        writeLines(document.getElementById("money-in-rows"), data.moneyIn || [], 3);
-        writeLines(document.getElementById("money-out-rows"), data.moneyOut || [], 3);
-        paintMoneyForms();
+        if (data.items || data.balances || data.title) {
+          setField(form, "title", data.title);
+          (data.items || []).forEach(function (item, index) {
+            setField(form, "item-" + (index + 1) + "-what", item.what);
+            setField(form, "item-" + (index + 1) + "-detail", item.detail);
+          });
+          (data.balances || []).forEach(function (item, index) {
+            setField(form, "balance-" + (index + 1) + "-name", item.name);
+            setField(form, "balance-" + (index + 1) + "-amount", item.amount);
+          });
+        } else {
+          setField(form, "title", data.which);
+          (data.moneyIn || []).concat(data.moneyOut || []).slice(0, 4).forEach(function (item, index) {
+            setField(form, "item-" + (index + 1) + "-what", item.what);
+            setField(form, "item-" + (index + 1) + "-detail", item.amount);
+          });
+          if (data.start) {
+            setField(form, "balance-1-name", "Beginning balance");
+            setField(form, "balance-1-amount", data.start);
+          }
+        }
       } else if (sheet === "fundraiser") {
         setField(form, "date", data.date);
         setField(form, "name", data.name);
@@ -4463,13 +4485,18 @@
       var form = document.getElementById("part-treasurer");
       if (!form) return;
       var live = formLive(form);
-      var rows = [["Field", "Value"], ["Date", fieldText(live, "date")], ["Account", fieldText(live, "which")], ["Prepared by", fieldText(live, "by")], ["Beginning balance", fieldText(live, "start")]];
-      rows.push(["Income", ""]);
-      readLines(live, "in").forEach(function (item) { rows.push([item.what, item.amount]); });
-      rows.push(["Expenses", ""]);
-      readLines(live, "out").forEach(function (item) { rows.push([item.what, item.amount]); });
-      var left = live.querySelector('[data-total="left"]');
-      rows.push(["Ending balance", left ? left.textContent : ""]);
+      var rows = [["Field", "Value"], ["Date", fieldText(live, "date")], ["Prepared by", fieldText(live, "by")], ["Report title", fieldText(live, "title")]];
+      for (var i = 1; i <= 4; i++) {
+        var what = fieldText(live, "item-" + i + "-what");
+        var detail = fieldText(live, "item-" + i + "-detail");
+        if (what || detail) rows.push(["Item " + i, what, detail]);
+      }
+      for (var b = 1; b <= 2; b++) {
+        var name = fieldText(live, "balance-" + b + "-name");
+        var amount = fieldText(live, "balance-" + b + "-amount");
+        if (name || amount) rows.push(["Balance " + b, name, amount]);
+      }
+      rows.push(["Note", fieldText(live, "note")]);
       downloadCsv("treasurer-report.csv", rows);
     }
     function csvFundraiser() {
@@ -4859,10 +4886,10 @@
       var money = document.getElementById("desk-money");
       if (money) {
         var form = document.getElementById("part-treasurer");
-        var start = form ? fieldText(form, "start") : "";
-        money.innerHTML = start
-          ? "<p>Beginning balance on the open report: " + escHtml(start) + ". Income, expenses, and the ending balance are on the treasurer report.</p>"
-          : "<p>Open Treasurer to enter the beginning balance, income, and expenses.</p>";
+        var title = form ? fieldText(form, "title") : "";
+        money.innerHTML = title
+          ? "<p>Open treasurer report: " + escHtml(title) + ".</p>"
+          : "<p>Open Treasurer to write the report: a title, the items, and the two balances.</p>";
       }
       fetch("updates.json?v=51", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
         paintPublicDesk(data || {});
