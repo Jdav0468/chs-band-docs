@@ -763,8 +763,8 @@
       var memberAmt = moneyAmount(data.membershipFee, "15");
       var payMail = boostersEmail(data);
       var state = storeOpen
-        ? "The store is open. Pay on the store page."
-        : "The store is closed. No reopening date is set. Questions about paying go to " + payMail + ".";
+        ? "The store is open on Zeffy. Pay on the store page."
+        : "The store is closed right now. Zeffy is still used for fundraisers. No reopening date is set. Questions about paying go to " + payMail + ".";
       var cards = items.map(storeCard).join("");
       storeList.innerHTML =
         '<p class="store-state">' + esc(state) + "</p>" + pay +
