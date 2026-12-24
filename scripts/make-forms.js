@@ -38,7 +38,8 @@ async function start(title) {
   return { pdf, page, font, bold, form, y: () => y, setY: (n) => { y = n; } };
 }
 
-function text(ctx, name, x, y, w, h, cap) {
+function text(ctx, name, x, y, w, h, cap, size) {
+  const fontSize = size || 11;
   const field = ctx.form.createTextField(name);
   field.addToPage(ctx.page, {
     x: x,
@@ -49,9 +50,9 @@ function text(ctx, name, x, y, w, h, cap) {
     borderColor: line,
     backgroundColor: rgb(1, 1, 1)
   });
-  field.setFontSize(11);
+  field.setFontSize(fontSize);
   field.disableScrolling();
-  const wide = ctx.font.widthOfTextAtSize("W", 11);
+  const wide = ctx.font.widthOfTextAtSize("W", fontSize);
   const fit = Math.max(1, Math.floor((w - 8) / wide));
   field.setMaxLength(cap ? Math.min(cap, fit) : fit);
   return field;
@@ -243,52 +244,58 @@ async function notes() {
 
 async function treasurer() {
   const ctx = await start("Treasurer report");
-  const navy = rgb(0, 0.16, 0.57);
-  const green = rgb(0.11, 0.42, 0.23);
   let y = ctx.y();
   fact(ctx, "Date", "date", 48, y - 40, 196);
-  fact(ctx, "Account", "which", 256, y - 40, 308);
-  fact(ctx, "Prepared by", "by", 48, y - 88, 516);
-  y -= 126;
-  ctx.page.drawRectangle({ x: 48, y: y - 8, width: 516, height: 36, color: navy });
-  ctx.page.drawText("Beginning balance", { x: 58, y: y + 6, size: 11, font: ctx.bold, color: rgb(1, 1, 1) });
-  text(ctx, "start", 400, y - 2, 148, 20);
-  y -= 52;
-  label(ctx, "Income", 48, y, 12);
-  y -= 16;
-  ctx.page.drawText("What", { x: 48, y: y, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Amount", { x: 450, y: y, size: 9, font: ctx.bold, color: muted });
-  y -= 8;
+  fact(ctx, "Prepared by", "by", 256, y - 40, 308);
+  y -= 78;
+  fact(ctx, "Report title", "title", 48, y - 40, 516);
+  y -= 68;
+  noteLine(ctx, "Write what happened, then the amount. The second box is there when the amount needs more words.", 48, y);
+  y -= 20;
+  const detailH = linesHeight(2);
   for (let i = 1; i <= 4; i++) {
-    y -= 26;
-    text(ctx, "in-what-" + i, 48, y, 380, 18);
-    text(ctx, "in-amount-" + i, 440, y, 124, 18);
+    const cost = 16 + 24 + detailH + 16;
+    if (y - cost < 48) {
+      ctx.page = ctx.pdf.addPage([612, 792]);
+      y = 740;
+    }
+    label(ctx, "Item " + i, 48, y, 11);
+    y -= 18;
+    text(ctx, "item-" + i + "-what", 48, y - 18, 516, 18, 0, 10);
+    y -= 24;
+    area(ctx, "item-" + i + "-detail", 48, y - detailH, 516, detailH);
+    y -= detailH + 16;
   }
-  y -= 22;
-  ctx.page.drawText("Total income: add the income amounts.", { x: 48, y: y, size: 9, font: ctx.font, color: muted });
-  y -= 28;
-  label(ctx, "Expenses", 48, y, 12);
+  for (let i = 1; i <= 2; i++) {
+    const cost = 16 + 24 + 40;
+    if (y - cost < 48) {
+      ctx.page = ctx.pdf.addPage([612, 792]);
+      y = 740;
+    }
+    label(ctx, "Balance " + i, 48, y, 11);
+    y -= 18;
+    text(ctx, "balance-" + i + "-name", 48, y - 18, 516, 18);
+    y -= 26;
+    text(ctx, "balance-" + i + "-amount", 48, y - 18, 200, 18);
+    y -= 36;
+  }
+  const noteH = linesHeight(10);
+  const noteCost = 32 + noteH + 70;
+  if (y - noteCost < 48) {
+    ctx.page = ctx.pdf.addPage([612, 792]);
+    y = 740;
+  }
+  label(ctx, "Note", 48, y, 11);
+  y -= 14;
+  noteLine(ctx, "Prints " + boxFit(516, noteH).lines + " lines. Checks that have not cleared go here. Text past the box is not kept.", 48, y);
   y -= 16;
-  ctx.page.drawText("What", { x: 48, y: y, size: 9, font: ctx.bold, color: muted });
-  ctx.page.drawText("Amount", { x: 450, y: y, size: 9, font: ctx.bold, color: muted });
-  y -= 8;
-  for (let i = 1; i <= 4; i++) {
-    y -= 26;
-    text(ctx, "out-what-" + i, 48, y, 380, 18);
-    text(ctx, "out-amount-" + i, 440, y, 124, 18);
+  area(ctx, "note", 48, y - noteH, 516, noteH);
+  y -= noteH + 28;
+  if (y - 70 < 48) {
+    ctx.page = ctx.pdf.addPage([612, 792]);
+    y = 740;
   }
-  y -= 22;
-  ctx.page.drawText("Total expenses: add the expense amounts.", { x: 48, y: y, size: 9, font: ctx.font, color: muted });
-  y -= 36;
-  ctx.page.drawRectangle({ x: 48, y: y - 8, width: 516, height: 36, color: green });
-  ctx.page.drawText("Ending balance", { x: 58, y: y + 6, size: 11, font: ctx.bold, color: rgb(1, 1, 1) });
-  text(ctx, "left", 400, y - 2, 148, 20);
-  y -= 28;
-  ctx.page.drawText("By hand: ending balance = beginning balance + income - expenses.", { x: 48, y: y, size: 9, font: ctx.font, color: ink });
-  ctx.page = ctx.pdf.addPage([612, 792]);
-  y = 740;
-  y = section(ctx, "Note", ["note"], y, 80, "Prints " + boxFit(516, 80).lines + " lines. Text past this box is not kept.");
-  fact(ctx, "Treasurer", "signed", 48, y - 48, 240);
+  fact(ctx, "Treasurer", "signed", 48, y - 48, 280);
   return ctx.pdf;
 }
 
