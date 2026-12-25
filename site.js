@@ -904,6 +904,9 @@
           groups.push({ start: key, end: key, label: label, mark: mark });
         });
         groups = groups.slice(0, 6);
+        var soonParts = soonest.split("-");
+        var soonEndDate = new Date(Number(soonParts[0]), Number(soonParts[1]) - 1, Number(soonParts[2]) + 14);
+        var soonEnd = soonEndDate.getFullYear() + "-" + String(soonEndDate.getMonth() + 1).padStart(2, "0") + "-" + String(soonEndDate.getDate()).padStart(2, "0");
         var cards = [];
         groups.forEach(function (group) {
           if (cards.length >= 6) return;
@@ -931,7 +934,7 @@
             if (/booster meeting/i.test(title)) return;
             var href = ev.href || ("calendar.html?d=" + key);
             if (String(href).indexOf("news.html") === 0) href = "";
-            var featured = cards.length === 0 ? " next-event" : "";
+            var featured = group.start <= soonEnd ? " next-event" : "";
             var bits = [];
             if (ev.time && !/^(all day|tbd|time not set)$/i.test(ev.time)) bits.push(ev.time);
             if (ev.location) bits.push(ev.location);
