@@ -1003,7 +1003,9 @@
         var meetDay = meetNames[new Date(Number(meetParts[0]), Number(meetParts[1]) - 1, Number(meetParts[2])).getDay()];
         var meetWhen = meetDay + ", " + MONTHS[Number(meetParts[1]) - 1] + " " + Number(meetParts[2]) + ", " + meetParts[0];
         var meetWhere = [meet.time, meet.location].filter(Boolean).join(" · ");
-        nextMeet.innerHTML = '<a class="meet-link" href="calendar.html?d=' + esc(meetKey) + '"><h2>Next booster meeting</h2><p>' + esc(meetWhen) + "</p><p>" + esc(meetWhere || "On the calendar.") + "</p></a>";
+        var meetPhase = phaseFromKeys(meetKey, meetKey);
+        var meetHref = "calendar.html?d=" + meetKey;
+        nextMeet.innerHTML = '<p class="kicker"><span class="kicker ' + phaseClass(meetPhase) + '">' + esc(meetPhase) + "</span> " + esc(meetWhen) + '</p><h3><a href="' + esc(meetHref) + '">Next booster meeting</a></h3>' + (meetWhere ? '<p class="event-facts">' + esc(meetWhere) + "</p>" : "") + '<p><a class="action" href="' + esc(meetHref) + '">View details</a></p>';
       }
     }
 
