@@ -1548,7 +1548,7 @@
         if (!at) return;
         var when = new Date(at);
         if (isNaN(when.getTime())) return;
-        updated.textContent = "Public pages last updated " + when.toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" }) + ".";
+        updated.textContent = "This website was last changed on " + when.toLocaleDateString("en-US", { timeZone: "America/Chicago", month: "long", day: "numeric", year: "numeric" }) + ".";
       }).catch(function () {});
     }
   }
