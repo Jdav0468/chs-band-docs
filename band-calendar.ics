@@ -295,7 +295,7 @@ DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20260915T183000
 DTEND;TZID=America/Chicago:20260915T203000
 SUMMARY:CHS Band: Drumline
-LOCATION:Band room
+LOCATION:Main field
 URL:https://centralbandboosters.org/calendar.html?d=2026-09-15
 END:VEVENT
 BEGIN:VEVENT
@@ -304,7 +304,7 @@ DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20260917T183000
 DTEND;TZID=America/Chicago:20260917T203000
 SUMMARY:CHS Band: Marching rehearsal
-LOCATION:Main field
+LOCATION:Band room and main gym
 URL:https://centralbandboosters.org/calendar.html?d=2026-09-17
 END:VEVENT
 BEGIN:VEVENT
@@ -448,7 +448,7 @@ DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20261020T183000
 DTEND;TZID=America/Chicago:20261020T203000
 SUMMARY:CHS Band: Drumline
-LOCATION:Band room
+LOCATION:Main field
 URL:https://centralbandboosters.org/calendar.html?d=2026-10-20
 END:VEVENT
 BEGIN:VEVENT
@@ -457,7 +457,7 @@ DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20261022T183000
 DTEND;TZID=America/Chicago:20261022T203000
 SUMMARY:CHS Band: Marching rehearsal
-LOCATION:Main field
+LOCATION:Band room and main gym
 URL:https://centralbandboosters.org/calendar.html?d=2026-10-22
 END:VEVENT
 BEGIN:VEVENT
