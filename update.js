@@ -1894,8 +1894,8 @@
   function hex(buf) {
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
-  function lockEditor() {
-    if (editorDirty && !window.confirm("You have changes that are not published. Log out anyway?")) return;
+  function lockEditor(auto) {
+    if (!auto && editorDirty && !window.confirm("You have changes that are not published. Log out anyway?")) return;
     try {
       if (window.EditorLog && EditorLog.endSession) EditorLog.endSession();
       localStorage.removeItem("chsband-edit-ok");
@@ -1911,7 +1911,7 @@
     if (pw) pw.value = "";
     var el = document.getElementById("gate-status");
     if (el) {
-      el.textContent = "Signed out.";
+      el.textContent = auto ? "Signed out after 5 minutes. Log in again." : "Signed out.";
       el.className = "status";
     }
     clearDirty();
@@ -1928,10 +1928,21 @@
       EditorLog.show();
     }
     if (data.news) draw();
+    touchEditor();
   }
   document.getElementById("preview").addEventListener("input", function () { markDirty(); });
   var editorLogout = document.getElementById("editor-logout");
-  if (editorLogout) editorLogout.addEventListener("click", lockEditor);
+  if (editorLogout) editorLogout.addEventListener("click", function () { lockEditor(false); });
+  var editorIdle = 0;
+  function touchEditor() {
+    if (editorIdle) clearTimeout(editorIdle);
+    var gate = document.getElementById("gate");
+    if (!gate || !gate.hidden) return;
+    editorIdle = setTimeout(function () { lockEditor(true); }, 5 * 60 * 1000);
+  }
+  ["click", "keydown", "input", "touchstart"].forEach(function (type) {
+    document.addEventListener(type, touchEditor, true);
+  });
   document.getElementById("store-open").addEventListener("change", function () {
     markDirty();
     var urlLabel = document.getElementById("store-url-label");
