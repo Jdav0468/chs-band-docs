@@ -169,6 +169,8 @@
     #papers .paper-extra { margin: 2px 0 14px; font-size: 15px; }
     #papers .paper-extra button { background: none; border: 0; padding: 0; color: var(--navy); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
     #papers .doc-search { margin: 0 0 14px; max-width: 36rem; }
+    #papers .doc-back { position: sticky; top: 0; z-index: 3; background: #f4f7fb; margin: 0 0 12px; padding: 8px 0; }
+    #papers .doc-back .gold-btn { margin: 0; }
     #papers .doc-search label { display: block; font-weight: 700; }
     #papers .doc-filter { display: block; width: 100%; min-height: 44px; margin-top: 4px; }
     #papers .doc-empty { background: #fff8e8; border: 1px solid #e0c36a; padding: 10px 12px; }
@@ -5607,6 +5609,13 @@
       article.querySelectorAll(".folder-part > h1").forEach(function (heading) {
         heading.classList.add("folder-title");
       });
+      article.querySelectorAll(".folder-part").forEach(function (part) {
+        if (part.querySelector(":scope > .doc-back")) return;
+        var back = document.createElement("p");
+        back.className = "doc-back no-print";
+        back.innerHTML = '<button type="button" class="gold-btn js-docs-top">Back to Documents</button>';
+        part.insertBefore(back, part.firstChild);
+      });
       var nav = article.querySelector(".folder-nav");
       if (nav && !article.querySelector(".doc-once")) {
         var once = document.createElement("div");
@@ -6034,6 +6043,15 @@
         rememberSideGroups();
       }
     }
+    function ensureDocBack(article) {
+      if (!article || article.querySelector(":scope > .doc-back")) return;
+      var id = article.id.replace(/^sheet-/, "");
+      if (["bylaws", "missouri", "handoff", "logins", "irs"].indexOf(id) < 0) return;
+      var back = document.createElement("p");
+      back.className = "doc-back no-print";
+      back.innerHTML = '<button type="button" class="gold-btn js-back-docs">Back to Documents</button>';
+      article.insertBefore(back, article.firstChild);
+    }
     function afterSheetOpen(button) {
       if (!button) return;
       var id = button.getAttribute("data-sheet") || "";
@@ -6041,6 +6059,7 @@
       var article = document.getElementById("sheet-" + id);
       if (article && article.getAttribute("data-parked") !== "later") {
         ensureDocFilter(article);
+        ensureDocBack(article);
         var label = (button.textContent || "").toLowerCase();
         if (id === "logins" || label.indexOf("login") >= 0) ensureLoginWarning(article);
         stampEmptyDates(article);
@@ -6102,6 +6121,18 @@
         holder.innerHTML = handoffCopyHtml(copy);
         var button = document.getElementById("new-handoff");
         if (button && button.parentNode) button.parentNode.insertAdjacentElement("beforebegin", holder.firstChild);
+        return;
+      }
+      if (event.target.closest(".js-docs-top")) {
+        var docsTitle = document.querySelector("#sheet-files .doc-page-title");
+        if (docsTitle && docsTitle.scrollIntoView) docsTitle.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (event.target.closest(".js-back-docs")) {
+        openCommitteePart("files", "");
+        var docsPage = document.getElementById("sheet-files");
+        if (docsPage && docsPage.scrollIntoView) docsPage.scrollIntoView({ block: "start" });
+        markSide("files", "");
         return;
       }
       var openHit = event.target.closest(".js-open-form");
