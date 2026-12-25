@@ -812,6 +812,30 @@
       '<label>Repeat every week until<input id="day-new-until" type="date"></label>' +
       '<p class="preview-note">Then tap Save and publish.</p></div></section>';
   }
+  function openDateBox() {
+    return '<section class="key-box" id="open-date"><h2>One date</h2>' +
+      '<p class="preview-note">Pick the day you want to add or change. The rest of the calendar stays below.</p>' +
+      '<label>Date<input id="open-date-input" type="date" value="' + esc(pickedDay || "") + '"></label>' +
+      '<p><button type="button" class="gold-btn" id="open-date-go">Open this date</button></p></section>';
+  }
+  function openPickedDate(date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) {
+      say("Pick a date first.");
+      return;
+    }
+    readDayEditor();
+    pickedDay = date;
+    showMonthOf(date);
+    draw();
+    var open = document.getElementById("day-edit");
+    if (open) open.scrollIntoView({ behavior: "smooth", block: "start" });
+    var firstName = document.querySelector("#day-edit .day-name");
+    var typed = document.getElementById("day-new");
+    if (firstName) {
+      firstName.focus();
+      firstName.select();
+    } else if (typed) typed.focus();
+  }
   function comingUpBox() {
     var today = todayKey();
     var keys = {};
@@ -961,11 +985,8 @@
     for (var d = 1; d <= count; d++) {
       var key = year + "-" + String(month).padStart(2, "0") + "-" + String(d).padStart(2, "0");
       var items = dayEvents(key);
-      var blocks = items.map(function (item) {
-        var html = esc(item.show || "");
-        if (item.time) html += "<br>" + esc(item.time);
-        if (item.location) html += "<br>" + esc(item.location);
-        return html;
+      var blocks = items.filter(function (item) { return !item.school; }).map(function (item) {
+        return esc(item.show || "");
       }).filter(Boolean);
       var school = items.length && items.every(function (item) { return item.school; });
       var both = items.some(function (item) { return item.school; }) && items.some(function (item) { return !item.school; });
@@ -1131,7 +1152,7 @@
         '<article class="card live add-card" data-kind="director" data-id="new"><p class="preview-note">Add a director. Keep the lead director first.</p><label>Name<h3 contenteditable="true">Type the name</h3></label><label>Title. Leave this blank unless you need one.<p class="body" contenteditable="true"></p></label><label>School email<input class="f-link" value=""></label></article>' +
         (data.directors || []).map(function (item) { return liveCard(item, "director"); }).join("") + "</div>";
     } else {
-      body = '<div id="month-fold">' + calendarBoard() + laterBox() + "</div>" + meetingBox() + askBox() + quickAddBox() + '<p class="preview-note">Add an event here, or tap a date. You do not have to put them in order. The site sorts them.</p>' + comingUpBox() + dayBox();
+      body = openDateBox() + comingUpBox() + dayBox() + '<div id="month-fold">' + calendarBoard() + '<p class="preview-note">Gold days are school days, such as no school. Tap a day if you need it.</p>' + laterBox() + "</div>" + meetingBox() + askBox() + quickAddBox();
     }
     var storeBox = document.getElementById("store-switch");
     var lastChange = document.getElementById("last-change");
@@ -1553,6 +1574,10 @@
     putData();
   });
   document.getElementById("preview").addEventListener("change", function (event) {
+    if (event.target.id === "open-date-input") {
+      openPickedDate(event.target.value);
+      return;
+    }
     if (event.target.classList && event.target.classList.contains("f-photo")) {
       var input = event.target;
       var file = input.files && input.files[0];
@@ -1676,18 +1701,12 @@
     }
     var dayBtn = event.target.closest("button.day, button.upcoming-day");
     if (dayBtn && dayBtn.getAttribute("data-date")) {
-      readDayEditor();
-      pickedDay = dayBtn.getAttribute("data-date");
-      showMonthOf(pickedDay);
-      draw();
-      var open = document.getElementById("day-edit");
-      if (open) open.scrollIntoView({ behavior: "smooth", block: "start" });
-      var firstName = document.querySelector("#day-edit .day-name");
-      var typed = document.getElementById("day-new");
-      if (firstName) {
-        firstName.focus();
-        firstName.select();
-      } else if (typed) typed.focus();
+      openPickedDate(dayBtn.getAttribute("data-date"));
+      return;
+    }
+    if (event.target.id === "open-date-go") {
+      var openInput = document.getElementById("open-date-input");
+      openPickedDate(openInput && openInput.value);
       return;
     }
     if (event.target.id === "day-add-more") {
