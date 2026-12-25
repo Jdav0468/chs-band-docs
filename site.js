@@ -1008,7 +1008,8 @@
         var meetWhere = [meet.time, meet.location].filter(Boolean).join(" · ");
         var meetPhase = phaseFromKeys(meetKey, meetKey);
         var meetHref = "calendar.html?d=" + meetKey;
-        nextMeet.innerHTML = '<p class="kicker"><span class="kicker ' + phaseClass(meetPhase) + '">' + esc(meetPhase) + "</span> " + esc(meetWhen) + '</p><h3><a href="' + esc(meetHref) + '">Next booster meeting</a></h3>' + (meetWhere ? '<p class="event-facts">' + esc(meetWhere) + "</p>" : "") + '<p><a class="action" href="' + esc(meetHref) + '">View details</a></p>';
+        var meetTitle = eventName(meet.label) || "Next booster meeting";
+        nextMeet.innerHTML = '<p class="kicker"><span class="kicker ' + phaseClass(meetPhase) + '">' + esc(meetPhase) + "</span> " + esc(meetWhen) + '</p><h3><a href="' + esc(meetHref) + '">' + esc(meetTitle) + '</a></h3>' + (meetWhere ? '<p class="event-facts">' + esc(meetWhere) + "</p>" : "") + '<p><a class="action" href="' + esc(meetHref) + '">View details</a></p>';
       }
     }
 
