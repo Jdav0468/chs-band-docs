@@ -1081,6 +1081,10 @@ body.easy .contact-edit select { min-height: 44px; max-width: 24rem; }
 .quick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .quick a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 700; text-decoration: none; }
 .updated { margin: 0 0 16px; color: var(--muted, #4a5870); font-size: 14px; }
+.phone-add { margin: 0 0 16px; color: var(--muted, #4a5870); font-size: 15px; }
+@media (min-width: 761px) {
+  .phone-add { display: none; }
+}
 .cal-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
 .cal-filters button { min-height: 44px; border: 1px solid var(--navy); background: #fff; color: var(--navy); border-radius: 8px; padding: 8px 12px; font-weight: 700; }
 .cal-filters button[aria-pressed="true"] { background: var(--navy); color: #fff; }
