@@ -244,6 +244,11 @@ button.share-fund, a.share-fund {
   box-shadow: 0 1px 2px rgba(0, 35, 90, 0.05);
   padding: 18px 20px;
 }
+.announce-head .next-meet h3 { margin: 0 0 6px; font-size: 26px; font-weight: 750; }
+.announce-head .next-meet h3 a { text-decoration: none; }
+.announce-head .next-meet .kicker { color: #8a6410; font-size: 13px; }
+.announce-head .next-meet p { font-size: 16px; }
+.announce-head .next-meet .action { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
 #home-news { align-items: start; }
 .home-soon .card .action { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; }
 .home-soon .card.next-event {
