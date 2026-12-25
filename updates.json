@@ -264,17 +264,27 @@
     {
       "id": "meeting-jan",
       "when": "Monday, January 11, 2027",
-      "title": "Booster meeting",
+      "title": "CHS Band Booster Meeting",
       "text": "Monday, January 11, 2027, at 5:30 PM in the band room.",
       "link": "",
       "linkLabel": "",
       "onHome": true,
       "homeText": "5:30 PM in the band room.",
       "cal": "2027-01-11",
-      "calLabel": "Booster meeting",
+      "calLabel": "CHS Band Booster Meeting",
       "calTime": "5:30 PM",
-      "calLocation": "Band room",
-      "calNote": ""
+      "calLocation": "CHS Band room",
+      "calNote": "",
+      "calls": [],
+      "uniform": "",
+      "transport": "",
+      "equipment": "",
+      "depart": "",
+      "itinerary": "",
+      "attachment": "",
+      "returnTime": "",
+      "required": false,
+      "optional": false
     },
     {
       "id": "meeting",
@@ -941,9 +951,20 @@
     },
     {
       "date": "2027-01-11",
-      "label": "Booster meeting",
+      "label": "CHS Band Booster Meeting",
       "time": "5:30 PM",
-      "location": "Band room"
+      "location": "CHS Band room",
+      "note": "",
+      "calls": [],
+      "uniform": "",
+      "transport": "",
+      "equipment": "",
+      "depart": "",
+      "itinerary": "",
+      "attachment": "",
+      "returnTime": "",
+      "required": false,
+      "optional": false
     },
     {
       "date": "2027-01-16",
@@ -1456,5 +1477,9 @@
   ],
   "notes": [],
   "bandFee": "35",
-  "membershipFee": "15"
+  "membershipFee": "15",
+  "storeItems": [],
+  "volunteers": [],
+  "requests": [],
+  "tasks": []
 }

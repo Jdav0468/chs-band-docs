@@ -1,0 +1,1460 @@
+{
+  "helpUrl": "",
+  "storeOpen": false,
+  "storeUrl": "https://www.zeffy.com/en-US/ticketing/chs-band-store",
+  "tabs": [],
+  "calendarEnd": "2027-05",
+  "homeNotes": [],
+  "news": [
+    {
+      "id": "school-2026-08-25",
+      "when": "Tuesday, August 25, 2026",
+      "title": "First day of school",
+      "text": "First day of school.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "First day of school.",
+      "cal": "2026-08-25",
+      "calEnd": "2026-08-25",
+      "calLabel": "First day of school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-09-07",
+      "when": "Monday, September 7, 2026",
+      "title": "No school",
+      "text": "No school.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school.",
+      "cal": "2026-09-07",
+      "calEnd": "2026-09-07",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-09-18",
+      "when": "Friday, September 18, 2026",
+      "title": "No school",
+      "text": "No school.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school.",
+      "cal": "2026-09-18",
+      "calEnd": "2026-09-18",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-10-23",
+      "when": "Friday, October 23, 2026",
+      "title": "End of quarter, 3 hour early out",
+      "text": "End of the quarter. School lets out 3 hours early.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "End of the quarter. School lets out 3 hours early.",
+      "cal": "2026-10-23",
+      "calEnd": "2026-10-23",
+      "calLabel": "End of quarter, 3 hour early out",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-10-26",
+      "when": "October 26–29, 2026",
+      "title": "Parent conferences",
+      "text": "Parent conferences October 26–29, 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "Parent conferences October 26–29, 2026.",
+      "cal": "2026-10-26",
+      "calEnd": "2026-10-29",
+      "calLabel": "Parent conferences",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-10-30",
+      "when": "October 30 – November 2, 2026",
+      "title": "No school",
+      "text": "No school October 30 – November 2, 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school October 30 – November 2, 2026.",
+      "cal": "2026-10-30",
+      "calEnd": "2026-11-02",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-11-25",
+      "when": "November 25–27, 2026",
+      "title": "No school",
+      "text": "No school November 25–27, 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school November 25–27, 2026.",
+      "cal": "2026-11-25",
+      "calEnd": "2026-11-27",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-12-18",
+      "when": "Friday, December 18, 2026",
+      "title": "Last day of the semester",
+      "text": "Last day of the semester.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "Last day of the semester.",
+      "cal": "2026-12-18",
+      "calEnd": "2026-12-18",
+      "calLabel": "Last day of the semester",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2026-12-21",
+      "when": "December 21, 2026 – January 4, 2027",
+      "title": "No school",
+      "text": "No school December 21, 2026 – January 4, 2027.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school December 21, 2026 – January 4, 2027.",
+      "cal": "2026-12-21",
+      "calEnd": "2027-01-04",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2027-01-18",
+      "when": "Monday, January 18, 2027",
+      "title": "No school",
+      "text": "No school.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school.",
+      "cal": "2027-01-18",
+      "calEnd": "2027-01-18",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2027-02-12",
+      "when": "February 12–15, 2027",
+      "title": "No school",
+      "text": "No school February 12–15, 2027.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school February 12–15, 2027.",
+      "cal": "2027-02-12",
+      "calEnd": "2027-02-15",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2027-03-12",
+      "when": "Friday, March 12, 2027",
+      "title": "End of quarter, 3 hour early out",
+      "text": "End of the quarter. School lets out 3 hours early.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "End of the quarter. School lets out 3 hours early.",
+      "cal": "2027-03-12",
+      "calEnd": "2027-03-12",
+      "calLabel": "End of quarter, 3 hour early out",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2027-03-15",
+      "when": "March 15–18, 2027",
+      "title": "Parent conferences",
+      "text": "Parent conferences March 15–18, 2027.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "Parent conferences March 15–18, 2027.",
+      "cal": "2027-03-15",
+      "calEnd": "2027-03-18",
+      "calLabel": "Parent conferences",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2027-03-19",
+      "when": "March 19–29, 2027",
+      "title": "No school",
+      "text": "No school March 19–29, 2027.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "No school March 19–29, 2027.",
+      "cal": "2027-03-19",
+      "calEnd": "2027-03-29",
+      "calLabel": "No school",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "school-2027-05-26",
+      "when": "Wednesday, May 26, 2027",
+      "title": "Last day of school, 3 hour early out",
+      "text": "Last day of school. School lets out 3 hours early.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "Last day of school. School lets out 3 hours early.",
+      "cal": "2027-05-26",
+      "calEnd": "2027-05-26",
+      "calLabel": "Last day of school, 3 hour early out",
+      "calTime": "",
+      "calNote": "",
+      "calLocation": ""
+    },
+    {
+      "id": "playing-test",
+      "when": "Due Thursday, December 17, 2026",
+      "title": "Optional playing test",
+      "text": "If you are happy with your grade, you do not need to do this.\n\nIf you want to raise your grade, record yourself on the concert music and email the file to Ms. Wootten. Say your name at the start of the recording, then play the excerpts. The test is worth 20 points.\n\nRecordings are due Thursday, December 17, at 11:59 PM. Late recordings will not be accepted.\n\nBand grades are 50 percent assessments, 25 percent performances, and 25 percent daily participation. Students must pass 6 of their 7 classes to stay eligible for band.",
+      "link": "https://docs.google.com/document/d/1yL3hlt5IGmkW6dh0UShKsNQBO0YtqhokAzF7vICjzUA/edit?usp=sharing",
+      "linkLabel": "Open the excerpts",
+      "onHome": true,
+      "homeText": "Optional. Email a recording to Ms. Wootten by Thursday, December 17, at 11:59 PM if you want to raise your grade.",
+      "cal": "2026-12-17",
+      "calLabel": "Optional playing test due",
+      "calTime": "11:59 PM",
+      "calNote": "Only if you want to raise your grade. Email a recording to Ms. Wootten. Late recordings are not accepted.",
+      "calLocation": ""
+    },
+    {
+      "id": "meeting-jan",
+      "when": "Monday, January 11, 2027",
+      "title": "Booster meeting",
+      "text": "Monday, January 11, 2027, at 5:30 PM in the band room.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "5:30 PM in the band room.",
+      "cal": "2027-01-11",
+      "calLabel": "Booster meeting",
+      "calTime": "5:30 PM",
+      "calLocation": "Band room",
+      "calNote": ""
+    },
+    {
+      "id": "meeting",
+      "when": "Monday, December 7, 2026",
+      "title": "Booster meeting",
+      "text": "The meeting was Monday, December 7, at 5:30 PM in the band room.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "It was 5:30 PM in the band room.",
+      "cal": "2026-12-07",
+      "calLabel": "Booster meeting",
+      "calTime": "5:30 PM",
+      "calLocation": "Band room",
+      "calNote": ""
+    },
+    {
+      "id": "district",
+      "when": "Saturday, December 12, 2026",
+      "title": "All-District concert bands",
+      "text": "All-district is an honor band for students who auditioned. Not every band student is in it. This is an all-day clinic and concert at Platte County High School. The concert is free.\n\nCall time is 7:30 AM in the Central band room. Students ride to Platte City and back. A parent may sign a student out with a teacher after the concert if the student is not riding the bus back.\n\nStudents named to the junior high, concert, or honor band rehearse during the day. Rehearsal clothes are casual. Middle school students bring nice dress clothes for the concert. High school students bring concert blacks to change into.\n\nLunch is at Pizza Shoppe. Bring $15 cash. Middle school students may not have time for dinner before warm-up. If there is time, bring money for dinner.\n\nThe concert starts at 5:30 PM with the junior high band, then the high school concert band, then the high school honor band. There is no set time for the high school concerts. Plan to arrive a little early. They are expected around 6:00 PM. The concert is expected to be full.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "Honor band for students who auditioned, not the whole band. All day at Platte County High School. Call time 7:30 AM. The concert is free.",
+      "cal": "2026-12-12",
+      "calLabel": "All-District Band Clinic and Concert",
+      "calNote": "",
+      "calTime": "All Day",
+      "calLocation": "Platte County HS"
+    },
+    {
+      "id": "winter",
+      "when": "Tuesday, December 15, 2026",
+      "title": "Central Bands Winter Concert",
+      "text": "7:00 PM in the CHS Auditorium. Wind Ensemble, Symphonic Band, and 7th and 8th grade are playing. This concert is required.\n\nHigh school students: be in the auditorium at 6:50 PM, in your seat, with your instrument and music. Wear concert blacks and black shoes.\n\nCookies after the concert.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "7:00 PM in the CHS Auditorium. High school call time is 6:50 PM. Wear concert blacks and black shoes.",
+      "cal": "2026-12-15",
+      "calLabel": "Central Bands Winter Concert",
+      "calNote": "High school call time is 6:50 PM in the auditorium, in your seat, with your instrument and music. Wear concert blacks and black shoes. Cookies after the concert.",
+      "calTime": "7:00 PM",
+      "calLocation": "CHS Auditorium"
+    },
+    {
+      "id": "jazz",
+      "when": "Thursday, December 17, 2026",
+      "title": "Winter Jazz Concert",
+      "text": "6:00 to 7:30 PM in the CHS Auditorium. Jazz Ensemble and Lab Band.\n\nCall time is 4:45 PM for Jazz Ensemble and 5:00 PM for Jazz Lab.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": true,
+      "homeText": "6:00 to 7:30 PM in the CHS Auditorium. Jazz Ensemble call time is 4:45 PM. Jazz Lab call time is 5:00 PM.",
+      "cal": "2026-12-17",
+      "calLabel": "Winter Jazz Concert",
+      "calNote": "Call time is 4:45 PM for Jazz Ensemble and 5:00 PM for Jazz Lab.",
+      "calTime": "6:00-7:30 PM",
+      "calLocation": "CHS Auditorium"
+    }
+  ],
+  "fundraisers": [
+    {
+      "id": "raiseright",
+      "when": "Ongoing",
+      "title": "RaiseRight",
+      "text": "Buy gift cards for stores, gas, and restaurants you already use. You pay the card amount and get the full card. The store sends part of that purchase to the band. Most stores send about 6 percent. Some send more.\n\nIt is free to join. There is nothing to sell, and it runs all year.",
+      "link": "https://www.raiseright.com/enroll/8J83VQV27D5Z",
+      "linkLabel": "Sign up for RaiseRight",
+      "image": "images/raiseright-logo.svg",
+      "imageKind": "logo",
+      "onHome": true,
+      "homeText": "Buy gift cards you already use. You get the full card. Most stores send about 6 percent to the band.",
+      "cal": "",
+      "calLabel": ""
+    },
+    {
+      "id": "chipotle",
+      "when": "Friday, January 8, 2027",
+      "title": "Chipotle",
+      "text": "Friday, January 8, 2027, from 4:00 PM to 8:00 PM at Chipotle, 715 N Belt Highway, St. Joseph, MO 64506. 25% of event sales come back to the boosters.\n\nOrder online for pickup and use code RVCR6D7, or show this flyer in the restaurant. Online orders count only for pickup at that Chipotle during those hours. Delivery orders and gift cards do not count. The event needs at least $150 in sales for the donation.",
+      "link": "",
+      "linkLabel": "",
+      "image": "images/chipotle.jpg",
+      "onHome": true,
+      "homeText": "4:00 to 8:00 PM at 715 N Belt Highway. Use code RVCR6D7 for pickup, or show the flyer.",
+      "cal": "2027-01-08",
+      "calLabel": "Chipotle",
+      "calTime": "4:00-8:00 PM",
+      "calLocation": "715 N Belt Highway, St. Joseph, MO 64506",
+      "calNote": ""
+    },
+    {
+      "id": "cookie",
+      "when": "February",
+      "title": "Country Cookie",
+      "text": "We will sell Country Cookie again in February. The date is not set yet.",
+      "link": "",
+      "linkLabel": "",
+      "image": "images/country-cookie-logo.png",
+      "imageKind": "logo",
+      "imageWide": true,
+      "onHome": false,
+      "homeText": "",
+      "cal": "",
+      "calLabel": ""
+    },
+    {
+      "id": "bags-2026",
+      "when": "September 27 through October 18, 2026",
+      "title": "Trash bags",
+      "text": "The trash bag sale ran September 27 through October 18, 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "September 27 through October 18, 2026.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "bundt-2026",
+      "when": "October 25 through November 13, 2026",
+      "title": "Nothing Bundt Cakes",
+      "text": "The Nothing Bundt Cakes sale ran October 25 through November 13, 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "October 25 through November 13, 2026.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "cookie-2026",
+      "when": "Monday, February 2, 2026",
+      "title": "Country Cookie",
+      "text": "The Valentine's Country Cookie sale was February 2, 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "Valentine's sale on February 2, 2026.",
+      "cal": "2026-02-02",
+      "calLabel": "Country Cookie",
+      "past": true
+    },
+    {
+      "id": "pizza",
+      "when": "June 2025 and January 2026",
+      "title": "Pizza Ranch",
+      "text": "Pizza Ranch fundraiser nights were held in June 2025 and January 2026.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "June 2025 and January 2026.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "chipotle-2025",
+      "when": "2025",
+      "title": "Chipotle",
+      "text": "A Chipotle night was held in 2025. The next one is January 8, 2027.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "Held in 2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "cfa",
+      "when": "Wednesday, November 5, 2025",
+      "title": "Chick-fil-A",
+      "text": "Community night at Chick-fil-A on November 5, 2025.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "November 5, 2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "popcorn",
+      "when": "Fall 2025",
+      "title": "Popcorn",
+      "text": "The popcorn sale was in fall 2025.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "Fall 2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "texas",
+      "when": "October 2025",
+      "title": "Texas Roadhouse",
+      "text": "Rolls and peanuts were sold in October 2025.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "October 2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "freddys",
+      "when": "2025",
+      "title": "Freddy's",
+      "text": "A Freddy's fundraiser was held in 2025.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "socks",
+      "when": "Fall 2025",
+      "title": "Super Socks",
+      "text": "The Super Socks sale was in fall 2025.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "Fall 2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "ymca",
+      "when": "Thursday, October 2, 2025",
+      "title": "YMCA raffle",
+      "text": "The YMCA raffle was October 2, 2025.",
+      "link": "",
+      "linkLabel": "",
+      "onHome": false,
+      "homeText": "October 2, 2025.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    },
+    {
+      "id": "baskin",
+      "when": "September 14 through October 4, 2026",
+      "title": "Baskin-Robbins",
+      "text": "Quarts for a Cause ran September 14 through October 4, 2026. Pickup was October 9 through October 16.",
+      "link": "https://baskinrobbins.bottle.com/b/13632357",
+      "linkLabel": "Baskin-Robbins page",
+      "onHome": false,
+      "homeText": "September 14 through October 4, 2026.",
+      "cal": "",
+      "calLabel": "",
+      "past": true
+    }
+  ],
+  "dates": [
+    {
+      "date": "2026-07-13",
+      "label": "Brass Impact",
+      "time": "5:00-11:00 PM",
+      "location": "Olathe, KS"
+    },
+    {
+      "date": "2026-07-23",
+      "label": "Leadership retreat",
+      "time": "10:00 AM-5:00 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-07-27",
+      "label": "New marchers",
+      "time": "8:00 AM-12:00 PM"
+    },
+    {
+      "date": "2026-07-27",
+      "label": "Drumline camp",
+      "time": "8:00 AM-3:00 PM"
+    },
+    {
+      "date": "2026-07-28",
+      "label": "Drumline camp",
+      "time": "8:00 AM-3:00 PM"
+    },
+    {
+      "date": "2026-07-28",
+      "label": "Fundamentals",
+      "time": "8:00 AM-2:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-07-29",
+      "label": "Drumline camp",
+      "time": "8:00 AM-3:00 PM"
+    },
+    {
+      "date": "2026-07-29",
+      "label": "Fundamentals",
+      "time": "8:00 AM-2:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-07-30",
+      "label": "Drumline camp",
+      "time": "8:00 AM-3:00 PM"
+    },
+    {
+      "date": "2026-07-30",
+      "label": "Fundamentals",
+      "time": "8:00 AM-2:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-08-03",
+      "label": "Band camp",
+      "time": "8:00 AM-5:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-08-04",
+      "label": "Band camp",
+      "time": "8:00 AM-5:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-08-05",
+      "label": "Band camp",
+      "time": "8:00 AM-5:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-08-06",
+      "label": "Band camp",
+      "time": "8:00 AM-5:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-08-07",
+      "label": "Band camp",
+      "time": "8:00 AM-5:00 PM",
+      "location": "Practice field and band room"
+    },
+    {
+      "date": "2026-08-07",
+      "label": "Parent preview",
+      "time": "5:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-08-11",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-08-13",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-08-18",
+      "label": "Rehearsal & pictures",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-08-20",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-08-25",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-08-27",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-08-28",
+      "label": "Home football",
+      "time": "5:00-10:00 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-01",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-03",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-09-09",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-10",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-09-15",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-09-17",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-18",
+      "label": "Home football",
+      "time": "5:00-10:00 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-22",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-24",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-09-25",
+      "label": "Home football",
+      "time": "5:00-10:00 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-09-26",
+      "label": "Carrollton festival",
+      "time": "All Day",
+      "location": "Carrollton High School"
+    },
+    {
+      "date": "2026-09-29",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-10-01",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-10-07",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-10-08",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-10-10",
+      "label": "Lee's Summit North",
+      "time": "All Day",
+      "location": "Lee's Summit North or Odessa"
+    },
+    {
+      "date": "2026-10-13",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-10-15",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-10-16",
+      "label": "Football light show",
+      "time": "5:00-10:00 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-10-17",
+      "label": "Cameron MarchFest",
+      "time": "All Day",
+      "location": "Cameron High School"
+    },
+    {
+      "date": "2026-10-20",
+      "label": "Drumline",
+      "time": "6:30-8:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-10-22",
+      "label": "Marching rehearsal",
+      "time": "6:30-8:30 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-10-24",
+      "label": "Macon competition",
+      "time": "All Day",
+      "location": "Macon, MO"
+    },
+    {
+      "date": "2026-10-29",
+      "label": "Placement auditions",
+      "time": "5:30-8:00 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-10-30",
+      "label": "Possible playoff",
+      "time": "5:00-10:00 PM",
+      "location": "Main field"
+    },
+    {
+      "date": "2026-11-07",
+      "label": "All-District auditions",
+      "time": "All Day",
+      "location": "CHS"
+    },
+    {
+      "date": "2026-11-11",
+      "label": "Veterans parade",
+      "time": "Time not set",
+      "location": "Downtown"
+    },
+    {
+      "date": "2026-11-18",
+      "label": "All-District jazz",
+      "time": "5:00-7:00 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-11-21",
+      "label": "Jazz clinic",
+      "time": "9:00 AM-6:30 PM",
+      "location": "MWSU"
+    },
+    {
+      "date": "2026-12-01",
+      "label": "7th grade rehearsal",
+      "time": "5:30-6:30 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2026-12-01",
+      "label": "8th grade rehearsal",
+      "time": "7:00-8:00 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2026-12-05",
+      "label": "All-State Band Auditions",
+      "note": "",
+      "time": "All Day",
+      "location": "Hickman High School"
+    },
+    {
+      "date": "2026-12-08",
+      "label": "Jazz Lab",
+      "note": "",
+      "time": "6:30 AM",
+      "location": ""
+    },
+    {
+      "date": "2026-12-08",
+      "label": "7th grade rehearsal",
+      "note": "",
+      "time": "5:30-6:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2026-12-08",
+      "label": "8th grade rehearsal",
+      "time": "7:00-8:00 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2026-12-10",
+      "label": "Jazz Lab",
+      "time": "6:30 AM"
+    },
+    {
+      "date": "2026-12-12",
+      "label": "All-District Band Clinic and Concert",
+      "note": "",
+      "time": "All Day",
+      "location": "Platte County HS"
+    },
+    {
+      "date": "2026-12-14",
+      "label": "Community Band Concert",
+      "time": "6:30 PM",
+      "location": "CHS Auditorium",
+      "note": ""
+    },
+    {
+      "date": "2026-12-15",
+      "label": "Jazz Lab",
+      "time": "6:30 AM"
+    },
+    {
+      "date": "2026-12-15",
+      "label": "Central Bands Winter Concert",
+      "note": "High school call time is 6:50 PM in the auditorium, in your seat, with your instrument and music. Wear concert blacks and black shoes. Cookies after the concert.",
+      "time": "7:00 PM",
+      "location": "CHS Auditorium"
+    },
+    {
+      "date": "2026-12-17",
+      "label": "Jazz Lab",
+      "time": "6:30 AM"
+    },
+    {
+      "date": "2026-12-17",
+      "label": "Optional playing test due",
+      "time": "11:59 PM",
+      "note": "Only if you want to raise your grade. Email a recording to Ms. Wootten. Late recordings are not accepted."
+    },
+    {
+      "date": "2026-12-17",
+      "label": "Winter Jazz Concert",
+      "note": "Call time is 4:45 PM for Jazz Ensemble and 5:00 PM for Jazz Lab.",
+      "time": "6:00-7:30 PM",
+      "location": "CHS Auditorium"
+    },
+    {
+      "date": "2027-01-11",
+      "label": "Booster meeting",
+      "time": "5:30 PM",
+      "location": "Band room"
+    },
+    {
+      "date": "2027-01-16",
+      "label": "Four-State Bands",
+      "time": "8:00 AM-5:00 PM",
+      "location": "Northwest Missouri State"
+    },
+    {
+      "date": "2027-01-27",
+      "label": "MMEA Conference",
+      "time": "All Day",
+      "location": "Tan-Tar-A"
+    },
+    {
+      "date": "2027-01-28",
+      "label": "MMEA Conference",
+      "time": "All Day",
+      "location": "Tan-Tar-A"
+    },
+    {
+      "date": "2027-01-29",
+      "label": "MMEA Conference",
+      "time": "All Day",
+      "location": "Tan-Tar-A"
+    },
+    {
+      "date": "2027-01-30",
+      "label": "MMEA Conference",
+      "time": "All Day",
+      "location": "Tan-Tar-A"
+    },
+    {
+      "date": "2027-02-25",
+      "label": "All-City pre-contest",
+      "time": "6:00-9:00 PM",
+      "location": "MWSU Potter Hall",
+      "note": "Required."
+    },
+    {
+      "date": "2027-03-12",
+      "label": "MSHSAA District Solo/Small Ensemble",
+      "time": "3:00-10:00 PM",
+      "location": "CHS, multiple classrooms"
+    },
+    {
+      "date": "2027-03-13",
+      "label": "MSHSAA District Solo/Small Ensemble",
+      "time": "7:00 AM-6:00 PM",
+      "location": "CHS, multiple classrooms"
+    },
+    {
+      "date": "2027-03-24",
+      "label": "MSHSAA State Large Group Contest",
+      "time": "Time not set",
+      "location": "Platte County High School",
+      "note": "Required."
+    },
+    {
+      "date": "2027-04-27",
+      "label": "6th/7th/8th Combined Rehearsals",
+      "time": "5:30-6:30 PM and 7:00-8:00 PM",
+      "location": "Band room, choir room, and main gym"
+    },
+    {
+      "date": "2027-05-01",
+      "label": "Solo/Small Ensemble State Festival",
+      "time": "All Day",
+      "location": "MIZZOU"
+    },
+    {
+      "date": "2027-05-04",
+      "label": "6th/7th/8th Combined Rehearsals",
+      "time": "5:30-6:30 PM and 7:00-8:00 PM",
+      "location": "Band room, choir room, and main gym"
+    },
+    {
+      "date": "2027-05-11",
+      "label": "Spring High School Band Concert",
+      "time": "6:30 PM",
+      "location": "CHS Auditorium"
+    },
+    {
+      "date": "2027-05-13",
+      "label": "6th/7th/8th Spring Band Concert",
+      "time": "7:00 PM",
+      "location": "CHS Main Gym"
+    },
+    {
+      "date": "2026-08-25",
+      "label": "First day of school",
+      "school": true
+    },
+    {
+      "date": "2026-09-07",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-09-18",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-10-23",
+      "label": "End of quarter, 3 hour early out",
+      "school": true
+    },
+    {
+      "date": "2026-10-26",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2026-10-27",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2026-10-28",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2026-10-29",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2026-10-30",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-11-02",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-11-25",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-11-26",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-11-27",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-18",
+      "label": "Last day of the semester",
+      "school": true
+    },
+    {
+      "date": "2026-12-21",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-22",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-23",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-24",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-25",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-28",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-29",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-30",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2026-12-31",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-01-01",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-01-04",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-01-18",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-02-12",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-02-15",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-03-12",
+      "label": "End of quarter, 3 hour early out",
+      "school": true
+    },
+    {
+      "date": "2027-03-15",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2027-03-16",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2027-03-17",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2027-03-18",
+      "label": "Parent conferences",
+      "school": true
+    },
+    {
+      "date": "2027-03-19",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-03-22",
+      "label": "No school",
+      "school": true,
+      "time": "",
+      "location": "",
+      "note": ""
+    },
+    {
+      "date": "2027-03-23",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-03-24",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-03-25",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-03-26",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-03-29",
+      "label": "No school",
+      "school": true
+    },
+    {
+      "date": "2027-05-26",
+      "label": "Last day of school, 3 hour early out",
+      "school": true
+    },
+    {
+      "date": "2027-03-01",
+      "label": "Community Band Rehearsal",
+      "time": "6:30-8:00 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2027-03-08",
+      "label": "Community Band",
+      "time": "6:30-8:00 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2027-03-22",
+      "label": "Community Band",
+      "time": "6:30-8:00 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2027-04-05",
+      "label": "Community Band",
+      "time": "6:30-8:00 PM",
+      "location": "Band room",
+      "note": ""
+    },
+    {
+      "date": "2027-04-12",
+      "label": "Community Band Concert",
+      "time": "TBD",
+      "location": "TBD",
+      "note": ""
+    },
+    {
+      "date": "2027-02-26",
+      "label": "Trivia Night",
+      "time": "4:30-8:30 PM",
+      "location": "CHS cafeteria",
+      "note": ""
+    }
+  ],
+  "panels": [
+    {
+      "id": "membership",
+      "title": "Booster membership",
+      "text": "Family membership is optional. You have to be a member to vote at booster meetings. It is paid on the band store.",
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "help",
+      "title": "Sign up to help",
+      "text": "Each event that needs help gets its own SignUpGenius. That can be food, uniforms, loading equipment, or a game. When that event is over, the sign-up comes down.\n\nNo volunteer sign-up is open right now.",
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "month",
+      "title": "This month",
+      "text": "",
+      "link": "",
+      "linkLabel": ""
+    },
+    {
+      "id": "facebook",
+      "title": "Facebook",
+      "text": "The band Facebook page is a private group. Answer the question to join.",
+      "link": "https://www.facebook.com/groups/1483247485289853",
+      "linkLabel": "Band Facebook page"
+    },
+    {
+      "id": "calendar",
+      "title": "Calendar",
+      "text": "Add the band dates to your phone from the calendar page. Google Calendar and Apple Calendar can both subscribe.",
+      "link": "https://centralbandboosters.org/calendar.html#subscribe",
+      "linkLabel": "Add the calendar"
+    },
+    {
+      "id": "store",
+      "title": "Band store",
+      "text": "The band store is closed right now. It is not open all the time. When there is something to buy or pay for, we open it. The link will be posted here and in the parent Facebook group.",
+      "link": "",
+      "linkLabel": ""
+    }
+  ],
+  "people": [
+    {
+      "id": "monica",
+      "name": "Monica Beyer",
+      "role": "Co-President"
+    },
+    {
+      "id": "susan",
+      "name": "Susan Harp",
+      "role": "Co-President"
+    },
+    {
+      "id": "erin",
+      "name": "Erin Lippincott",
+      "role": "Vice President"
+    },
+    {
+      "id": "jenni",
+      "name": "Jenni Vreeland",
+      "role": "Secretary"
+    },
+    {
+      "id": "hannah",
+      "name": "Hannah Kahre",
+      "role": "Treasurer"
+    },
+    {
+      "id": "jason",
+      "name": "Jason Davis",
+      "role": "Fundraising"
+    },
+    {
+      "id": "brewers",
+      "name": "Sarah and Jimmy Brewer",
+      "role": "Hospitality"
+    }
+  ],
+  "homeOrder": [
+    "meeting-jan",
+    "district",
+    "winter",
+    "jazz",
+    "chipotle",
+    "raiseright"
+  ],
+  "photos": [
+    {
+      "id": "banner",
+      "src": "images/banner.jpg",
+      "caption": "Blue and White Regiment"
+    },
+    {
+      "id": "mark",
+      "src": "images/central.png",
+      "caption": "Central High School"
+    },
+    {
+      "id": "regiment",
+      "src": "images/regiment.png",
+      "caption": "Blue and White Regiment logo"
+    }
+  ],
+  "directors": [
+    {
+      "id": "lynnea",
+      "name": "Lynnea Wootten",
+      "role": "",
+      "email": "LynneaWootten@sjsd.k12.mo.us"
+    },
+    {
+      "id": "chad",
+      "name": "Chad Lippincott",
+      "role": "",
+      "email": "ChadLippincott@sjsd.k12.mo.us"
+    },
+    {
+      "id": "alex",
+      "name": "Alex Caselman",
+      "role": "",
+      "email": "AlexCaselman@sjsd.k12.mo.us"
+    },
+    {
+      "id": "leah",
+      "name": "Leah Meek",
+      "role": "",
+      "email": "LeahMeek@sjsd.k12.mo.us"
+    }
+  ],
+  "emails": [
+    {
+      "id": "info",
+      "label": "Boosters",
+      "address": "info@centralbandboosters.org"
+    }
+  ],
+  "copy": {
+    "tagline": "Central High School · St. Joseph, Missouri",
+    "homeLine": "Parents who raise money, show up, and back the band.",
+    "about": "The CHS Band Boosters are parents and families who work together to raise money and support Marching Band, Concert Band, and Jazz.\n\nWhat band does\nMarching season runs from late summer through October. After that, students audition for a concert band. That placement is for the rest of the school year. Winter is concert season, and jazz has its own concert. Spring brings contests, a spring concert, jazz events, the Apple Blossom parade, and graduation. The dates are on the calendar, and they change every year.\n\nWhat the money does\nFunds come from family memberships and fundraisers through the year. Directors and members can ask the boosters to use that money for equipment, gear, and other band needs the school may not be able to provide. The money also helps with costs for trips, concerts, and the rest of the year. It supports the band program as a whole.\n\nWays to take part\n- Come to a booster meeting. You do not need to be on the board.\n- Join the parent Facebook group.\n- Come to the concerts, the games, the marching band competitions, and the other events.\n- Help at a game or a competition. That can be the field, the food, or loading equipment.\n- Feed students when the band is out all day.",
+    "concert": "Students wear concert black unless an update says otherwise.\nFamilies sit in the auditorium. Seats are not reserved.\nConcerts at Central are free.",
+    "facebookNote": "It is private. Answer the question to get in.",
+    "facebookUrl": "https://www.facebook.com/groups/1483247485289853",
+    "schoolName": "Central High School",
+    "schoolAddress": "2602 Edmond Street\nSaint Joseph, MO 64501",
+    "schoolUrl": "https://central.sjsd.k12.mo.us",
+    "boardNote": "New officers are voted on at the March meeting. Use the boosters email. Personal phone numbers are not listed here.",
+    "directorNote": "",
+    "calendarLine": "Blue is a band date. Gold is a St. Joseph School District date. A blue day with a gold bar has both a band date and a school date.",
+    "homeIntro": "The CHS Band Boosters are families who work together to raise money and support the Central bands. The money comes from memberships, fundraisers through the year, and the band store when it is open. It pays for trips, equipment, and other band needs the school district may not cover.",
+    "changesNote": "For same-day changes, check ParentSquare or the director's email. Those will not be posted on Facebook. If you are not getting director emails, email Lynnea Wootten at LynneaWootten@sjsd.k12.mo.us.",
+    "marching": "Marching season usually runs from late July through October.\n\nNew marchers and student leaders come in first. Then every marching student goes to band camp. Camp is required. The dates are posted on the calendar when they are set. Percussion also has drumline camp, and color guard has its own camp.\n\nAfter camp, the band rehearses on weekday evenings and plays at home football games. Competitions usually start in late September and go through October. Parents help at the games and competitions with the field, food, and loading equipment.\n\nOutside, the only shoes allowed are tennis shoes or marching shoes. Bring your instrument, music, a pencil, a hat or sunglasses, sunscreen, a refillable water bottle, and lunch.\n\nMissouri high school rules, called MSHSAA, require an up-to-date sports physical. A physical is good for two years. If you had one last year, it is still good. Upload it in Final Forms. That is the school’s online form site. Every student must be registered there.\n[Open FinalForms](https://sjsd-mo.finalforms.com/)\n[FinalForms instructions](https://central.sjsd.k12.mo.us/fs/resource-manager/view/01f81e04-cf01-4998-9c34-ebe9abeaaa8f)\n[MSHSAA physical form](https://www.mshsaa.org/resources/SportsMedicine/MSHSAA-PPE-MH-SSMB.pdf)\n",
+    "year": "Band is a full school year. Students have band during the school day. Most of the performances and extra rehearsals are after school, in the evening, or on a Saturday. The dates change every year. Follow the calendar on this site.\n\nThe year starts with marching season, from late summer through October. Camp, rehearsals, games, competitions, and what to bring are in Marching band season above.\n\nWhen marching season ends, students audition for a concert band spot. That placement is for the rest of the school year.\n\nWinter is concert season. Some students try out for all-district and all-state band. Those are extra honor groups with students from other schools. Not every student is in them. The whole band still plays a winter concert at Central. Students who make all-district spend a Saturday at a clinic and a concert. Jazz is a smaller group and has its own concert.\n\nSpring is contests and concerts. Students can play a solo or in a small group. The bands go to a large-group contest. There is a spring concert, jazz festivals, Night of Jazz, the Apple Blossom parade, and graduation. Middle school band students have evening rehearsals and their own concerts, and some of them play with the high school groups.\n\nYou do not need to memorize all of this. Join the parent Facebook group, add the calendar to your phone, and check the home page.\n\nEvery student needs an active Student Square account. That is how students get messages from the directors. They need it at competitions.",
+    "marchingMusic": ""
+  },
+  "newsletters": [
+    {
+      "id": "letter-2026-11",
+      "when": "November 2026",
+      "title": "November newsletter",
+      "link": "https://canva.link/th0zi41zvzdfay6"
+    },
+    {
+      "id": "letter-2026-09",
+      "when": "September 2026",
+      "title": "September newsletter",
+      "link": "https://canva.link/cki25bcm0t13vgo"
+    }
+  ],
+  "notes": [],
+  "bandFee": "35",
+  "membershipFee": "15"
+}
