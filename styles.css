@@ -513,6 +513,7 @@ footer a.director-tab {
   box-shadow: inset 0 0 0 2px var(--navy);
 }
 footer p { margin: 0 0 6px; }
+footer .footer-note { margin-top: 10px; max-width: 40rem; line-height: 1.4; }
 .edit-card, .key-box {
   background: var(--paper);
   border: 1px solid var(--line);
