@@ -637,7 +637,10 @@
     window.__chsFunds = funds;
     var marked = marks(data);
     var nextMeet = document.getElementById("next-meet");
-    if (nextMeet) {
+    if (nextMeet && nextMeet.closest("#home-announce")) {
+      nextMeet.hidden = true;
+      nextMeet.innerHTML = "";
+    } else if (nextMeet) {
       var meetToday = todayKey();
       var meetKeys = Object.keys(marked).filter(function (key) {
         return /^\d{4}-\d{2}-\d{2}$/.test(key) && key >= meetToday && /booster meeting/i.test(marked[key].label || "");
@@ -658,7 +661,24 @@
     var storeUrl = safeLink(data.storeUrl);
     var storeOpen = !!data.storeOpen && !!storeUrl;
     var zeffyOpen = document.getElementById("open-zeffy");
-    if (zeffyOpen && storeUrl) zeffyOpen.href = storeUrl;
+    document.querySelectorAll("a").forEach(function (link) {
+      var label = (link.textContent || "").replace(/\s+/g, " ").trim();
+      if (link !== zeffyOpen && label !== "Open Zeffy") return;
+      if (storeOpen && storeUrl) {
+        link.hidden = false;
+        link.href = storeUrl;
+        var closed = link.nextElementSibling;
+        if (closed && closed.classList.contains("zeffy-closed")) closed.remove();
+      } else {
+        link.hidden = true;
+        if (!link.nextElementSibling || !link.nextElementSibling.classList.contains("zeffy-closed")) {
+          var note = document.createElement("p");
+          note.className = "zeffy-closed";
+          note.textContent = "The band store on Zeffy is closed. The button stays hidden until that store is open.";
+          link.insertAdjacentElement("afterend", note);
+        }
+      }
+    });
     document.querySelectorAll("a.store").forEach(function (link) {
       link.setAttribute("href", "store.html");
       link.innerHTML = storeOpen ? 'Store <span class="store-word">open</span>' : 'Store <span class="store-word">closed</span>';
@@ -669,11 +689,10 @@
       var band = moneyAmount(data.bandFee, "35");
       var memberAmt = moneyAmount(data.membershipFee, "15");
       var payMail = boostersEmail(data);
-      var fee = "Every band student pays a $" + band + " band fee, including Color Guard. Pay the fee for each student. The show shirt is included. The fee also covers accessories, food, and other band costs. It is separate from school fees.";
-      var member = " The $" + memberAmt + " booster membership is optional. It is one payment for the family, and it lets you vote at booster meetings. It does not take the place of the band fee.";
-      var closed = " The band store is where both are paid. The store is closed right now, and no reopening date is set. Questions about paying go to " + payMail + ".";
-      var opened = " The band store is open. Pay the band fee for each student there. The optional family membership is paid there too.";
-      return fee + member + (open ? opened : closed);
+      var shortFee = "The student band fee is $" + band + " for each student. The $" + memberAmt + " family membership is optional.";
+      var closed = " The band store is closed right now.";
+      var opened = " The band store is open.";
+      return shortFee + (open ? opened : closed) + " Questions about paying go to " + payMail + ".";
     }
     var homeMember = document.getElementById("home-member");
     if (homeMember) {
@@ -695,6 +714,14 @@
     var storeNote = document.getElementById("store-note");
     if (storeNote) {
       storeNote.textContent = feeCopy(storeOpen);
+      var feeMore = document.getElementById("fee-more");
+      if (!feeMore) {
+        feeMore = document.createElement("p");
+        feeMore.id = "fee-more";
+        storeNote.insertAdjacentElement("afterend", feeMore);
+      }
+      var feeHref = /parents\.html/.test(location.pathname) ? "#fee-difference" : "parents.html#fee-difference";
+      feeMore.innerHTML = '<a href="' + feeHref + '">How the fees work</a>';
       var storeLink = document.getElementById("store-note-link");
       if (storeOpen) {
         if (!storeLink) {
@@ -931,7 +958,6 @@
             if (ev.school) return;
             var story = storyForHome(ev.href || "");
             var title = story ? story.title : eventName(ev.label || mark.label);
-            if (/booster meeting/i.test(title)) return;
             var href = ev.href || ("calendar.html?d=" + key);
             if (String(href).indexOf("news.html") === 0) href = "";
             var featured = group.start <= soonEnd ? " next-event" : "";
@@ -996,7 +1022,8 @@
     }
 
     var nextMeet = document.getElementById("next-meet");
-    if (nextMeet) {
+    if (nextMeet && nextMeet.closest("#home-announce")) nextMeet.hidden = true;
+    else if (nextMeet) {
       var meetKey = Object.keys(marked).filter(function (key) {
         return key >= todayKey() && marked[key] && /booster meeting/i.test(marked[key].label || "");
       }).sort()[0];
@@ -1385,14 +1412,14 @@
         }
         return '<section class="panel" id="' + esc(item.id) + '"><h2>' + esc(item.title) + "</h2>" +
           paragraphs(item.text) + linkHtml(item) +
-          (item.id === "help" ? '<p><a href="volunteers.html">Open the volunteer page</a></p><p><a href="https://www.signupgenius.com/register#/login" target="_blank" rel="noopener">Log in to SignUpGenius</a> for upcoming events or needs.</p>' : "") + "</section>";
+          (item.id === "help" ? '<p><a href="volunteers.html">Open the volunteer page</a></p><p><a href="https://www.signupgenius.com/register#/login" target="_blank" rel="noopener">Manage an existing sign-up</a></p>' : "") + "</section>";
       }).join("");
     }
     var storeSec = document.getElementById("store");
     if (storeSec) {
       var storeHead = storeSec.querySelector("h2");
       var storeTitle = storeHead ? storeHead.textContent : "Band store";
-      storeSec.innerHTML = "<h2>" + esc(storeTitle) + "</h2><p>" + esc(feeCopy(storeOpen)) + "</p><p><a href=\"store.html\">Open the store page</a></p>";
+      storeSec.innerHTML = "<h2>" + esc(storeTitle) + "</h2><p>" + esc(feeCopy(storeOpen)) + '</p><p><a href="#fee-difference">How the fees work</a></p><p><a href="store.html">Open the store page</a></p>';
     }
 
     var monthBox = document.getElementById("this-month");
@@ -1472,6 +1499,7 @@
       document.querySelectorAll("a.help-link").forEach(function (a) {
         var current = a.getAttribute("href") || "";
         if (!/signupgenius\.com/i.test(current)) return;
+        a.textContent = "Manage an existing sign-up";
         var href = safeLink(data.helpUrl);
         if (href) a.href = href;
       });
@@ -1504,7 +1532,7 @@
             (item.instructions ? paragraphs(item.instructions) : "") + button + cal + "</article>";
         }).join("");
       } else {
-        var body = helpPanel.text ? paragraphs(helpPanel.text) : "<p>No volunteer sign-up is open right now.</p>";
+        var body = helpPanel.text ? paragraphs(helpPanel.text) : "<p>No shifts are open right now. Check back here for the next sign-up.</p>";
         var button = signup ? '<p><a class="action solid" href="' + esc(signup) + '">Open the sign-up</a></p>' : "";
         volunteerBox.innerHTML = body + button;
       }

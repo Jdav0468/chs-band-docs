@@ -790,7 +790,8 @@
         timeInputs("day", item.time || "") +
         '<label>Place<input class="day-where" value="' + esc(item.location || "") + '" placeholder="Band room"></label>' +
         '<label>Note<input class="day-note" value="' + esc(item.note || "") + '"></label>' +
-        '<p class="mini"><button type="button" class="text-btn day-remove">Take this off the calendar</button></p>' +
+        '<p class="mini"><button type="button" class="text-btn day-remove">Take this event off</button></p>' +
+        '<p class="preview-note">Take this event off removes only this event from the editor. It is not public until you tap Save and publish. Other events that day stay.</p>' +
         '<details class="more-details"><summary>Move, copy, or repeat</summary>' +
         '<label>Date<input class="day-date" type="date" value="' + esc(item.oldDate) + '"></label>' +
         school +
