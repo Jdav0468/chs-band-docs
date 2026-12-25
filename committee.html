@@ -1063,8 +1063,8 @@
   <p><b>Where to find it.</b> Log in with <b>Committee login</b>. You land here.</p>
   <ol>
     <li>Read the card for the job. The buttons on that card are the ones to use.</li>
-    <li>Upcoming meetings has <b>Create an agenda</b>, <b>View saved agendas</b>, <b>Meeting notes</b>, <b>View saved meeting notes</b>, <b>Meeting sign-in</b>, <b>Motions and votes</b>, and <b>View saved votes</b>.</li>
-    <li>Fundraising has <b>Create a fundraising report</b>, <b>View saved fundraising reports</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. Zeffy holds fundraisers as well as the band store. The same buttons are under Fundraising in the menu.</li>
+    <li>Upcoming meetings has <b>Create an agenda</b>, <b>Meeting notes</b>, <b>Meeting sign-in</b>, and <b>Motions and votes</b>. Saved copies of those papers are only under <b>Documents</b>.</li>
+    <li>Fundraising has <b>Create a fundraising report</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. Saved fundraising reports are only under <b>Documents</b>. Zeffy holds fundraisers as well as the band store. The same buttons are under Fundraising in the menu.</li>
     <li>Director requests has <b>Manage Requests</b> for a committee member. <b>Send a request</b> is not the committee button.</li>
     <li>The other cards are Volunteers, Tasks, Private contacts, Treasurer, Documents saved here, and Recent website changes.</li>
     <li>The menu is a short list of headings. Click <b>Meetings</b>, <b>Financial</b>, <b>Fundraising</b>, <b>Documents</b>, <b>Website</b>, or <b>Administration</b> to see the buttons under that heading. Click the heading again to close it.</li>
@@ -1431,7 +1431,7 @@
   <p class="help-flag">PRIVATE – Committee and authorized directors only.</p>
   <p><b>What this is for.</b> The next officers should be able to find the records without a training session. Start with the Handoff page already saved in the committee papers, then use this list.</p>
   <ol>
-    <li>Open the menu, click <b>Administration</b>, then click <b>Handoff</b>. Read the printable checklist first. The boxes on that list are for a pen. A working copy is separate: it keeps the date, who finished each item, and when. Leave the domain renewal date, the officer, and where the notice is blank until you know them.</li>
+    <li>Open <b>Documents</b>, then <b>Handoff</b>. Read the printable checklist first. The boxes on that list are for a pen. A working copy is separate: it keeps the date, who finished each item, and when. Leave the domain renewal date, the officer, and where the notice is blank until you know them.</li>
     <li>Open <b>Website Help & Instructions</b> and print it with <b>Print or save as PDF</b>. Give that copy to the next committee.</li>
     <li>On the dashboard, read Open tasks and Director requests. Finish or reassign anything still open.</li>
     <li>Open <b>View Fundraising Summary</b>. Choose the school year you are leaving, then <b>All years</b> so you can see older reports are still there.</li>
@@ -4693,15 +4693,15 @@
         return '<button type="button" class="text-btn" data-desk-go="' + sheet + '" data-desk-part="' + part + '">' + label + "</button>";
       }
       article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-grid">'
-        + deskCard("card-meetings", "Upcoming meetings", "desk-meetings", deskBtn("Create an agenda", "meetings", "part-agenda") + deskBtn("View saved agendas", "files", "part-file-agenda") + deskBtn("Meeting notes", "meetings", "part-minutes") + deskBtn("View saved meeting notes", "files", "part-file-minutes") + deskBtn("Meeting sign-in", "meetings", "part-signin") + deskBtn("Motions and votes", "meetings", "part-votes") + deskBtn("View saved votes", "files", "part-file-votes"))
+        + deskCard("card-meetings", "Upcoming meetings", "desk-meetings", deskBtn("Create an agenda", "meetings", "part-agenda") + deskBtn("Meeting notes", "meetings", "part-minutes") + deskBtn("Meeting sign-in", "meetings", "part-signin") + deskBtn("Motions and votes", "meetings", "part-votes"))
         + deskCard("card-events", "Upcoming events", "desk-events", deskBtn("Add Event", "", "update-calendar") + deskBtn("Manage Calendar", "", "update-calendar"))
-        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Create a fundraising report", "meetings", "part-fundraiser") + deskBtn("View saved fundraising reports", "files", "part-file-fund") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener">Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
+        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Create a fundraising report", "meetings", "part-fundraiser") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener">Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
         + deskCard("card-deadlines", "Deadlines", "desk-deadlines", "")
         + deskCard("card-help", "Volunteers", "desk-help", deskBtn("Manage Volunteers", "", "update-work"))
         + deskCard("card-requests", "Director requests", "desk-requests", (loginRole === "director" ? '<a class="gold-btn" href="director.html#ask-boosters">Send a request</a>' : deskBtn("Manage Requests", "panel", "desk-request-tools")) + (loginRole === "director" ? deskBtn("Manage Requests", "panel", "desk-request-tools") : "") + '<button type="button" class="gold-btn js-save-desk" disabled>Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
         + deskCard("card-contacts", "Private contacts", "desk-contacts", '<button type="button" class="text-btn" data-desk-go="panel" data-desk-part="desk-contact-tools">Manage contacts</button><button type="button" class="gold-btn js-save-contacts">Save contacts</button>', '<div id="desk-contact-tools" class="desk-tools" hidden></div>')
         + deskCard("card-tasks", "Tasks", "desk-tasks", deskBtn("Add Task", "panel", "desk-task-tools") + deskBtn("Manage Tasks", "panel", "desk-task-tools") + '<button type="button" class="gold-btn js-save-desk" disabled>Save changes</button>', '<div id="desk-task-tools" class="desk-tools" hidden></div>')
-        + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Create a treasurer report", "meetings", "part-treasurer") + deskBtn("View saved treasurer reports", "files", "part-file-treasurer"))
+        + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Create a treasurer report", "meetings", "part-treasurer"))
         + deskCard("card-docs", "Documents saved here", "desk-docs", deskBtn("Open documents", "files", ""))
         + deskCard("card-site", "Recent website changes", "desk-site", deskBtn("Update public website", "", "update") + deskBtn("Preview public pages", "", "update"))
         + '</div><p id="desk-save-note" class="preview-note"></p>';
@@ -4785,7 +4785,7 @@
       box.querySelectorAll(".sheet-nav button").forEach(function (button) {
         if (button.getAttribute("data-parked") === "later" || button.hidden) return;
         var id = button.getAttribute("data-sheet") || "";
-        if (!id || id === "desk" || id === "meetings" || id === "password" || id === "website" || id === "files" || id === "home" || id === "find" || id === "list") return;
+        if (!id || id === "desk" || id === "meetings" || id === "password" || id === "website" || id === "files" || id === "home" || id === "find" || id === "list" || id === "bylaws" || id === "missouri" || id === "handoff" || id === "logins" || id === "irs") return;
         var label = button.textContent.replace(/\s+/g, " ").trim();
         var low = (label + " " + id).toLowerCase();
         var item = { label: label, sheet: id };
@@ -5607,6 +5607,13 @@
       article.querySelectorAll(".folder-part > h1").forEach(function (heading) {
         heading.classList.add("folder-title");
       });
+      var nav = article.querySelector(".folder-nav");
+      if (nav && !article.querySelector(".doc-once")) {
+        var once = document.createElement("div");
+        once.className = "folder-nav doc-once no-print";
+        once.innerHTML = '<button type="button" class="js-open-form" data-open-sheet="bylaws">By-laws</button><button type="button" class="js-open-form" data-open-sheet="missouri">Missouri filings</button><button type="button" class="js-open-form" data-open-sheet="handoff">Handoff</button><button type="button" class="js-open-form" data-open-sheet="logins">Logins</button>';
+        nav.insertAdjacentElement("afterend", once);
+      }
       var wrap = document.createElement("div");
       wrap.className = "doc-search no-print live-only";
       wrap.innerHTML = '<label>Search documents<input class="doc-filter" type="search" placeholder="EIN, votes, handoff, minutes"></label><p class="doc-empty" hidden>No matches found. <button type="button" class="text-btn doc-clear">Clear search</button></p><div class="doc-results" hidden></div>';
