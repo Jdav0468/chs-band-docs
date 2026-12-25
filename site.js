@@ -943,6 +943,7 @@
             var need = attendanceOf(ev, story);
             var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
             var spanPhase = phaseFromKeys(group.start, group.end);
+            if (spanPhase === "Upcoming") spanPhase = "";
             var phaseHtml = spanPhase ? '<span class="kicker ' + phaseClass(spanPhase) + '">' + esc(spanPhase) + "</span> " : "";
             var known = [title, when, ev.time, ev.location, story && story.when, story && story.calTime, story && story.calLocation];
             function actionHint(item) {
@@ -1007,9 +1008,10 @@
         var meetWhen = meetDay + ", " + MONTHS[Number(meetParts[1]) - 1] + " " + Number(meetParts[2]) + ", " + meetParts[0];
         var meetWhere = [meet.time, meet.location].filter(Boolean).join(" · ");
         var meetPhase = phaseFromKeys(meetKey, meetKey);
+        var meetMark = meetPhase && meetPhase !== "Upcoming" ? '<span class="kicker ' + phaseClass(meetPhase) + '">' + esc(meetPhase) + "</span> " : "";
         var meetHref = "calendar.html?d=" + meetKey;
         var meetTitle = eventName(meet.label) || "Next booster meeting";
-        nextMeet.innerHTML = '<p class="kicker"><span class="kicker ' + phaseClass(meetPhase) + '">' + esc(meetPhase) + "</span> " + esc(meetWhen) + '</p><h3><a href="' + esc(meetHref) + '">' + esc(meetTitle) + '</a></h3>' + (meetWhere ? '<p class="event-facts">' + esc(meetWhere) + "</p>" : "") + '<p><a class="action" href="' + esc(meetHref) + '">View details</a></p>';
+        nextMeet.innerHTML = '<p class="kicker">' + meetMark + esc(meetWhen) + '</p><h3><a href="' + esc(meetHref) + '">' + esc(meetTitle) + '</a></h3>' + (meetWhere ? '<p class="event-facts">' + esc(meetWhere) + "</p>" : "") + '<p><a class="action" href="' + esc(meetHref) + '">View details</a></p>';
       }
     }
 
