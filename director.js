@@ -207,12 +207,15 @@
       return '<div class="day-row" data-date="' + esc(item.date) + '" data-label="' + esc(item.label) + '">' +
         '<label>Date<input class="day-date" type="date" value="' + esc(item.date) + '"></label>' +
         '<label>What the calendar says<input class="day-name" value="' + esc(item.label) + '"></label>' +
-        '<p class="mini"><button type="button" class="gold-btn" data-save>Save this date</button> <button type="button" class="text-btn" data-remove>Take this off</button></p></div>';
+        '<p class="mini"><button type="button" class="gold-btn" data-save>Save this date</button> <button type="button" class="text-btn" data-remove>Take this event off</button></p><p class="preview-note">Save this date publishes this event on the public calendar. Take this event off removes only this event. Other events that day stay.</p></div>';
     }).join("");
+    var addNote = items.length
+      ? "Add it to this day publishes one more event on this date. It does not change the events already listed."
+      : "Add it to this day publishes one new event on this empty date. It does not change other dates.";
     return '<section class="key-box" id="day-edit"><h2>' + esc(weekday(pickedDay) + ", " + pretty(pickedDay)) + "</h2>" +
       (body || "<p>Nothing is on this day yet.</p>") +
       '<label>Add something on this day<input id="day-new" placeholder="Jazz Lab 6:30 AM"></label>' +
-      '<button type="button" class="gold-btn" id="day-add">Add it to this day</button></section>';
+      '<p class="preview-note">' + addNote + '</p><button type="button" class="gold-btn" id="day-add">Add it to this day</button></section>';
   }
   function draw() {
     var months = monthList();
@@ -806,7 +809,7 @@
     select.innerHTML = '<option value="">Do not email</option>' + mailChoices().map(function (item, index) {
       var label = item.name;
       if (item.role) label += ", " + item.role;
-      label += item.via === "boosters" ? " — boosters email" : " — " + item.address;
+      label += item.via === "boosters" ? " — shared boosters inbox" : " — direct email " + item.address;
       return '<option value="' + index + '" data-name="' + esc(item.name) + '" data-role="' + esc(item.role) + '" data-address="' + esc(item.address) + '" data-via="' + esc(item.via) + '">' + esc(label) + "</option>";
     }).join("");
     if (current) select.value = current;
@@ -1193,7 +1196,7 @@
   ["click", "keydown", "input", "touchstart"].forEach(function (type) {
     document.addEventListener(type, touchIdle, true);
   });
-  fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
+  fetch("updates.json?v=52", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     data = JSON.parse(text);
     if (!data.dates) data.dates = [];

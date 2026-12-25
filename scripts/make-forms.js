@@ -254,28 +254,36 @@ async function treasurer() {
   y -= 20;
   const detailH = linesHeight(2);
   for (let i = 1; i <= 4; i++) {
-    const cost = 16 + 24 + detailH + 16;
+    const cost = 120 + detailH;
     if (y - cost < 48) {
       ctx.page = ctx.pdf.addPage([612, 792]);
       y = 740;
     }
     label(ctx, "Item " + i, 48, y, 11);
-    y -= 18;
-    text(ctx, "item-" + i + "-what", 48, y - 18, 516, 18, 0, 10);
+    y -= 16;
+    label(ctx, "What happened", 48, y, 9);
+    y -= 16;
+    text(ctx, "item-" + i + "-what", 48, y - 18, 516, 18);
     y -= 24;
+    label(ctx, "Amount", 48, y, 9);
+    y -= 16;
     area(ctx, "item-" + i + "-detail", 48, y - detailH, 516, detailH);
     y -= detailH + 16;
   }
   for (let i = 1; i <= 2; i++) {
-    const cost = 16 + 24 + 40;
+    const cost = 120;
     if (y - cost < 48) {
       ctx.page = ctx.pdf.addPage([612, 792]);
       y = 740;
     }
     label(ctx, "Balance " + i, 48, y, 11);
-    y -= 18;
+    y -= 16;
+    label(ctx, "Account", 48, y, 9);
+    y -= 16;
     text(ctx, "balance-" + i + "-name", 48, y - 18, 516, 18);
-    y -= 26;
+    y -= 24;
+    label(ctx, "Amount", 48, y, 9);
+    y -= 16;
     text(ctx, "balance-" + i + "-amount", 48, y - 18, 200, 18);
     y -= 36;
   }
@@ -323,7 +331,7 @@ async function fundraiser() {
   y -= 8;
   for (let i = 1; i <= 3; i++) {
     y -= 26;
-    text(ctx, "product-" + i, 48, y, 240, 18, 20);
+    text(ctx, "product-" + i, 48, y, 240, 18, 40, 10);
     text(ctx, "price-" + i, 294, y, 98, 18);
     text(ctx, "vendor-" + i, 398, y, 98, 18);
     text(ctx, "qty-" + i, 502, y, 62, 18);

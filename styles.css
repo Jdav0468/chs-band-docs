@@ -232,6 +232,7 @@ button.share-fund, a.share-fund {
 #home-announce > .same-day,
 #home-announce > .more { grid-column: 1 / -1; margin-bottom: 0; }
 .announce-head > h2 { margin: 0; }
+.announce-head .next-meet[hidden] { display: none !important; }
 .announce-head .next-meet {
   margin: 0;
   min-width: 0;

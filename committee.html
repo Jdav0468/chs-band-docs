@@ -404,6 +404,9 @@
     @page { size: letter; margin: 0.35in; }
 
     .desk-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); column-gap: 18px; align-items: start; }
+    body:not(.desk-open) #desk-layout,
+    body:not(.desk-open) #desk-side,
+    body:not(.desk-open) #desk-menu { display: none !important; }
     body.easy button.desk-menu { display: none; margin: 0; }
     #desk-side {
       grid-column: 1;
@@ -622,7 +625,7 @@
     <section class="key-box" id="gate">
       <h1>Committee</h1>
       <p>Meetings, money, fundraising, documents, and the public pages. A director can use the director password.</p>
-      <p class="phone-add">On a phone, open this site in <b>Google Chrome</b>. Then use Chrome's menu and choose <b>Add to Home Screen</b>. Do not use Safari. The login stays the same.</p>
+      <p class="phone-add">Optional. On an iPhone, open this site in <b>Safari</b>, tap <b>Share</b>, then <b>Add to Home Screen</b>. On an Android phone, open this site in <b>Chrome</b>, open the Chrome menu, and choose <b>Add to Home Screen</b>. The login stays the same.</p>
       <label>Your name
         <input id="editor-name" autocomplete="name">
       </label>
@@ -643,7 +646,7 @@
       <label>Your name
         <input id="editor-name-save" autocomplete="name">
       </label>
-      <button class="gold-btn" id="logout-committee" type="button">Log out</button>
+      <button class="gold-btn" id="logout-committee" type="button" hidden>Log out</button>
       <button class="gold-btn" id="print-papers" type="button">Print or save as PDF</button>
       <button class="gold-btn" id="edit-paper" type="button">Edit document</button>
       <button class="gold-btn" id="save-papers" type="button">Save document</button>
@@ -655,7 +658,7 @@
         <input id="add-doc-file" type="file" accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" hidden>
       </span>
     </p>
-    <p class="no-print" id="file-help" hidden>Use the menu for a form, then use the save button on that form. Log out on a shared computer.</p>
+    <p class="no-print" id="file-help" hidden>Each form has one save button, such as Save treasurer report. Save document is only for a file you added. Neither one publishes the public website.</p>
     <p class="no-print" id="edit-help" hidden>Edit document is for a phone number or another line that is meant to be typed. The tax letter, the by-laws, and the Missouri papers stay as they are. On Logins, Add a row makes a blank line. To change a password, open the Change password tab.</p>
     <section class="key-box no-print" id="change-pw" hidden>
       <h2>Change password</h2>
@@ -1060,7 +1063,7 @@
   <ol>
     <li>Read the card for the job. The buttons on that card are the ones to use.</li>
     <li>Upcoming meetings has <b>Create an agenda</b>, <b>View saved agendas</b>, <b>Meeting notes</b>, <b>View saved meeting notes</b>, <b>Meeting sign-in</b>, <b>Motions and votes</b>, and <b>View saved votes</b>.</li>
-    <li>Fundraising has <b>Create a fundraising report</b>, <b>View saved fundraising reports</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, <b>Open RaiseRight</b>, and <b>Open Zeffy</b>. Zeffy is used for fundraisers, and for the band store when the store is open. The same two open buttons are under Fundraising in the menu.</li>
+    <li>Fundraising has <b>Create a fundraising report</b>, <b>View saved fundraising reports</b>, <b>View Fundraising Summary</b>, <b>Download Excel</b>, <b>Print</b>, and <b>Open RaiseRight</b>. <b>Open Zeffy</b> shows only while the band store is open. The same buttons are under Fundraising in the menu.</li>
     <li>Director requests has <b>Manage Requests</b> for a committee member. <b>Send a request</b> is not the committee button.</li>
     <li>The other cards are Volunteers, Tasks, Private contacts, Treasurer, Documents saved here, and Recent website changes.</li>
     <li>The menu is a short list of headings. Click <b>Meetings</b>, <b>Financial</b>, <b>Fundraising</b>, <b>Documents</b>, <b>Website</b>, or <b>Administration</b> to see the buttons under that heading. Click the heading again to close it.</li>
@@ -1076,7 +1079,9 @@
   <p><b>Where to find it.</b> <b>Directors login</b>.</p>
   <ol>
     <li>Click <b>Log in</b> after the password.</li>
-    <li>The main page shows <b>Send a request</b>, <b>Committee papers</b>, <b>Parent pages</b>, <b>Calendar</b>, and <b>Log out</b>.</li>
+    <li>The main page shows <b>Send a request</b>, <b>Committee papers</b>, <b>Edit public calendar & pages</b>, <b>Quick calendar edit</b>, and <b>Log out</b>.</li>
+    <li><b>Quick calendar edit</b> is on the Directors page. <b>Add it to this day</b> publishes one new event. <b>Save this date</b> publishes a change to an event already on that day. <b>Take this event off</b> removes only that event. Other events that day stay.</li>
+    <li><b>Edit public calendar & pages</b> opens the full editor. Those changes stay off the public site until <b>Save and publish</b>.</li>
     <li>Click <b>Send a request</b> only when you are ready to write one. <b>Back to the main page</b> closes the form.</li>
     <li>Your requests, under the form, shows the status after you send one. Refresh the page to see a status the committee just changed.</li>
     <li><b>Committee papers</b> opens the committee dashboard if you also have that password. A committee member still uses <b>Manage Requests</b> there.</li>
@@ -1111,7 +1116,7 @@
     <li>Put the time in <b>Starts</b> and <b>Ends</b>. Leave both empty for an all-day date. Leave <b>Ends</b> empty if you do not know when it ends.</li>
     <li>Type the Place. Type a Note for parents only if parents need one.</li>
     <li>Open <b>Call times, uniform, bus, and files</b> only if you need call times, a uniform, transportation, or a return time.</li>
-    <li>Click <b>Save and publish</b>. Parents see the date after that. This does not save a committee task or a director request.</li>
+    <li>Click <b>Save and publish</b>. Parents see the date after that. This does not save a committee task or a director request. <b>Quick calendar edit</b> on the Directors page is different: Save this date, Add it to this day, and Take this event off publish that one event immediately.</li>
     <li>To change a date, click that date under Change a date, or click the day on the month. Change the words, then click <b>Save and publish</b>.</li>
     <li>To remove it, click <b>Take this off the calendar</b>, then <b>Save and publish</b>.</li>
   </ol>
@@ -1146,7 +1151,7 @@
     <li>Click <b>Save and publish</b>.</li>
   </ol>
   <p><b>How to correct it.</b> Change the words and publish again. <b>Copy for another year</b> makes a new public card. It does not replace the older year. <b>Take this off</b> removes it after you publish.</p>
-  <p>The public Fundraising page also has <b>Open RaiseRight</b> and <b>Open Zeffy</b>. RaiseRight is the gift-card fundraiser. Zeffy is used for fundraisers, and for the band store when the store is open. Those buttons do not create a fundraising report, and they do not publish a new story.</p>
+  <p>The public Fundraising page has <b>Open RaiseRight</b>. <b>Open Zeffy</b> is hidden while the band store is closed. RaiseRight is the gift-card fundraiser. Those buttons do not create a fundraising report, and they do not publish a new story.</p>
   <p><b>Who can see it.</b> Visitors see the story after you publish. They do not see the money. Money stays in the fundraising report.</p>
 </details>
 
@@ -1180,7 +1185,7 @@
     <li>Click <b>Save and publish</b>. An open sign-up that has not expired shows on the public Volunteer page.</li>
     <li>To remove one, click <b>Take this off</b>, then <b>Save and publish</b>.</li>
   </ol>
-  <p>Parents can also use <b>Log in to SignUpGenius</b>. That link is on the Volunteer page, the Calendar page, the Parents page, and the home page. It opens the SignUpGenius login for upcoming events or needs. It does not publish this website.</p>
+  <p>Parents can also use <b>Manage an existing sign-up</b>. That link is on the Volunteer page, the Calendar page, the Parents page, and the home page. It opens SignUpGenius for a sign-up that already exists. It does not publish this website. When no shifts are open, the public page says to check back for the next sign-up.</p>
   <p><b>Who can see it.</b> Parents see it only after you publish, and only while it is Open and the end date has not passed. A filled or expired sign-up comes off the public page.</p>
 </details>
 
@@ -2093,7 +2098,7 @@
       addWriteTotal(box.querySelector("#part-fundraiser"), "Money left");
       trimNoteLines(box.querySelector("#part-treasurer"), 3);
       trimNoteLines(box.querySelector("#part-fundraiser"), 3);
-      ["part-signin", "part-agenda", "part-minutes", "part-treasurer", "part-fundraiser", "part-votes"].forEach(function (id) {
+      ["part-signin", "part-agenda", "part-minutes", "part-treasurer", "part-votes"].forEach(function (id) {
         var form = box.querySelector("#" + id);
         if (!form) return;
         form.classList.add("meet-sheet");
@@ -2219,7 +2224,7 @@
       }
       var treasurer = box.querySelector("#part-treasurer");
       if (treasurer) {
-        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + block("Report title", line("title", ' placeholder="October Treasurer Report"')) + '<p class="money-hint">Write what happened, then the amount. Leave a line blank if you do not need it.</p>' + [1, 2, 3, 4].map(function (n) { return block("Item " + n, line("item-" + n + "-what", ' placeholder="What happened"') + line("item-" + n + "-detail", ' placeholder="Amount"')); }).join("") + [1, 2].map(function (n) { return block("Balance " + n, line("balance-" + n + "-name", ' placeholder="Account and date"') + line("balance-" + n + "-amount", ' placeholder="Amount"')); }).join("") + block("Note", '<p class="money-hint">Checks that have not cleared go here.</p><textarea class="line long-text" name="note" rows="10"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
+        mount(treasurer, "Treasurer report", '<div class="clean-meta"><label class="clean-fact"><span>Date</span>' + line("date") + '</label><label class="clean-fact"><span>Prepared by</span>' + line("by") + "</label></div>" + block("Report title", line("title", ' placeholder="October Treasurer Report"')) + '<p class="money-hint">Write what happened, then the amount. Leave a line blank if you do not need it.</p>' + [1, 2, 3, 4].map(function (n) { return block("Item " + n, '<label class="form-field"><span class="form-label">What happened</span>' + line("item-" + n + "-what") + '</label><label class="form-field"><span class="form-label">Amount</span>' + line("item-" + n + "-detail") + "</label>"); }).join("") + [1, 2].map(function (n) { return block("Balance " + n, '<label class="form-field"><span class="form-label">Account</span>' + line("balance-" + n + "-name") + '</label><label class="form-field"><span class="form-label">Amount</span>' + line("balance-" + n + "-amount", ' inputmode="decimal"') + "</label>"); }).join("") + block("Note", '<p class="money-hint">Checks that have not cleared go here.</p><textarea class="line long-text" name="note" rows="10"></textarea>') + '<p class="clean-signoff"><span>Treasurer</span><i></i></p>');
         treasurer.querySelectorAll("button").forEach(function (btn) {
           var label = (btn.textContent || "").replace(/\s+/g, " ").trim();
           if (label === "Add money in" || label === "Add money out") btn.remove();
@@ -2227,7 +2232,7 @@
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
-        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span><p class="money-hint">By hand: net profit = gross revenue − total expenses. The total above uses that same math.</p>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Product details are optional. Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+        mount(fund, "Fundraising report", facts([["Date", "date"]], false) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span><p class="money-hint">By hand: net profit = gross revenue − total expenses. The total above uses that same math.</p>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Product details are optional. Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
       }
       var votes = box.querySelector("#part-votes");
       if (votes) {
@@ -2561,8 +2566,8 @@
         ["part-signin", "forms/meeting-sign-in.pdf?v=112", "Meeting-sign-in.pdf", "Meeting sign-in", "part-file-signin", "Sign-in sheets", "sign-in", "Save sign-in", "Meeting sign-in, then Save sign-in.", "Type the date, choose one kind of meeting, and type the names.", "View saved sign-in sheets"],
         ["part-agenda", "forms/agenda.pdf?v=112", "Agenda.pdf", "Agenda", "part-file-agenda", "Agendas", "agenda", "Save agenda", "Meetings, then Agenda, then Save agenda.", "Type the date, choose one kind of meeting, and type the agenda lines. If a line fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved agendas"],
         ["part-minutes", "forms/meeting-notes.pdf?v=112", "Meeting-notes.pdf", "Meeting notes", "part-file-minutes", "Minutes", "meeting notes", "Save meeting notes", "Meetings, then Meeting notes, then Save meeting notes.", "Type the date, choose one kind of meeting, and type the notes. If a note fills the printed box, finish it in the continuation area and keep any dollar amount.", "View saved meeting notes"],
-        ["part-treasurer", "forms/treasurer-report.pdf?v=114", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the report title, each item, the two balances, and any checks that have not cleared.", "View saved treasurer reports"],
-        ["part-fundraiser", "forms/fundraising-report.pdf?v=113", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
+        ["part-treasurer", "forms/treasurer-report.pdf?v=115", "Treasurer-report.pdf", "Treasurer report", "part-file-treasurer", "Treasurer reports", "treasurer report", "Save treasurer report", "Financial, then Treasurer, then Save treasurer report.", "Type the report title, each item, the two balances, and any checks that have not cleared.", "View saved treasurer reports"],
+        ["part-fundraiser", "forms/fundraising-report.pdf?v=115", "Fundraising-report.pdf", "Fundraising report", "part-file-fund", "Fundraising reports", "fundraiser report", "Save fundraising report", "Fundraising, then Fundraiser, then Save fundraising report.", "Type the gross revenue and the expenses. By hand, net profit = gross revenue − expenses. Product lines are optional for a restaurant night.", "View saved fundraising reports"],
         ["part-votes", "forms/votes.pdf?v=112", "Votes.pdf", "Votes", "part-file-votes", "Votes", "votes", "Save votes", "Meetings, then Motions and votes, then Save votes.", "Type the motion, who proposed it, who seconded it, votes for, votes against, abstentions, the result, and notes. If the motion fills the printed box, finish it in the continuation area and keep any dollar amount. You do not have to print and scan a vote.", "View saved votes"]
       ].forEach(function (item) {
         var part = box.querySelector("#" + item[0]);
@@ -4689,12 +4694,12 @@
       article.innerHTML = '<header class="desk-hello"><p class="desk-kicker">Central High School Band Boosters</p><h1 id="desk-hello">Committee dashboard</h1><p id="desk-who"></p></header><div class="desk-grid">'
         + deskCard("card-meetings", "Upcoming meetings", "desk-meetings", deskBtn("Create an agenda", "meetings", "part-agenda") + deskBtn("View saved agendas", "files", "part-file-agenda") + deskBtn("Meeting notes", "meetings", "part-minutes") + deskBtn("View saved meeting notes", "files", "part-file-minutes") + deskBtn("Meeting sign-in", "meetings", "part-signin") + deskBtn("Motions and votes", "meetings", "part-votes") + deskBtn("View saved votes", "files", "part-file-votes"))
         + deskCard("card-events", "Upcoming events", "desk-events", deskBtn("Add Event", "", "update-calendar") + deskBtn("Manage Calendar", "", "update-calendar"))
-        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Create a fundraising report", "meetings", "part-fundraiser") + deskBtn("View saved fundraising reports", "files", "part-file-fund") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener">Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
+        + deskCard("card-funds", "Fundraising", "desk-funds", deskBtn("Create a fundraising report", "meetings", "part-fundraiser") + deskBtn("View saved fundraising reports", "files", "part-file-fund") + deskBtn("View Fundraising Summary", "panel", "desk-fund-summary") + deskBtn("Download Excel", "excel", "funds") + deskBtn("Print", "print", "funds") + '<a class="gold-btn" href="https://www.raiseright.com/enroll/8J83VQV27D5Z" target="_blank" rel="noopener">Open RaiseRight</a><a class="gold-btn" id="desk-open-zeffy" href="https://www.zeffy.com/en-US/ticketing/chs-band-store" target="_blank" rel="noopener" hidden>Open Zeffy</a>', '<div id="desk-fund-summary" class="fund-summary" hidden></div>')
         + deskCard("card-deadlines", "Deadlines", "desk-deadlines", "")
         + deskCard("card-help", "Volunteers", "desk-help", deskBtn("Manage Volunteers", "", "update-work"))
-        + deskCard("card-requests", "Director requests", "desk-requests", (loginRole === "director" ? '<a class="gold-btn" href="director.html#ask-boosters">Send a request</a>' : deskBtn("Manage Requests", "panel", "desk-request-tools")) + (loginRole === "director" ? deskBtn("Manage Requests", "panel", "desk-request-tools") : "") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
+        + deskCard("card-requests", "Director requests", "desk-requests", (loginRole === "director" ? '<a class="gold-btn" href="director.html#ask-boosters">Send a request</a>' : deskBtn("Manage Requests", "panel", "desk-request-tools")) + (loginRole === "director" ? deskBtn("Manage Requests", "panel", "desk-request-tools") : "") + '<button type="button" class="gold-btn js-save-desk" disabled>Save changes</button>', '<div id="desk-request-tools" class="desk-tools" hidden></div>')
         + deskCard("card-contacts", "Private contacts", "desk-contacts", '<button type="button" class="text-btn" data-desk-go="panel" data-desk-part="desk-contact-tools">Manage contacts</button><button type="button" class="gold-btn js-save-contacts">Save contacts</button>', '<div id="desk-contact-tools" class="desk-tools" hidden></div>')
-        + deskCard("card-tasks", "Tasks", "desk-tasks", deskBtn("Add Task", "panel", "desk-task-tools") + deskBtn("Manage Tasks", "panel", "desk-task-tools") + '<button type="button" class="gold-btn js-save-desk">Save changes</button>', '<div id="desk-task-tools" class="desk-tools" hidden></div>')
+        + deskCard("card-tasks", "Tasks", "desk-tasks", deskBtn("Add Task", "panel", "desk-task-tools") + deskBtn("Manage Tasks", "panel", "desk-task-tools") + '<button type="button" class="gold-btn js-save-desk" disabled>Save changes</button>', '<div id="desk-task-tools" class="desk-tools" hidden></div>')
         + deskCard("card-money", "Treasurer", "desk-money", deskBtn("Create a treasurer report", "meetings", "part-treasurer") + deskBtn("View saved treasurer reports", "files", "part-file-treasurer"))
         + deskCard("card-docs", "Documents saved here", "desk-docs", deskBtn("Open documents", "files", ""))
         + deskCard("card-site", "Recent website changes", "desk-site", deskBtn("Update public website", "", "update") + deskBtn("Preview public pages", "", "update"))
@@ -4802,7 +4807,7 @@
       add("admin", { label: "Change password", sheet: "password" });
       add("admin", { label: "Log out", part: "logout" });
       add("fund", { label: "Open RaiseRight", href: "https://www.raiseright.com/enroll/8J83VQV27D5Z" });
-      add("fund", { label: "Open Zeffy", href: "https://www.zeffy.com/en-US/ticketing/chs-band-store" });
+      add("fund", { label: "Open Zeffy", href: "https://www.zeffy.com/en-US/ticketing/chs-band-store", hidden: true });
       var savedOpen = sideOpenSaved();
       var html = "";
       groups.forEach(function (group) {
@@ -4814,7 +4819,7 @@
         html += '<div class="side-items" id="side-items-' + escHtml(group.id) + '"' + (open ? "" : " hidden") + ">";
         group.items.forEach(function (item) {
           if (item.href) {
-            html += '<a class="side-out" href="' + escHtml(item.href) + '" target="_blank" rel="noopener">' + escHtml(item.label) + "</a>";
+            html += '<a class="side-out" href="' + escHtml(item.href) + '" target="_blank" rel="noopener"' + (item.hidden ? " hidden" : "") + ">" + escHtml(item.label) + "</a>";
             return;
           }
           html += '<button type="button" data-side-sheet="' + escHtml(item.sheet || "") + '" data-side-part="' + escHtml(item.part || "") + '">' + escHtml(item.label) + "</button>";
@@ -4904,7 +4909,7 @@
           ? "<p>Open treasurer report: " + escHtml(title) + ".</p>"
           : "<p>Open Treasurer to write the report: a title, the items, and the two balances.</p>";
       }
-      fetch("updates.json?v=51", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
+      fetch("updates.json?v=52", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
         paintPublicDesk(data || {});
       }).catch(function () {
         var events = document.getElementById("desk-events");
@@ -5286,6 +5291,14 @@
       sayPaper(message, !ok);
       if (ok) paintDesk();
     }
+    document.addEventListener("input", enableDeskSave);
+    document.addEventListener("change", enableDeskSave);
+    function enableDeskSave(event) {
+      var card = event.target.closest("#card-requests, #card-tasks");
+      if (!card) return;
+      var button = card.querySelector(".js-save-desk");
+      if (button) button.disabled = false;
+    }
     function contactCard(item) {
       var mail = item.email ? '<p><a href="mailto:' + escHtml(item.email) + '">' + escHtml(item.email) + "</a></p>" : "";
       var phoneHref = String(item.phone || "").replace(/[^\d+]/g, "");
@@ -5423,9 +5436,9 @@
       if (requestBox) {
         requestBox.innerHTML = openReqs.length ? listHtml(openReqs.map(function (item) {
           return escHtml((item.kind ? item.kind + ": " : "") + (item.title || "Request") + " · " + item.status + (item.who ? " · " + item.who : "") + (item.emailTo ? " · email " + item.emailTo : "") + (item.deadline ? " · needed " + item.deadline : ""));
-        })) : "<p>No open director request.</p>";
+        })) : "<p>No requests yet.</p>";
       }
-      if (requestTools) requestTools.innerHTML = (requests.length ? requests.map(requestCard).join("") : "<p>No director request has been saved.</p>");
+      if (requestTools) requestTools.innerHTML = requests.length ? requests.map(requestCard).join("") : "";
       paintContacts();
       var who = "";
       var nameBox = document.getElementById("editor-name-save") || document.getElementById("editor-name");
@@ -5551,9 +5564,16 @@
       }
       if (dueCard) dueCard.hidden = !deadlines.length;
       var zeffyDesk = document.getElementById("desk-open-zeffy");
-      if (zeffyDesk && data.storeUrl) zeffyDesk.href = data.storeUrl;
+      var zeffyOn = !!(data && data.storeOpen && data.storeUrl);
+      if (zeffyDesk) {
+        zeffyDesk.hidden = !zeffyOn;
+        if (zeffyOn) zeffyDesk.href = data.storeUrl;
+      }
       document.querySelectorAll("#desk-side a.side-out").forEach(function (link) {
-        if (/Open Zeffy/.test(link.textContent || "") && data.storeUrl) link.href = data.storeUrl;
+        if (/Open Zeffy/.test(link.textContent || "")) {
+          link.hidden = !zeffyOn;
+          if (zeffyOn) link.href = data.storeUrl;
+        }
       });
       var help = document.getElementById("desk-help");
       if (help) {
@@ -5562,8 +5582,8 @@
         });
         help.innerHTML = (jobs.length ? listHtml(jobs.map(function (item) {
           return escHtml((item.event || "Help") + (item.date ? " · " + spokenDay(item.date) : "") + (item.needed ? " · " + item.needed + " needed" : ""));
-        })) + '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "<p>No volunteer sign-up is open on this website.</p>") +
-          '<p><a href="https://www.signupgenius.com/register#/login" target="_blank" rel="noopener">Log in to SignUpGenius</a> for upcoming events or needs.</p>';
+        })) + '<p><a href="volunteers.html">Open the volunteer page</a></p>' : "<p>No shifts are open right now. Check back here for the next sign-up.</p>") +
+          '<p><a href="https://www.signupgenius.com/register#/login" target="_blank" rel="noopener">Manage an existing sign-up</a></p>';
       }
       paintDeskWork(data);
     }
@@ -5708,6 +5728,15 @@
           if (seen[key]) return false;
           seen[key] = true;
           return true;
+        });
+        var sameForm = {};
+        hits = hits.filter(function (hit) {
+          if (hit.file || !hit.part) return true;
+          var key = (hit.sheet || "") + "|" + hit.part;
+          var previous = sameForm[key];
+          if (!previous) { sameForm[key] = hit; return true; }
+          if (hit.title.length > previous.title.length) previous.title = hit.title;
+          return false;
         });
         hideDirectory();
         if (!hits.length && !guidance) {
@@ -6088,6 +6117,7 @@
         return;
       }
       if (event.target.closest(".js-save-contacts")) { saveContacts(); return; }
+      if (event.target.closest(".js-save-desk")) { saveDeskWork(); return; }
       var removeContact = event.target.closest(".js-remove-contact");
       if (removeContact) {
         var contactCard = removeContact.closest("[data-contact]");
