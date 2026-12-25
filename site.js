@@ -227,6 +227,7 @@
       ? '<p><button type="button" class="share-fund" data-share="' + esc(item.id) + '">Share this fundraiser</button></p>'
       : "";
     var phase = phaseOf(item);
+    if (phase === "Upcoming") phase = "";
     var phaseHtml = phase ? '<p class="kicker ' + phaseClass(phase) + '">' + esc(phase) + "</p>" : "";
     return '<article class="card" id="' + esc(item.id) + '">' +
       phaseHtml +
@@ -664,20 +665,10 @@
     document.querySelectorAll("a").forEach(function (link) {
       var label = (link.textContent || "").replace(/\s+/g, " ").trim();
       if (link !== zeffyOpen && label !== "Open Zeffy") return;
-      if (storeOpen && storeUrl) {
-        link.hidden = false;
-        link.href = storeUrl;
-        var closed = link.nextElementSibling;
-        if (closed && closed.classList.contains("zeffy-closed")) closed.remove();
-      } else {
-        link.hidden = true;
-        if (!link.nextElementSibling || !link.nextElementSibling.classList.contains("zeffy-closed")) {
-          var note = document.createElement("p");
-          note.className = "zeffy-closed";
-          note.textContent = "The band store on Zeffy is closed. The button stays hidden until that store is open.";
-          link.insertAdjacentElement("afterend", note);
-        }
-      }
+      link.hidden = false;
+      if (storeUrl) link.href = storeUrl;
+      var closed = link.nextElementSibling;
+      if (closed && closed.classList.contains("zeffy-closed")) closed.remove();
     });
     document.querySelectorAll("a.store").forEach(function (link) {
       link.setAttribute("href", "store.html");
@@ -785,7 +776,7 @@
           "<h3>" + esc(item.title) + "</h3>" + paragraphs(item.text) + linkHtml(item) + "</article>";
       }
       var items = (data.storeItems || []).filter(function (item) { return item.title || item.text; });
-      var pay = storeOpen && storeUrl ? '<p><a class="action solid" href="' + esc(storeUrl) + '">Open the band store</a></p>' : "";
+      var pay = storeUrl ? '<p><a class="action solid" href="' + esc(storeUrl) + '">' + (storeOpen ? "Open the band store" : "Open Zeffy") + "</a></p>" : "";
       var band = moneyAmount(data.bandFee, "35");
       var memberAmt = moneyAmount(data.membershipFee, "15");
       var payMail = boostersEmail(data);
@@ -1329,9 +1320,10 @@
         var item = storyById(id);
         if (item) {
           var past = happened(item);
-          var phase = phaseOf(item);
           var status = eventStatus({ label: (item.title || "") + " " + (item.calLabel || ""), note: item.calNote || "" });
-          var kicker = status || phase || "Event";
+          var phase = phaseOf(item);
+          if (phase === "Upcoming") phase = "";
+          var kicker = status || phase;
           var kickerClass = status ? "flag-bad" : phaseClass(phase);
           var need = attendanceOf({ label: item.calLabel, note: item.calNote, required: item.required, optional: item.optional }, item);
           var badge = need ? '<p class="attend ' + (need === "Required" ? "required" : "optional") + '">' + esc(need) + "</p>" : "";
@@ -1341,7 +1333,7 @@
           var write = trimKnown(item.text, known.concat([note]));
           var timeLabel = (item.calls && item.calls.length && item.calTime) ? "Performance" : "Time";
           box.hidden = false;
-          box.innerHTML = '<p class="kicker ' + kickerClass + '">' + esc(kicker) + "</p><h2>" + esc(item.title) + "</h2>" + badge +
+          box.innerHTML = (kicker ? '<p class="kicker ' + kickerClass + '">' + esc(kicker) + "</p>" : "") + "<h2>" + esc(item.title) + "</h2>" + badge +
             rows([["When", item.when], [timeLabel, item.calTime], ["Where", item.calLocation]]) +
             extraHtml(item) +
             (note ? paragraphs(note) : "") +
@@ -1365,6 +1357,7 @@
           var status = eventStatus(ev);
           var story = ev.href ? storyById(String(ev.href).split("#")[1] || "") : null;
           var phase = story ? phaseOf(story) : phaseFromKeys(day, day);
+          if (phase === "Upcoming") phase = "";
           var kicker = status || phase;
           var kickerClass = status ? "flag-bad" : phaseClass(phase);
           var need = attendanceOf(ev, story);
