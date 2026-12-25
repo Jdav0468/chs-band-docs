@@ -540,7 +540,7 @@
       return '<label>Time. Write it the way parents should read it.<input class="' + classPrefix + '-time" value="' + esc(time) + '" placeholder="5:30–6:30 PM and 7:00–8:00 PM"></label>';
     }
     return '<label>Starts<input class="' + classPrefix + '-start" type="time" value="' + esc(parts.start) + '"></label>' +
-      '<label>Ends. Leave this empty if you do not know when it ends.<input class="' + classPrefix + '-end" type="time" value="' + esc(parts.end) + '"></label>';
+      '<label>Ends<input class="' + classPrefix + '-end" type="time" value="' + esc(parts.end) + '"></label>';
   }
   function applyDayRow(rowEl) {
     var source = rowEl.getAttribute("data-source");
@@ -786,17 +786,20 @@
         ? '<label class="check"><input class="day-school" type="checkbox" checked> School district day, not a band event</label>'
         : "";
       return '<div class="day-row" data-source="' + esc(item.source) + '" data-id="' + esc(item.id || "") + '" data-old-date="' + esc(item.oldDate) + '" data-old-label="' + esc(item.oldLabel) + '" data-old-time="' + esc(item.time || "") + '">' +
-        '<label>Date<input class="day-date" type="date" value="' + esc(item.oldDate) + '"></label>' +
         '<label>Event name<input class="day-name" value="' + esc(item.show) + '"></label>' +
         timeInputs("day", item.time || "") +
         '<label>Place<input class="day-where" value="' + esc(item.location || "") + '" placeholder="Band room"></label>' +
-        '<label>Note for parents. Leave this empty if you do not need one.<input class="day-note" value="' + esc(item.note || "") + '"></label>' +
-        extraFields(item, "x") +
+        '<label>Note<input class="day-note" value="' + esc(item.note || "") + '"></label>' +
+        '<p class="mini"><button type="button" class="text-btn day-remove">Take this off the calendar</button></p>' +
+        '<details class="more-details"><summary>Move, copy, or repeat</summary>' +
+        '<label>Date<input class="day-date" type="date" value="' + esc(item.oldDate) + '"></label>' +
         school +
         '<label>Copy this event to<input class="day-copy" type="date"></label>' +
-        '<p class="mini"><button type="button" class="text-btn day-copy-go">Copy it</button> <button type="button" class="text-btn day-remove">Take this off the calendar</button></p>' +
+        '<p class="mini"><button type="button" class="text-btn day-copy-go">Copy it</button></p>' +
         '<label>Repeat every week until<input class="day-until" type="date"></label>' +
-        '<p class="mini"><button type="button" class="text-btn day-repeat">Add the weekly dates</button></p></div>';
+        '<p class="mini"><button type="button" class="text-btn day-repeat">Add the weekly dates</button></p></details>' +
+        extraFields(item, "x") +
+        "</div>";
     }).join("");
     return '<section class="key-box" id="day-edit"><h2>' + esc(spoken(pickedDay)) + "</h2>" +
       (rows || "<p>Nothing is on this day yet.</p>") +
@@ -804,18 +807,21 @@
       '<div id="day-more"' + (rows ? " hidden" : "") + ">" +
       '<label>Event name<input id="day-new" placeholder="Booster meeting"></label>' +
       '<label>Starts<input id="day-new-start" type="time"></label>' +
-      '<label>Ends. Leave this empty if you do not know when it ends.<input id="day-new-end" type="time"></label>' +
+      '<label>Ends<input id="day-new-end" type="time"></label>' +
       '<label>Place<input id="day-new-where" placeholder="Band room"></label>' +
-      '<label>Note for parents. Leave this empty if you do not need one.<input id="day-new-note"></label>' +
-      '<label class="check"><input id="day-new-school" type="checkbox"> This is a school district day, like no school. Leave it off for band events.</label>' +
+      '<label>Note<input id="day-new-note"></label>' +
+      '<details class="more-details"><summary>School day, repeat, and extra details</summary>' +
+      '<label class="check"><input id="day-new-school" type="checkbox"> This is a school district day, like no school.</label>' +
       extraFields({}, "x") +
-      '<label>Repeat every week until<input id="day-new-until" type="date"></label>' +
+      '<label>Repeat every week until<input id="day-new-until" type="date"></label></details>' +
       '<p class="preview-note">Then tap Save and publish.</p></div></section>';
   }
   function openDateBox() {
+    if (pickedDay) {
+      return '<p class="mini"><button type="button" class="text-btn" id="day-back">Choose a different date</button></p>';
+    }
     return '<section class="key-box" id="open-date"><h2>One date</h2>' +
-      '<p class="preview-note">Pick the day you want to add or change. The rest of the calendar stays below.</p>' +
-      '<label>Date<input id="open-date-input" type="date" value="' + esc(pickedDay || "") + '"></label>' +
+      '<label>Date<input id="open-date-input" type="date"></label>' +
       '<p><button type="button" class="gold-btn" id="open-date-go">Open this date</button></p></section>';
   }
   function openPickedDate(date) {
@@ -847,18 +853,13 @@
     (data.dates || []).forEach(function (item) { consider(item.date); });
     (data.news || []).forEach(function (item) { consider(item.cal); });
     (data.fundraisers || []).forEach(function (item) { consider(item.cal); });
-    var dates = Object.keys(keys).sort().slice(0, 8);
-    if (!dates.length) return '<section class="key-box"><h2>Change a date</h2><p>No band dates are left. Add one above.</p></section>';
+    var dates = Object.keys(keys).sort().slice(0, 5);
+    if (!dates.length) return '<section class="key-box"><h2>Coming up</h2><p>No band dates are left. Open a date above to add one.</p></section>';
     var buttons = dates.map(function (key) {
-      var line = keys[key].map(function (item) {
-        var bits = [item.show];
-        if (item.time && !/^(all day|tbd|time not set)$/i.test(item.time)) bits.push(item.time);
-        if (item.location && !/^(tbd|none|n\/a)$/i.test(String(item.location).trim())) bits.push(item.location);
-        return bits.join(", ");
-      }).join(" · ");
+      var line = keys[key].map(function (item) { return item.show; }).join(" · ");
       return '<button type="button" class="upcoming-day" data-date="' + esc(key) + '"><strong>' + esc(spoken(key)) + "</strong><span>" + esc(line) + "</span></button>";
     }).join("");
-    return '<section class="key-box"><h2>Change a date</h2><p class="preview-note">Tap the date. Change the words, then tap Save and publish. School days are on the month below.</p><div class="upcoming-list">' + buttons + "</div></section>";
+    return '<section class="key-box"><h2>Coming up</h2><div class="upcoming-list">' + buttons + "</div></section>";
   }
   function askBox() {
     return '<section class="key-box" id="ask-boosters"><h2>Ask the boosters</h2>' +
@@ -870,7 +871,7 @@
       '<label>Date<input id="quick-date" type="date"></label>' +
       '<label>Event name<input id="quick-name" placeholder="Central Bands Winter Concert"></label>' +
       '<label>Starts<input id="quick-start" type="time"></label>' +
-      '<label>Ends. Leave this empty if you do not know when it ends.<input id="quick-end" type="time"></label>' +
+      '<label>Ends<input id="quick-end" type="time"></label>' +
       '<label>Place<input id="quick-where" placeholder="CHS Auditorium"></label>' +
       '<label>Note for parents. Leave this empty if you do not need one.<input id="quick-note"></label>' +
       '<label class="check"><input id="quick-school" type="checkbox"> This is a school district day, like no school. Leave it off for band events.</label>' +
@@ -1152,7 +1153,7 @@
         '<article class="card live add-card" data-kind="director" data-id="new"><p class="preview-note">Add a director. Keep the lead director first.</p><label>Name<h3 contenteditable="true">Type the name</h3></label><label>Title. Leave this blank unless you need one.<p class="body" contenteditable="true"></p></label><label>School email<input class="f-link" value=""></label></article>' +
         (data.directors || []).map(function (item) { return liveCard(item, "director"); }).join("") + "</div>";
     } else {
-      body = openDateBox() + comingUpBox() + dayBox() + '<div id="month-fold">' + calendarBoard() + '<p class="preview-note">Gold days are school days, such as no school. Tap a day if you need it.</p>' + laterBox() + "</div>" + meetingBox() + askBox() + quickAddBox();
+      body = openDateBox() + (pickedDay ? dayBox() : comingUpBox() + '<details class="more-details" id="cal-tools"><summary>Show the month and other tools</summary>' + calendarBoard() + '<p class="preview-note">Gold days are school days, such as no school.</p>' + laterBox() + meetingBox() + askBox() + quickAddBox() + "</details>");
     }
     var storeBox = document.getElementById("store-switch");
     var lastChange = document.getElementById("last-change");
@@ -1702,6 +1703,12 @@
     var dayBtn = event.target.closest("button.day, button.upcoming-day");
     if (dayBtn && dayBtn.getAttribute("data-date")) {
       openPickedDate(dayBtn.getAttribute("data-date"));
+      return;
+    }
+    if (event.target.id === "day-back") {
+      readDayEditor();
+      pickedDay = "";
+      draw();
       return;
     }
     if (event.target.id === "open-date-go") {
