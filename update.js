@@ -1894,9 +1894,33 @@
   function hex(buf) {
     return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
   }
+  function lockEditor() {
+    if (editorDirty && !window.confirm("You have changes that are not published. Log out anyway?")) return;
+    try {
+      if (window.EditorLog && EditorLog.endSession) EditorLog.endSession();
+      localStorage.removeItem("chsband-edit-ok");
+    } catch (err) {}
+    if (window.EditorLog) EditorLog.setPassword("");
+    var ready = document.getElementById("ready");
+    var gate = document.getElementById("gate");
+    if (ready) ready.hidden = true;
+    if (gate) gate.hidden = false;
+    var out = document.getElementById("editor-logout");
+    if (out) out.hidden = true;
+    var pw = document.getElementById("gate-pw");
+    if (pw) pw.value = "";
+    var el = document.getElementById("gate-status");
+    if (el) {
+      el.textContent = "Signed out.";
+      el.className = "status";
+    }
+    clearDirty();
+  }
   function unlock(pw) {
     document.getElementById("gate").hidden = true;
     document.getElementById("ready").hidden = false;
+    var out = document.getElementById("editor-logout");
+    if (out) out.hidden = false;
     localStorage.setItem("chsband-edit-ok", "1");
     if (pw && window.EditorLog) EditorLog.setPassword(pw);
     if (window.EditorLog) {
@@ -1906,6 +1930,8 @@
     if (data.news) draw();
   }
   document.getElementById("preview").addEventListener("input", function () { markDirty(); });
+  var editorLogout = document.getElementById("editor-logout");
+  if (editorLogout) editorLogout.addEventListener("click", lockEditor);
   document.getElementById("store-open").addEventListener("change", function () {
     markDirty();
     var urlLabel = document.getElementById("store-url-label");
