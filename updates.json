@@ -320,7 +320,7 @@
       "id": "winter",
       "when": "Tuesday, December 15, 2026",
       "title": "Central Bands Winter Concert",
-      "text": "7:00 PM in the CHS Auditorium. Wind Ensemble, Symphonic Band, and 7th and 8th grade are playing. This concert is required.\n\nHigh school students: be in the auditorium at 6:50 PM, in your seat, with your instrument and music. Wear concert blacks and black shoes.\n\nCookies after the concert.",
+      "text": "7:00 PM in the CHS Auditorium. Wind Ensemble, Symphonic Band, and 7th and 8th grade are playing.\n\nHigh school students: be in the auditorium at 6:50 PM, in your seat, with your instrument and music. Wear concert blacks and black shoes.\n\nCookies after the concert.",
       "link": "",
       "linkLabel": "",
       "onHome": true,
@@ -860,15 +860,8 @@
     },
     {
       "date": "2026-12-01",
-      "label": "7th grade rehearsal",
-      "time": "5:30-6:30 PM",
-      "location": "Band room",
-      "note": ""
-    },
-    {
-      "date": "2026-12-01",
-      "label": "8th grade rehearsal",
-      "time": "7:00-8:00 PM",
+      "label": "7th/8th combined rehearsals",
+      "time": "5:30-6:30 PM and 7:00-8:30 PM",
       "location": "Band room",
       "note": ""
     },
@@ -888,17 +881,10 @@
     },
     {
       "date": "2026-12-08",
-      "label": "7th grade rehearsal",
+      "label": "7th/8th combined rehearsals",
       "note": "",
-      "time": "5:30-6:30 PM",
+      "time": "5:30-6:30 PM and 7:00-8:30 PM",
       "location": "Band room"
-    },
-    {
-      "date": "2026-12-08",
-      "label": "8th grade rehearsal",
-      "time": "7:00-8:00 PM",
-      "location": "Band room",
-      "note": ""
     },
     {
       "date": "2026-12-10",
@@ -976,32 +962,36 @@
       "date": "2027-01-27",
       "label": "MMEA Conference",
       "time": "All Day",
-      "location": "Tan-Tar-A"
+      "location": "Tan-Tar-A",
+      "note": "All-state choir, band, and jazz band."
     },
     {
       "date": "2027-01-28",
       "label": "MMEA Conference",
       "time": "All Day",
-      "location": "Tan-Tar-A"
+      "location": "Tan-Tar-A",
+      "note": "All-state choir, band, and jazz band."
     },
     {
       "date": "2027-01-29",
       "label": "MMEA Conference",
       "time": "All Day",
-      "location": "Tan-Tar-A"
+      "location": "Tan-Tar-A",
+      "note": "All-state choir, band, and jazz band."
     },
     {
       "date": "2027-01-30",
       "label": "MMEA Conference",
       "time": "All Day",
-      "location": "Tan-Tar-A"
+      "location": "Tan-Tar-A",
+      "note": "All-state choir, band, and jazz band."
     },
     {
       "date": "2027-02-25",
       "label": "All-City pre-contest",
       "time": "6:00-9:00 PM",
       "location": "MWSU Potter Hall",
-      "note": "Required."
+      "note": ""
     },
     {
       "date": "2027-03-12",
@@ -1017,15 +1007,15 @@
     },
     {
       "date": "2027-03-24",
-      "label": "MSHSAA State Large Group Contest",
+      "label": "Band Large Ensemble Festival",
       "time": "Time not set",
       "location": "Platte County High School",
-      "note": "Required."
+      "note": ""
     },
     {
       "date": "2027-04-27",
       "label": "6th/7th/8th Combined Rehearsals",
-      "time": "5:30-6:30 PM and 7:00-8:00 PM",
+      "time": "5:30-6:30 PM and 7:00-8:30 PM",
       "location": "Band room, choir room, and main gym"
     },
     {
@@ -1037,7 +1027,7 @@
     {
       "date": "2027-05-04",
       "label": "6th/7th/8th Combined Rehearsals",
-      "time": "5:30-6:30 PM and 7:00-8:00 PM",
+      "time": "5:30-6:30 PM and 7:00-8:30 PM",
       "location": "Band room, choir room, and main gym"
     },
     {

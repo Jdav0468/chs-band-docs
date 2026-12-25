@@ -1196,7 +1196,7 @@
   ["click", "keydown", "input", "touchstart"].forEach(function (type) {
     document.addEventListener(type, touchIdle, true);
   });
-  fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
+  fetch("updates.json?v=52", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     data = JSON.parse(text);
     if (!data.dates) data.dates = [];

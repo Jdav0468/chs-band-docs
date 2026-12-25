@@ -613,7 +613,7 @@ UID:2026-12-01-chs-band-7th-grade-rehearsal@centralbandboosters.org
 DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20261201T173000
 DTEND;TZID=America/Chicago:20261201T183000
-SUMMARY:CHS Band: 7th grade rehearsal
+SUMMARY:CHS Band: 7th/8th combined rehearsals
 LOCATION:Band room
 URL:https://centralbandboosters.org/calendar.html?d=2026-12-01
 END:VEVENT
@@ -621,8 +621,8 @@ BEGIN:VEVENT
 UID:2026-12-01-chs-band-8th-grade-rehearsal@centralbandboosters.org
 DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20261201T190000
-DTEND;TZID=America/Chicago:20261201T200000
-SUMMARY:CHS Band: 8th grade rehearsal
+DTEND;TZID=America/Chicago:20261201T203000
+SUMMARY:CHS Band: 7th/8th combined rehearsals
 LOCATION:Band room
 URL:https://centralbandboosters.org/calendar.html?d=2026-12-01
 END:VEVENT
@@ -649,7 +649,7 @@ UID:2026-12-08-chs-band-7th-grade-rehearsal@centralbandboosters.org
 DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20261208T173000
 DTEND;TZID=America/Chicago:20261208T183000
-SUMMARY:CHS Band: 7th grade rehearsal
+SUMMARY:CHS Band: 7th/8th combined rehearsals
 LOCATION:Band room
 URL:https://centralbandboosters.org/calendar.html?d=2026-12-08
 END:VEVENT
@@ -657,8 +657,8 @@ BEGIN:VEVENT
 UID:2026-12-08-chs-band-8th-grade-rehearsal@centralbandboosters.org
 DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20261208T190000
-DTEND;TZID=America/Chicago:20261208T200000
-SUMMARY:CHS Band: 8th grade rehearsal
+DTEND;TZID=America/Chicago:20261208T203000
+SUMMARY:CHS Band: 7th/8th combined rehearsals
 LOCATION:Band room
 URL:https://centralbandboosters.org/calendar.html?d=2026-12-08
 END:VEVENT
@@ -886,6 +886,7 @@ DTSTART;VALUE=DATE:20270127
 DTEND;VALUE=DATE:20270128
 SUMMARY:CHS Band: MMEA Conference
 LOCATION:Tan-Tar-A
+DESCRIPTION:All-state choir, band, and jazz band.
 URL:https://centralbandboosters.org/calendar.html?d=2027-01-27
 END:VEVENT
 BEGIN:VEVENT
@@ -895,6 +896,7 @@ DTSTART;VALUE=DATE:20270128
 DTEND;VALUE=DATE:20270129
 SUMMARY:CHS Band: MMEA Conference
 LOCATION:Tan-Tar-A
+DESCRIPTION:All-state choir, band, and jazz band.
 URL:https://centralbandboosters.org/calendar.html?d=2027-01-28
 END:VEVENT
 BEGIN:VEVENT
@@ -904,6 +906,7 @@ DTSTART;VALUE=DATE:20270129
 DTEND;VALUE=DATE:20270130
 SUMMARY:CHS Band: MMEA Conference
 LOCATION:Tan-Tar-A
+DESCRIPTION:All-state choir, band, and jazz band.
 URL:https://centralbandboosters.org/calendar.html?d=2027-01-29
 END:VEVENT
 BEGIN:VEVENT
@@ -913,6 +916,7 @@ DTSTART;VALUE=DATE:20270130
 DTEND;VALUE=DATE:20270131
 SUMMARY:CHS Band: MMEA Conference
 LOCATION:Tan-Tar-A
+DESCRIPTION:All-state choir, band, and jazz band.
 URL:https://centralbandboosters.org/calendar.html?d=2027-01-30
 END:VEVENT
 BEGIN:VEVENT
@@ -939,7 +943,6 @@ DTSTART;TZID=America/Chicago:20270225T180000
 DTEND;TZID=America/Chicago:20270225T210000
 SUMMARY:CHS Band: All-City pre-contest
 LOCATION:MWSU Potter Hall
-DESCRIPTION:Required.
 URL:https://centralbandboosters.org/calendar.html?d=2027-02-25
 END:VEVENT
 BEGIN:VEVENT
@@ -1072,9 +1075,8 @@ UID:2027-03-24-chs-band-mshsaa-state-large-group-contest@centralbandbooster
 DTSTAMP:20261225T140723Z
 DTSTART;VALUE=DATE:20270324
 DTEND;VALUE=DATE:20270325
-SUMMARY:CHS Band: MSHSAA State Large Group Contest
+SUMMARY:CHS Band: Band Large Ensemble Festival
 LOCATION:Platte County High School
-DESCRIPTION:Required.
 URL:https://centralbandboosters.org/calendar.html?d=2027-03-24
 END:VEVENT
 BEGIN:VEVENT
@@ -1141,7 +1143,7 @@ UID:2027-04-27-chs-band-6th-7th-8th-combined-rehearsals-2@centralbandbooste
  rs.org
 DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20270427T190000
-DTEND;TZID=America/Chicago:20270427T200000
+DTEND;TZID=America/Chicago:20270427T203000
 SUMMARY:CHS Band: 6th/7th/8th Combined Rehearsals
 LOCATION:Band room\, choir room\, and main gym
 URL:https://centralbandboosters.org/calendar.html?d=2027-04-27
@@ -1171,7 +1173,7 @@ UID:2027-05-04-chs-band-6th-7th-8th-combined-rehearsals-2@centralbandbooste
  rs.org
 DTSTAMP:20261225T140723Z
 DTSTART;TZID=America/Chicago:20270504T190000
-DTEND;TZID=America/Chicago:20270504T200000
+DTEND;TZID=America/Chicago:20270504T203000
 SUMMARY:CHS Band: 6th/7th/8th Combined Rehearsals
 LOCATION:Band room\, choir room\, and main gym
 URL:https://centralbandboosters.org/calendar.html?d=2027-05-04

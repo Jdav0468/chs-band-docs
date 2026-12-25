@@ -1701,7 +1701,7 @@
     paint(staged);
     openLinkedDetails();
   } else {
-    fetch("updates.json?v=50", { cache: "no-store" })
+    fetch("updates.json?v=52", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) { paint(data); openLinkedDetails(); })
       .catch(function () { openLinkedDetails(); });

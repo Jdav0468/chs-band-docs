@@ -2098,7 +2098,7 @@
       addWriteTotal(box.querySelector("#part-fundraiser"), "Money left");
       trimNoteLines(box.querySelector("#part-treasurer"), 3);
       trimNoteLines(box.querySelector("#part-fundraiser"), 3);
-      ["part-signin", "part-agenda", "part-minutes", "part-treasurer", "part-fundraiser", "part-votes"].forEach(function (id) {
+      ["part-signin", "part-agenda", "part-minutes", "part-treasurer", "part-votes"].forEach(function (id) {
         var form = box.querySelector("#" + id);
         if (!form) return;
         form.classList.add("meet-sheet");
@@ -2232,7 +2232,7 @@
       }
       var fund = box.querySelector("#part-fundraiser");
       if (fund) {
-        mount(fund, "Fundraising report", facts([["Date", "date"]]) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span><p class="money-hint">By hand: net profit = gross revenue − total expenses. The total above uses that same math.</p>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Product details are optional. Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
+        mount(fund, "Fundraising report", facts([["Date", "date"]], false) + block("Fundraiser name", line("name")) + block("Gross revenue", line("came", ' inputmode="decimal"')) + block("Total expenses", line("cost", ' inputmode="decimal"')) + block("Net profit", '<b data-total="left">$0.00</b><span id="fund-pct"></span><p class="money-hint">By hand: net profit = gross revenue − total expenses. The total above uses that same math.</p>') + block("Where the profit goes", line("goes")) + '<section class="money-card" id="product-card"><h2>Products</h2><p class="money-hint" id="product-total">Product details are optional. Leave this blank for a restaurant night. These lines stay on this report. They are not added to the treasurer report.</p><div id="product-rows"><div class="product-row" data-product><input class="line" data-field="item" placeholder="Product" autocomplete="off"><input class="line" data-field="price" inputmode="decimal" placeholder="Selling price" autocomplete="off"><input class="line" data-field="vendor" inputmode="decimal" placeholder="Vendor cost" autocomplete="off"><input class="line" data-field="qty" inputmode="decimal" placeholder="Quantity" autocomplete="off"></div></div><p class="no-print"><button type="button" class="gold-btn" id="add-product">Add a product</button></p></section>' + block("Note", '<textarea class="line long-text" name="note" rows="3"></textarea><p class="motion-warn" hidden>This text does not fit in the box. The full text prints in the continuation area.</p><p class="print-continue"></p>') + '<p class="clean-signoff"><span>Signed</span><i></i></p>');
       }
       var votes = box.querySelector("#part-votes");
       if (votes) {
@@ -4909,7 +4909,7 @@
           ? "<p>Open treasurer report: " + escHtml(title) + ".</p>"
           : "<p>Open Treasurer to write the report: a title, the items, and the two balances.</p>";
       }
-      fetch("updates.json?v=51", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
+      fetch("updates.json?v=52", { cache: "no-store" }).then(function (res) { return res.json(); }).then(function (data) {
         paintPublicDesk(data || {});
       }).catch(function () {
         var events = document.getElementById("desk-events");

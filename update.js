@@ -2044,7 +2044,7 @@
       say("No previous copy is stored yet. One is kept the next time you publish.", true);
     });
   });
-  fetch("updates.json?v=50", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
+  fetch("updates.json?v=52", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     loadedText = text;
     var json = JSON.parse(text);
