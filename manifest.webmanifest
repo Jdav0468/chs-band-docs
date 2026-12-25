@@ -1,0 +1,29 @@
+{
+  "name": "CHS Band Boosters",
+  "short_name": "CHS Boosters",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#002892",
+  "theme_color": "#002892",
+  "icons": [
+    {
+      "src": "/images/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
