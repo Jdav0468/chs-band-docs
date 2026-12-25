@@ -300,8 +300,9 @@
     }
     if (data && data.dates) draw();
     loadDirectorRequests();
+    touchIdle();
   }
-  function lockDirector() {
+  function lockDirector(message) {
     try {
       if (window.EditorLog) EditorLog.endSession();
       localStorage.removeItem("chsband-director-ok");
@@ -315,7 +316,7 @@
     if (pw) pw.value = "";
     var el = document.getElementById("gate-status");
     if (el) {
-      el.textContent = "Signed out.";
+      el.textContent = message || "Signed out.";
       el.className = "status";
     }
     window.scrollTo(0, 0);
@@ -1180,6 +1181,18 @@
     });
   }
   resumeDirector();
+  var idleTimer = 0;
+  function touchIdle() {
+    if (idleTimer) clearTimeout(idleTimer);
+    var gate = document.getElementById("gate");
+    if (!gate || !gate.hidden) return;
+    idleTimer = setTimeout(function () {
+      lockDirector("Signed out after 5 minutes. Log in again.");
+    }, 5 * 60 * 1000);
+  }
+  ["click", "keydown", "input", "touchstart"].forEach(function (type) {
+    document.addEventListener(type, touchIdle, true);
+  });
   fetch("updates.json?v=46", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (text) {
     loadedCanon = canon(text);
     data = JSON.parse(text);

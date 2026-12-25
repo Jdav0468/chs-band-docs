@@ -161,7 +161,7 @@
   var SAVE_URL = "https://chs-band-save.netlify.app/.netlify/functions/save";
   var PWKEY = "chsband-edit-pw";
   var TOUCH = "chsband-session-at";
-  var SESSION_MS = 20 * 60 * 1000;
+  var SESSION_MS = 5 * 60 * 1000;
   function setPassword(value) {
     try {
       sessionStorage.setItem(PWKEY, String(value || ""));
