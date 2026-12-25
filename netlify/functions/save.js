@@ -1,7 +1,7 @@
 var crypto = require("crypto");
 
 var REPO = "chsbandboosters/chs-band-boosters";
-var ALLOW = /^(updates\.json|band-calendar\.ics|last-edit\.json|committee\.html|update\.js|update\.html|director\.js|director\.html|images\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)|docs\/[A-Za-z0-9._-]+\.json)$/;
+var ALLOW = /^(updates\.json|updates-previous\.json|band-calendar\.ics|last-edit\.json|committee\.html|update\.js|update\.html|director\.js|director\.html|images\/[A-Za-z0-9._-]+\.(jpg|jpeg|png|webp)|docs\/[A-Za-z0-9._-]+\.json)$/;
 
 function headers() {
   return {
