@@ -106,23 +106,33 @@
   }
   function parseAbout(text) {
     var blocks = String(text || "").split(/\n\n+/).map(function (block) { return block.replace(/^\s+|\s+$/g, ""); }).filter(Boolean);
-    var open = blocks.shift() || "";
+    function looksLikeBox(block) {
+      var lines = block.split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      if (lines.length < 2 || /^[-•]\s+/.test(lines[0])) return false;
+      var title = lines[0].replace(/^\*\s?/, "");
+      return title.length > 0 && title.length < 80;
+    }
+    var open = "";
+    if (blocks.length && !looksLikeBox(blocks[0])) open = blocks.shift();
     var boxes = blocks.map(function (block) {
       var lines = block.split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
-      var title = lines.length && !/^[-•]\s+/.test(lines[0]) ? lines.shift() : "";
+      var rawTitle = lines.length && !/^[-•]\s+/.test(lines[0]) ? lines.shift() : "";
+      var wide = /^\*\s?/.test(rawTitle);
+      var title = rawTitle.replace(/^\*\s?/, "");
       var prose = [];
       var items = [];
       lines.forEach(function (line) {
         if (/^[-•]\s+/.test(line)) items.push(line.replace(/^[-•]\s+/, ""));
         else prose.push(line);
       });
-      return { title: title, prose: prose.join(" "), items: items.join("\n") };
+      return { title: title, prose: prose.join("\n\n"), items: items.join("\n"), wide: wide };
     });
     return { open: open, boxes: boxes };
   }
   function aboutBoxHtml(box) {
     return '<article class="card live" data-about-box>' +
-      '<label><span class="where">Title</span><input class="about-title" value="' + esc(box.title || "") + '"></label>' +
+      '<label><span class="where">Title. Use Note for the highlighted sentence. That title is not shown on the page.</span><input class="about-title" value="' + esc(box.title || "") + '"></label>' +
+      '<label class="check"><input type="checkbox" class="about-wide"' + (box.wide ? " checked" : "") + "> Show this box across the page</label>" +
       '<label><span class="where">Words</span><textarea class="about-prose" rows="8">' + esc(box.prose || "") + "</textarea></label>" +
       '<label><span class="where">List. One idea on each line. Leave this empty if there is no list.</span><textarea class="about-list" rows="6">' + esc(box.items || "") + "</textarea></label>" +
       '<p class="mini"><button type="button" class="text-btn about-remove">Take this box off</button></p></article>';
@@ -130,8 +140,8 @@
   function aboutEditor() {
     var parsed = parseAbout((data.copy && data.copy.about) || "");
     return '<section class="key-box" id="about-boxes">' +
-      '<p class="preview-note">These boxes are the writing on the home page. Change a title or the words. For a list, put one idea on each line.</p>' +
-      '<label><span class="where">Opening line. This is the first paragraph.</span><textarea class="about-open" rows="5">' + esc(parsed.open) + "</textarea></label>" +
+      '<p class="preview-note">These boxes are the writing on the home page. Change a title or the words. A blank line in Words starts a new paragraph. For a list, put one idea on each line. A link looks like [Band calendar](calendar.html). Use (facebook) for the parent Facebook group. A box titled Note is the highlighted sentence. A list line that is only a link becomes a button.</p>' +
+      '<label><span class="where">Opening line. Leave this empty if the first box is the introduction.</span><textarea class="about-open" rows="4">' + esc(parsed.open) + "</textarea></label>" +
       parsed.boxes.map(aboutBoxHtml).join("") +
       '<p><button type="button" class="text-btn" id="about-add">Add a box</button></p></section>';
   }
@@ -142,15 +152,19 @@
     var open = openEl ? openEl.value.replace(/^\s+|\s+$/g, "") : "";
     var parts = [open || " "];
     root.querySelectorAll("[data-about-box]").forEach(function (box) {
+      var wide = !!(box.querySelector(".about-wide") && box.querySelector(".about-wide").checked);
       var title = (box.querySelector(".about-title").value || "").trim();
-      var prose = (box.querySelector(".about-prose").value || "").trim();
+      if (wide) title = title ? "* " + title : "*";
+      var prose = (box.querySelector(".about-prose").value || "").split(/\n\s*\n/).map(function (para) {
+        return para.replace(/\s+/g, " ").trim();
+      }).filter(Boolean);
       var items = (box.querySelector(".about-list").value || "").split(/\n/).map(function (line) {
         return line.trim().replace(/^[-•]\s+/, "");
       }).filter(Boolean);
-      if (!title && !prose && !items.length) return;
+      if (!title && !prose.length && !items.length) return;
       var chunk = [];
       if (title) chunk.push(title);
-      if (prose) chunk.push(prose);
+      prose.forEach(function (para) { chunk.push(para); });
       items.forEach(function (item) { chunk.push("- " + item); });
       parts.push(chunk.join("\n"));
     });

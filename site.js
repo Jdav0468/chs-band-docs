@@ -254,6 +254,63 @@
   function lineIsItem(line) {
     return /^[-•]\s+/.test(line);
   }
+  function aboutHref(url, facebookUrl) {
+    var u = String(url || "").trim();
+    if (u === "facebook") return /^https:\/\//i.test(facebookUrl || "") ? facebookUrl : "";
+    if (/^https:\/\/[^\s]+$/i.test(u)) return u;
+    if (/^[a-z0-9-]+\.html(?:#[a-z0-9-]+)?$/i.test(u)) return u;
+    return "";
+  }
+  function richText(text, facebookUrl) {
+    return esc(text).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, label, url) {
+      var href = aboutHref(url, facebookUrl);
+      if (!href) return label;
+      var external = /^https:\/\//i.test(href);
+      return '<a href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener"' : "") + ">" + label + "</a>";
+    });
+  }
+  function renderAbout(text, facebookUrl) {
+    return String(text || "").split(/\n\n+/).map(function (block) { return block.trim(); }).filter(Boolean).map(function (block) {
+      var lines = block.split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+      if (!lines.length) return "";
+      var title = "";
+      var wide = false;
+      if (!lineIsItem(lines[0])) {
+        title = lines.shift();
+        if (/^\*\s?/.test(title)) {
+          wide = true;
+          title = title.replace(/^\*\s?/, "");
+        }
+      }
+      if (!lines.length && title.length > 90 && !wide) return "<p>" + richText(title, facebookUrl) + "</p>";
+      var prose = [];
+      var items = [];
+      lines.forEach(function (line) {
+        if (lineIsItem(line)) items.push(line.replace(/^[-•]\s+/, ""));
+        else prose.push(line);
+      });
+      var buttons = [];
+      var bullets = [];
+      items.forEach(function (item) {
+        var only = item.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (only) buttons.push({ label: only[1], url: only[2] });
+        else bullets.push(item);
+      });
+      var note = /^note$/i.test(title);
+      var cls = "about-point" + (wide || note ? " about-wide" : "") + (note ? " about-note" : "");
+      var body = prose.map(function (line) { return "<p>" + richText(line, facebookUrl) + "</p>"; }).join("");
+      if (bullets.length) body += '<ul class="about-list">' + bullets.map(function (item) { return "<li>" + richText(item, facebookUrl) + "</li>"; }).join("") + "</ul>";
+      if (buttons.length) {
+        body += '<p class="about-actions">' + buttons.map(function (button, index) {
+          var href = aboutHref(button.url, facebookUrl);
+          if (!href) return esc(button.label);
+          var external = /^https:\/\//i.test(href);
+          return '<a class="action' + (index === 0 ? " solid" : "") + '" href="' + esc(href) + '"' + (external ? ' target="_blank" rel="noopener"' : "") + ">" + esc(button.label) + "</a>";
+        }).join("") + "</p>";
+      }
+      return '<div class="' + cls + '">' + (!note && title ? "<h3>" + esc(title) + "</h3>" : "") + body + "</div>";
+    }).join("");
+  }
   function splitDash(label) {
     var text = String(label || "");
     var bits = text.split(/\s+[—–]\s+/);
@@ -575,23 +632,7 @@
     var about = document.getElementById("about-copy");
     var waysHelp = document.getElementById("ways-help");
     if (waysHelp) waysHelp.remove();
-    if (about && copy.about) {
-      about.innerHTML = String(copy.about).split(/\n\n+/).filter(Boolean).map(function (block, index) {
-        if (index === 0) return "<p>" + esc(block) + "</p>";
-        var lines = block.split(/\n/).map(function (line) { return line.trim(); }).filter(Boolean);
-        var title = lines.length && lineIsItem(lines[0]) ? "" : (lines.shift() || "");
-        var items = [];
-        var prose = [];
-        lines.forEach(function (line) {
-          if (lineIsItem(line)) items.push(line.replace(/^[-•]\s+/, ""));
-          else prose.push(line);
-        });
-        var body = "";
-        if (prose.length) body += "<p>" + esc(prose.join(" ")) + "</p>";
-        if (items.length) body += '<ul class="about-list">' + items.map(function (item) { return "<li>" + esc(item) + "</li>"; }).join("") + "</ul>";
-        return '<div class="about-point">' + (title ? "<h3>" + esc(title) + "</h3>" : "") + body + "</div>";
-      }).join("");
-    }
+    if (about && copy.about) about.innerHTML = renderAbout(copy.about, copy.facebookUrl);
     var rules = document.getElementById("concert-rules");
     if (rules && copy.concert) {
       rules.innerHTML = String(copy.concert).split(/\n+/).filter(Boolean).map(function (line) {
@@ -689,7 +730,7 @@
     if (homeMember) {
       var bandHome = moneyAmount(data.bandFee, "35");
       var memberHome = moneyAmount(data.membershipFee, "15");
-      homeMember.innerHTML = "The student band fee is $" + esc(bandHome) + " for each student. The $" + esc(memberHome) + " family membership is optional. <a href=\"parents.html#fee-difference\">How the fees work</a>.";
+      homeMember.innerHTML = "The student band fee is $" + esc(bandHome) + " for each student. The $" + esc(memberHome) + " family membership is optional. The student fee and the family membership are different payments. <a href=\"parents.html#fee-difference\">How the fees work</a>.";
     }
     var homeBoard = document.getElementById("home-board");
     if (homeBoard && data.people && data.people.length) {
@@ -1694,7 +1735,7 @@
     paint(staged);
     openLinkedDetails();
   } else {
-    fetch("updates.json?v=52", { cache: "no-store" })
+    fetch("updates.json?v=53", { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) { paint(data); openLinkedDetails(); })
       .catch(function () { openLinkedDetails(); });

@@ -952,6 +952,7 @@ body.easy input[data-copy] {
   grid-template-columns: 1fr 1fr;
   gap: 12px 16px;
   margin: 0 0 16px;
+  align-items: start;
 }
 #about-copy p { margin: 0; }
 #about-copy p:first-child {
@@ -972,6 +973,18 @@ body.easy input[data-copy] {
   color: var(--navy);
 }
 #about-copy .about-point p { margin: 0; font-size: 16px; font-weight: 400; color: var(--ink); }
+#about-copy .about-point p + p { margin-top: 8px; }
+#about-copy .about-wide { grid-column: 1 / -1; }
+#about-copy .about-wide .about-list { columns: 2; column-gap: 28px; }
+#about-copy .about-wide .about-list li { break-inside: avoid; }
+#about-copy .about-note {
+  background: #fff8e8;
+  border-top: 0;
+  border-left: 4px solid #d4a017;
+}
+#about-copy .about-note p { color: var(--navy-2); }
+#about-copy .about-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+#about-copy .about-actions .action { min-height: 44px; display: inline-flex; align-items: center; }
 #about-copy .about-list { margin: 8px 0 0; padding-left: 1.15em; }
 #about-copy .about-list li { margin: 6px 0; font-size: 16px; }
 #home-member.next-meet {
@@ -1135,6 +1148,9 @@ button, [role="button"] { cursor: pointer; }
   img, svg, video, iframe { max-width: 100%; }
   .key-box, .card, .panel, main, .wrap { max-width: 100%; }
   input, select, textarea { max-width: 100%; }
+  #about-copy .about-wide .about-list { columns: 1; }
+  #about-copy .about-actions { display: grid; }
+  #about-copy .about-actions .action { width: 100%; justify-content: center; box-sizing: border-box; }
   #about-copy,
   .help-row,
   .people,
